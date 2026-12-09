@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界觀小說創作台 v0.0.1</title>
+  <title>世界觀小說創作台 v16</title>
   <!-- 引入 Supabase 官方 JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -160,48 +160,12 @@
     .app-shell { display: none; width: 100vw; height: 100vh; overflow: hidden; }
     .app-shell.active { display: flex; }
 
-    /* 左右欄位自由調整寬度之拖曳分隔條 */
-    .col-resizer {
-      width: 6px;
-      height: 100%;
-      cursor: col-resize;
-      background: transparent;
-      position: relative;
-      flex-shrink: 0;
-      z-index: 15;
-      user-select: none;
-      touch-action: none;
-      transition: background-color 0.15s;
-    }
-    .col-resizer::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 2px;
-      height: 44px;
-      border-radius: 999px;
-      background: var(--border);
-      transition: background-color 0.15s, height 0.15s;
-    }
-    .col-resizer:hover::after,
-    .col-resizer.resizing::after {
-      background: var(--accent);
-      height: 72px;
-    }
-    .col-resizer.hidden-resizer { display: none; }
-
-    body.resizing-columns {
-      cursor: col-resize !important;
-      user-select: none !important;
-    }
-
     /* 左側導航欄 */
     .sidebar {
       width: 300px;
       min-width: 220px;
       max-width: 520px;
+      position: relative;
       height: 100vh;
       overflow-y: auto;
       background: var(--bg-sidebar);
@@ -211,6 +175,22 @@
       padding: 12px;
       gap: 9px;
       flex-shrink: 0;
+    }
+
+    .sidebar-resizer-handle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 6px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 30;
+      background: transparent;
+      transition: background-color 0.15s;
+    }
+    .sidebar-resizer-handle:hover,
+    .sidebar-resizer-handle.resizing {
+      background: var(--accent);
     }
 
     .brand { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.98rem; gap: 6px; }
@@ -358,25 +338,6 @@
       gap: 6px;
     }
 
-    .book-style-bar {
-      padding: 5px 9px;
-      background: rgba(124, 58, 237, 0.05);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-
-    .book-style-select {
-      font-size: 0.74rem !important;
-      padding: 2px 6px !important;
-      border-radius: 5px !important;
-      max-width: 145px;
-    }
-
     .chapter-list { display: flex; flex-direction: column; padding: 3px; gap: 2px; max-height: 165px; overflow-y: auto; }
 
     .list-item {
@@ -437,7 +398,8 @@
     .right-picker-col {
       width: 300px;
       min-width: 220px;
-      max-width: 520px;
+      max-width: 560px;
+      position: relative;
       background: var(--bg-sidebar);
       border-left: 1px solid var(--border);
       padding: 12px;
@@ -448,6 +410,22 @@
       flex-shrink: 0;
     }
     .right-picker-col.hidden-col { display: none; }
+
+    .col-resizer-handle {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 30;
+      background: transparent;
+      transition: background-color 0.15s;
+    }
+    .col-resizer-handle:hover,
+    .col-resizer-handle.resizing {
+      background: var(--accent);
+    }
 
     .picker-item-card {
       background: var(--bg-card);
@@ -548,38 +526,6 @@
     }
     .inline-char-editor-panel.open { display: flex; }
 
-    .name-input-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    .name-input-row input {
-      flex: 1;
-      min-width: 0;
-    }
-    .btn-random-name {
-      background: var(--bg-sidebar);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s;
-    }
-    .btn-random-name:hover {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .name-style-hint {
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
     .book-checkbox-list {
       display: flex;
       flex-wrap: wrap;
@@ -596,7 +542,7 @@
       gap: 4px;
       font-size: 0.8rem;
       cursor: pointer;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 5px;
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -667,19 +613,7 @@
     }
     .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
 
-    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
-
-    .gender-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 0.72rem;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      color: var(--success);
-      font-weight: 600;
-    }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 
     .faction-badge {
       display: inline-flex;
@@ -829,6 +763,9 @@
 
     .char-drawer {
       width: 350px;
+      min-width: 250px;
+      max-width: 620px;
+      position: relative;
       background: var(--bg-sidebar);
       border-left: 1px solid var(--border);
       padding: 18px;
@@ -837,6 +774,7 @@
       gap: 10px;
       overflow-y: auto;
       z-index: 20;
+      flex-shrink: 0;
     }
     .char-drawer.open { display: flex; }
 
@@ -1085,54 +1023,49 @@
       display: flex;
       gap: 6px;
       align-items: flex-start;
-      border-radius: 7px;
-      padding: 2px 0;
-      transition: transform 0.12s, box-shadow 0.12s, opacity 0.12s;
+      border-radius: 6px;
+      transition: background-color 0.12s, box-shadow 0.12s;
     }
-    .dynamic-field-editor.dragging-row {
+    .dynamic-field-editor.dragging-field {
       opacity: 0.55;
-      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.22);
+      background: rgba(124, 58, 237, 0.08);
     }
     .dynamic-field-editor.drag-over-top {
-      border-top: 2.5px solid var(--accent);
-      padding-top: 5px;
+      box-shadow: 0 -2px 0 var(--accent);
     }
     .dynamic-field-editor.drag-over-bottom {
-      border-bottom: 2.5px solid var(--accent);
-      padding-bottom: 5px;
+      box-shadow: 0 2px 0 var(--accent);
+    }
+    .field-drag-handle {
+      height: 34px;
+      padding: 0 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      color: var(--text-muted);
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .field-drag-handle:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .field-drag-handle:active {
+      cursor: grabbing;
     }
     .dynamic-field-editor input.dyn-label,
     .dynamic-field-editor input.fac-dyn-label {
       height: 34px;
       flex-shrink: 0;
     }
-    .dynamic-field-editor button {
+    .dynamic-field-editor button.icon-btn.danger {
       height: 34px;
       flex-shrink: 0;
-    }
-    .dyn-drag-handle {
-      width: 26px;
-      height: 34px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: grab;
-      color: var(--text-muted);
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      flex-shrink: 0;
-      user-select: none;
-      touch-action: none;
-    }
-    .dyn-drag-handle:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-    .dyn-drag-handle:active {
-      cursor: grabbing;
     }
   </style>
 </head>
@@ -1142,14 +1075,14 @@
   <section class="landing-screen" id="landing-screen">
     <div class="landing-card">
       <div class="landing-top-bar">
-        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO v0.0.1</span>
+        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO v16</span>
         <button class="icon-btn" id="theme-toggle-landing" onclick="toggleDarkMode()">🌙 切換夜間模式</button>
       </div>
 
       <div>
         <h1 class="landing-title">世界觀小說創作台</h1>
         <p class="landing-sub">
-          支援大容量本機 IndexedDB（突破 5MB 限制）、多用戶雲端帳號跨手機／電腦即時同步、圖片自動壓縮上傳 Supabase 雲端儲存，並內建書目命名風格與角色性別隨機起名。
+          支援大容量本機 IndexedDB（突破 5MB 限制）、多用戶雲端帳號跨手機／電腦即時同步、圖片自動壓縮上傳 Supabase 雲端儲存。
         </p>
       </div>
 
@@ -1196,7 +1129,8 @@
   <div class="app-shell" id="app-shell">
 
     <!-- 左側導航欄 -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="main-sidebar">
+      <div class="sidebar-resizer-handle" title="拖曳調整左側欄寬度" onmousedown="startLeftSidebarResize(event)"></div>
       <div class="brand">
         <span>世界觀創作台</span>
         <div class="brand-controls">
@@ -1283,15 +1217,6 @@
 
       <div class="inline-drawer-form" id="book-form">
         <input type="text" id="new-book-title" placeholder="新書名..." style="font-size:0.82rem;" />
-        <div class="field-group" style="gap:2px;">
-          <label class="field-label" for="new-book-style" style="font-size:0.72rem;">本書隨機姓名風格：</label>
-          <select id="new-book-style" style="font-size:0.8rem;">
-            <option value="ancient">🏯 古風／仙俠</option>
-            <option value="modern">🏙️ 現代華語</option>
-            <option value="western">🛡️ 歐美／西幻</option>
-            <option value="japanese">🌸 日系／和風</option>
-          </select>
-        </div>
         <div style="display:flex; gap:6px; justify-content:flex-end;">
           <button class="icon-btn" onclick="closeInlineForm('book-form')">取消</button>
           <button class="btn-small-accent" onclick="confirmAddBook()">建立書本</button>
@@ -1316,9 +1241,6 @@
       </div>
     </aside>
 
-    <!-- 左側欄寬度拖曳調整條 -->
-    <div class="col-resizer" id="left-sidebar-resizer" title="左右拖曳調整左側導航欄寬度"></div>
-
     <!-- 右側主工作區 -->
     <main class="workspace">
 
@@ -1330,7 +1252,7 @@
               <div class="panel-header">
                 <div>
                   <h2 style="font-size: 1.24rem;">👤 系列角色卡</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">支援角色性別設定、依書目風格與性別動態隨機起名、自訂欄位拖曳排序與圖片壓縮上傳</p>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">瀏覽角色卡庫與 Banner 圖；上載圖片會自動壓縮並同步至雲端 Storage</p>
                 </div>
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineCharEditor(null, 'characters')">＋ 新增角色卡</button>
               </div>
@@ -1347,36 +1269,19 @@
                 <div class="modal-grid-2">
                   <div class="field-group">
                     <label class="field-label">角色姓名 *</label>
-                    <div class="name-input-row">
-                      <input type="text" id="char-name" placeholder="例如：角色 A 或按右方隨機起名" />
-                      <button type="button" class="btn-random-name" title="依所選書目風格與角色性別動態生成姓名" onclick="generateRandomCharacterName()">🎲 隨機</button>
-                    </div>
-                    <div class="name-style-hint" id="char-name-style-hint">命名風格跟隨下方所勾選書目設定</div>
+                    <input type="text" id="char-name" placeholder="例如：角色 A" />
                   </div>
-                  <div class="field-group">
-                    <label class="field-label">角色性別</label>
-                    <select id="char-gender">
-                      <option value="">未設定</option>
-                      <option value="男">♂ 男</option>
-                      <option value="女">♀ 女</option>
-                      <option value="中性／非二元">⚧ 中性／非二元</option>
-                      <option value="無性別／未知">✦ 無性別／未知</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="modal-grid-2">
                   <div class="field-group">
                     <label class="field-label">身份 / 定位</label>
                     <input type="text" id="char-role" placeholder="例如：核心主角" />
                   </div>
+                </div>
+
+                <div class="modal-grid-2">
                   <div class="field-group">
                     <label class="field-label">所屬組織／陣營（自動鎖定代表色）</label>
                     <select id="char-faction" onchange="onCharFactionChange()"></select>
                   </div>
-                </div>
-
-                <div class="modal-grid-2">
                   <div class="field-group">
                     <label class="field-label">組織代表色（已鎖定）</label>
                     <div style="display:flex; align-items:center; gap:8px; height:32px;">
@@ -1384,10 +1289,11 @@
                       <span style="font-size:0.76rem; color:var(--text-muted);">跟隨所選組織</span>
                     </div>
                   </div>
-                  <div class="field-group">
-                    <label class="field-label">所屬系列書目（可多選，寫故事時只會顯示對應書目嘅角色）</label>
-                    <div class="book-checkbox-list" id="char-books-checkboxes"></div>
-                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label">所屬系列書目（可多選，寫故事時只會顯示對應書目嘅角色）</label>
+                  <div class="book-checkbox-list" id="char-books-checkboxes"></div>
                 </div>
 
                 <div style="background:var(--bg-sidebar); padding:8px 10px; border-radius:7px; border:1px solid var(--border); display:flex; flex-direction:column; gap:6px;">
@@ -1403,7 +1309,7 @@
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <label style="font-size:0.85rem; font-weight:700; color:var(--accent);">自訂設定欄位（按住左側 ⋮⋮ 拖曳調整順序）</label>
+                  <label style="font-size:0.85rem; font-weight:700; color:var(--accent);">自訂設定欄位（可拖曳左側 ⋮⋮ 排序）</label>
                   <button type="button" class="btn-small-accent" onclick="addDynamicFieldRow('', '')">＋ 加欄位</button>
                 </div>
 
@@ -1419,17 +1325,6 @@
               <div id="char-browse-area" style="display:flex; flex-direction:column; gap:12px;">
                 <div class="filter-bar">
                   <strong>🔎 篩選：</strong>
-                  <label style="display:inline-flex; align-items:center; gap:5px;">
-                    性別：
-                    <select id="filter-char-gender" style="font-size:0.82rem;" onchange="renderCharactersGrid()">
-                      <option value="ALL">全部性別</option>
-                      <option value="男">♂ 男</option>
-                      <option value="女">♀ 女</option>
-                      <option value="中性／非二元">⚧ 中性／非二元</option>
-                      <option value="無性別／未知">✦ 無性別／未知</option>
-                      <option value="UNSET">未設定</option>
-                    </select>
-                  </label>
                   <label style="display:inline-flex; align-items:center; gap:5px;">
                     組織／陣營：
                     <select id="filter-char-faction" style="font-size:0.82rem;" onchange="renderCharactersGrid()"></select>
@@ -1448,8 +1343,8 @@
           </div>
 
           <!-- 右邊角色編輯快捷欄 -->
-          <div class="col-resizer hidden-resizer" id="char-right-resizer" title="左右拖曳調整右側角色欄寬度"></div>
           <aside class="right-picker-col hidden-col" id="char-right-picker-col">
+            <div class="col-resizer-handle" title="拖曳調整右側欄寬度" onmousedown="startRightColResize(event, 'char-right-picker-col', 'charPickerWidth', 220, 560)"></div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-size:0.88rem;">👥 快速切換編輯角色</strong>
               <button class="btn-small-accent" onclick="openInlineCharEditor(null, 'characters')">＋ 新增</button>
@@ -1510,8 +1405,8 @@
             </div>
           </div>
 
-          <div class="col-resizer hidden-resizer" id="faction-right-resizer" title="左右拖曳調整右側組織欄寬度"></div>
           <aside class="right-picker-col hidden-col" id="faction-right-picker-col">
+            <div class="col-resizer-handle" title="拖曳調整右側欄寬度" onmousedown="startRightColResize(event, 'faction-right-picker-col', 'factionPickerWidth', 220, 560)"></div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-size:0.88rem;">🏷️ 揀選組織編輯</strong>
               <button class="btn-small-accent" onclick="openFactionFormForCreate()">＋ 新增</button>
@@ -1532,8 +1427,8 @@
             <textarea id="editor-content" class="chapter-textarea" placeholder="喺呢度開始寫你嘅故事..." oninput="onEditChapter()"></textarea>
           </div>
 
-          <div class="col-resizer" id="editor-right-resizer" title="左右拖曳調整右側角色欄寬度"></div>
           <aside class="right-picker-col" id="editor-char-sidebar">
+            <div class="col-resizer-handle" title="拖曳調整右側角色欄寬度" onmousedown="startRightColResize(event, 'editor-char-sidebar', 'editorCharWidth', 220, 560)"></div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-size:0.88rem;" id="editor-right-title">👥 本書簡易角色卡</strong>
               <div style="display:flex; gap:4px;">
@@ -1588,6 +1483,7 @@
           </div>
 
           <div class="char-drawer" id="char-drawer">
+            <div class="col-resizer-handle" title="拖曳調整角色詳情欄寬度" onmousedown="startRightColResize(event, 'char-drawer', 'graphDrawerWidth', 250, 620)"></div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <h3 style="font-size:1.05rem;">👤 角色卡詳情</h3>
               <button class="icon-btn" onclick="closeDrawer()">✕</button>
@@ -1937,243 +1833,9 @@
     }
 
     // =========================================================================
-    // 2. 預設資料結構、書目命名風格與海量動態姓名生成器
+    // 2. 預設資料結構與地圖種子
     // =========================================================================
     const TILE_SIZE = 40;
-
-    const NAME_STYLE_META = {
-      ancient: { key: 'ancient', label: '🏯 古風／仙俠' },
-      modern: { key: 'modern', label: '🏙️ 現代華語' },
-      western: { key: 'western', label: '🛡️ 歐美／西幻' },
-      japanese: { key: 'japanese', label: '🌸 日系／和風' }
-    };
-
-    const NAME_POOLS = {
-      ancient: {
-        surnames: [
-          '蕭', '沈', '蘇', '顧', '謝', '陸', '裴', '江', '慕', '容',
-          '葉', '楚', '洛', '雲', '風', '白', '林', '秦', '趙', '宋',
-          '柳', '溫', '姜', '霍', '司馬', '歐陽', '上官', '東方', '南宮', '獨孤',
-          '軒轅', '赫連', '宇文', '長孫', '慕容', '公孫', '夏侯', '皇甫', '拓跋', '令狐',
-          '花', '梅', '蘭', '竹', '霜', '寒', '曜', '星', '溟', '渊'
-        ],
-        maleChars: [
-          '淵', '策', '珩', '墨', '燼', '辭', '舟', '明', '修', '澤',
-          '景', '朗', '清', '寒', '弈', '塵', '霄', '鋒', '衡', '寧',
-          '曜', '陵', '珏', '楓', '隱', '朔', '御', '千', '無', '歸',
-          '風', '雲', '鶴', '松', '岳', '川', '澈', '逸', '軒', '臨'
-        ],
-        femaleChars: [
-          '婉', '清', '洛', '璃', '凝', '霜', '月', '瑤', '姝', '寧',
-          '兮', '語', '舒', '棠', '靈', '芷', '初', '煙', '韶', '薇',
-          '晚', '晴', '瀾', '若', '含', '柔', '依', '卿', '黛', '凰',
-          '璇', '音', '芷', '芙', '蓉', '梨', '溪', '雪', '雲', '露'
-        ],
-        neutralChars: [
-          '星', '雲', '風', '塵', '夜', '朝', '暮', '鏡', '流', '影',
-          '寒', '秋', '春', '曉', '微', '寂', '空', '玄', '青', '素',
-          '瀾', '遙', '望', '行', '游', '靜', '默', '聆', '渡', '尋'
-        ]
-      },
-      modern: {
-        surnames: [
-          '陳', '林', '黃', '張', '李', '王', '吳', '劉', '蔡', '楊',
-          '許', '鄭', '謝', '郭', '曾', '洪', '邱', '廖', '周', '徐',
-          '孫', '馬', '朱', '胡', '何', '高', '梁', '羅', '宋', '唐',
-          '韓', '董', '蕭', '程', '曹', '袁', '鄧', '傅', '沈', '蔣'
-        ],
-        maleChars: [
-          '宇', '軒', '皓', '睿', '哲', '杰', '澤', '楷', '駿', '廷',
-          '佑', '誠', '謙', '陽', '博', '威', '峻', '毅', '晨', '樂',
-          '彥', '凱', '瑋', '豪', '嘉', '柏', '安', '弘', '朗', '明'
-        ],
-        femaleChars: [
-          '妤', '涵', '晴', '萱', '怡', '婷', '欣', '琪', '彤', '雅',
-          '靜', '思', '穎', '琳', '韻', '柔', '悅', '希', '曦', '寧',
-          '語', '巧', '芸', '沛', '宛', '芯', '羽', '茉', '心', '潔'
-        ],
-        neutralChars: [
-          '晨', '宇', '樂', '安', '希', '羽', '辰', '星', '然', '可',
-          '知', '言', '夏', '冬', '晴', '楓', '嵐', '頌', '澄', '嶼'
-        ]
-      },
-      western: {
-        surnames: [
-          ' Vance', ' Sterling', ' Mercer', ' Vance', ' Hawthorne', ' Blackwood', ' Thorne', ' Vale', ' Ashford', ' Croft',
-          ' Sinclair', ' Montgomery', ' Kensington', ' Vance', ' Lockwood', ' Reid', ' Bennett', ' Sterling', ' Beaumont', ' Mercer',
-          ' Vance', ' Vance', ' Vance', ' Vance', ' Vance', ' Vance', ' Vance', ' Vance', ' Vance', ' Vance'
-        ].map(s => s.trim()),
-        maleFirstA: [
-          'Al', 'Ar', 'Ca', 'Da', 'Ed', 'Fa', 'Ga', 'He', 'Ju', 'Ka',
-          'Le', 'Lu', 'Ma', 'Ni', 'Ol', 'Ro', 'Se', 'Th', 'Vi', 'Xa',
-          'Da', 'Ry', 'Lo', 'So', 'Ba', 'Ke', 'Tr', 'Br', 'Cl', 'St'
-        ],
-        maleFirstB: [
-          'ric', 'thur', 'leb', 'mian', 'ward', 'bian', 'reth', 'nry', 'lian', 'den',
-          'on', 'cas', 'cus', 'olas', 'iver', 'an', 'astian', 'omas', 'ctor', 'vier',
-          'mon', 'lan', 'gan', 'ren', 'rett', 'vin', 'vor', 'ric', 'dor', 'stan'
-        ],
-        femaleFirstA: [
-          'A', 'Be', 'Ca', 'Cl', 'Da', 'E', 'Fa', 'Ge', 'Ha', 'I',
-          'Ju', 'Ka', 'La', 'Li', 'Ma', 'Na', 'O', 'Ro', 'Se', 'Va',
-          'Syl', 'Aure', 'Lumi', 'Vesper', 'Elo', 'Cel', 'Nae', 'Fre', 'Mir', 'Tali'
-        ],
-        femaleFirstB: [
-          'lia', 'atrice', 'mille', 'aire', 'phne', 'lena', 'ith', 'genevieve', 'zel', 'sabelle',
-          'lia', 'rina', 'ra', 'lian', 'ya', 'tasha', 'livia', 'salind', 'lena', 'lerie',
-          'via', 'lia', 'na', 'na', 'ise', 'este', 'la', 'ya', 'a', 'a'
-        ],
-        neutralFirstA: [
-          'Ash', 'Row', 'Kae', 'Skyl', 'Riv', 'Wren', 'Ari', 'No', 'Jay', 'Fin',
-          'Sola', 'Bri', 'Cor', 'Dune', 'Em', 'Lark', 'Ori', 'Quin', 'Sha', 'Val'
-        ],
-        neutralFirstB: [
-          'en', 'an', 'den', 'ar', 'er', 'en', 'el', 'va', 'den', 'ley',
-          'ris', 'ar', 'vus', 'en', 'ber', 'en', 'on', 'lan', 'de', 'en'
-        ]
-      },
-      japanese: {
-        surnames: [
-          '佐藤', '鈴木', '高橋', '田中', '渡邊', '伊藤', '山本', '中村', '小林', '加藤',
-          '吉田', '山田', '松本', '井上', '木村', '林', '清水', '山崎', '森', '池田',
-          '橋本', '石川', '前田', '藤田', '小川', '後藤', '岡田', '長谷川', '村上', '近藤',
-          '神崎', '九條', '星野', '天野', '白銀', '黒羽', '朝霧', '月島', '東雲', '結城'
-        ],
-        maleGivenA: [
-          '蓮', '悠', '陽', '蒼', '湊', '樹', '大', '陸', '颯', '律',
-          '翔', '海', '結', '瑛', '朝', '光', '迅', '響', '誠', '龍'
-        ],
-        maleGivenB: [
-          '斗', '真', '太', '翔', '人', '希', '輝', '馬', '哉', '朗',
-          '也', '介', '司', '臣', '史', '平', '吾', '宗', '志', '尊'
-        ],
-        femaleGivenA: [
-          '陽', '凛', '結', '咲', '芽', '杏', '琴', '美', '優', '彩',
-          '莉', '乃', '心', '花', '雪', '鈴', '千', '凪', '詩', '紬'
-        ],
-        femaleGivenB: [
-          '菜', '愛', '音', '希', '依', '子', '花', '羽', '香', '莉',
-          '奈', '海', '空', '葉', '月', '星', '珠', '華', '乃', '緒'
-        ],
-        neutralGivenA: [
-          '晴', '空', '星', '海', '風', '雪', '月', '陽', '光', '影',
-          '彩', '環', '湊', '碧', '希', '羽', '楓', '翠', '澪', '嵐'
-        ],
-        neutralGivenB: [
-          '人', '斗', '音', '希', '葉', '那', '羽', '見', '理', '生',
-          '矢', '夏', '春', '秋', '冬', '夜', '朝', '灯', '歌', '祈'
-        ]
-      }
-    };
-
-    (function dedupeWesternSurnames() {
-      const uniqueList = [
-        'Vance', 'Sterling', 'Mercer', 'Hawthorne', 'Blackwood', 'Thorne', 'Vale', 'Ashford', 'Croft',
-        'Sinclair', 'Montgomery', 'Kensington', 'Lockwood', 'Reid', 'Bennett', 'Beaumont', 'Aldridge', 'Bramwell',
-        'Caldwell', 'Davenport', 'Ellison', 'Fairfax', 'Granger', 'Halcyon', 'Kingsley', 'Lantern', 'Marlowe',
-        'Nightingale', 'Pendelton', 'Ravenscroft', 'Sovereign', 'Valkyrie', 'Westbrook', 'Winterbourne', 'Wolfe'
-      ];
-      NAME_POOLS.western.surnames = Array.from(new Set(uniqueList));
-    })();
-
-    function pickRandom(arr, rng = Math.random) {
-      if (!Array.isArray(arr) || arr.length === 0) return '';
-      return arr[Math.floor(rng() * arr.length)];
-    }
-
-    function generateNameByStyleAndGender(styleKey = 'ancient', gender = '', rng = Math.random) {
-      const normalizedStyle = NAME_STYLE_META[styleKey] ? styleKey : 'ancient';
-      const g = String(gender || '').trim();
-      const isMale = g === '男';
-      const isFemale = g === '女';
-
-      if (normalizedStyle === 'ancient') {
-        const pool = NAME_POOLS.ancient;
-        const sur = pickRandom(pool.surnames, rng);
-        const primaryChars = isMale ? pool.maleChars : (isFemale ? pool.femaleChars : pool.neutralChars);
-        const mixPool = [...primaryChars, ...pool.neutralChars];
-        const useDoubleChar = rng() < 0.72;
-        if (useDoubleChar) {
-          const c1 = pickRandom(primaryChars, rng);
-          let c2 = pickRandom(mixPool, rng);
-          if (c2 === c1) c2 = pickRandom(pool.neutralChars, rng);
-          return `${sur}${c1}${c2}`;
-        }
-        return `${sur}${pickRandom(primaryChars, rng)}`;
-      }
-
-      if (normalizedStyle === 'modern') {
-        const pool = NAME_POOLS.modern;
-        const sur = pickRandom(pool.surnames, rng);
-        const primaryChars = isMale ? pool.maleChars : (isFemale ? pool.femaleChars : pool.neutralChars);
-        const mixPool = [...primaryChars, ...pool.neutralChars];
-        const useDoubleChar = rng() < 0.85;
-        if (useDoubleChar) {
-          const c1 = pickRandom(primaryChars, rng);
-          let c2 = pickRandom(mixPool, rng);
-          if (c2 === c1) c2 = pickRandom(pool.neutralChars, rng);
-          return `${sur}${c1}${c2}`;
-        }
-        return `${sur}${pickRandom(primaryChars, rng)}`;
-      }
-
-      if (normalizedStyle === 'western') {
-        const pool = NAME_POOLS.western;
-        const sur = pickRandom(pool.surnames, rng);
-        const aList = isMale ? pool.maleFirstA : (isFemale ? pool.femaleFirstA : pool.neutralFirstA);
-        const bList = isMale ? pool.maleFirstB : (isFemale ? pool.femaleFirstB : pool.neutralFirstB);
-        const first = `${pickRandom(aList, rng)}${pickRandom(bList, rng)}`;
-        return `${first} · ${sur}`;
-      }
-
-      if (normalizedStyle === 'japanese') {
-        const pool = NAME_POOLS.japanese;
-        const sur = pickRandom(pool.surnames, rng);
-        const aList = isMale ? pool.maleGivenA : (isFemale ? pool.femaleGivenA : pool.neutralGivenA);
-        const bList = isMale ? pool.maleGivenB : (isFemale ? pool.femaleGivenB : pool.neutralGivenB);
-        const given = `${pickRandom(aList, rng)}${pickRandom(bList, rng)}`;
-        return `${sur}${given}`;
-      }
-
-      return '無名旅人';
-    }
-
-    function resolveCharacterNameStyle(s, selectedBookIds = []) {
-      const targetBookId = (Array.isArray(selectedBookIds) && selectedBookIds[0])
-        || state.activeBookId
-        || (s.books[0] && s.books[0].id);
-      const book = s.books.find(b => b.id === targetBookId) || s.books[0];
-      return {
-        styleKey: (book && book.namingStyle && NAME_STYLE_META[book.namingStyle]) ? book.namingStyle : 'ancient',
-        bookTitle: book ? book.title : '未命名書目'
-      };
-    }
-
-    function updateCharNameStyleHint() {
-      const hintEl = document.getElementById('char-name-style-hint');
-      if (!hintEl) return;
-      const s = getCurrentSeries();
-      const checkedBookIds = Array.from(document.querySelectorAll('.char-book-checkbox:checked')).map(cb => cb.value);
-      const { styleKey, bookTitle } = resolveCharacterNameStyle(s, checkedBookIds);
-      const meta = NAME_STYLE_META[styleKey] || NAME_STYLE_META.ancient;
-      hintEl.textContent = `目前依書目「${bookTitle}」套用風格：${meta.label}（可組合逾 5 萬種名字）`;
-    }
-
-    function generateRandomCharacterName() {
-      const s = getCurrentSeries();
-      const gender = document.getElementById('char-gender')?.value || '';
-      const checkedBookIds = Array.from(document.querySelectorAll('.char-book-checkbox:checked')).map(cb => cb.value);
-      const { styleKey, bookTitle } = resolveCharacterNameStyle(s, checkedBookIds);
-      const generated = generateNameByStyleAndGender(styleKey, gender);
-      const nameInp = document.getElementById('char-name');
-      if (nameInp) {
-        nameInp.value = generated;
-        nameInp.focus();
-      }
-      const meta = NAME_STYLE_META[styleKey] || NAME_STYLE_META.ancient;
-      const genderLabel = gender ? `（${gender}）` : '（不限性別）';
-      showNotice(`已依「${bookTitle}」[${meta.label}]${genderLabel} 生成：${generated}`);
-    }
 
     const DEFAULT_TERRAIN_COLOR_MAP = {
       sea: '#56b4e9',
@@ -2243,11 +1905,10 @@
     const defaultData = {
       darkMode: false,
       onLanding: true,
-      leftSidebarWidth: 300,
-      rightSidebarWidth: 300,
       activeSeriesId: 's_default',
       activeBookId: 'b_default',
       activeChapterId: 'c_default',
+      columnWidths: {},
       series: [
         {
           id: 's_default',
@@ -2262,7 +1923,6 @@
             {
               id: 'b_default',
               title: '第一卷：初章',
-              namingStyle: 'ancient',
               chapters: [
                 { id: 'c_default', title: '第一章：啟程', content: '喺呢度開始寫你嘅小說正文...' }
               ]
@@ -2272,7 +1932,6 @@
             {
               id: 'ch1',
               name: '角色 A',
-              gender: '男',
               role: '核心主角',
               factionId: 'f_dawn',
               bookIds: ['b_default'],
@@ -2288,7 +1947,6 @@
             {
               id: 'ch2',
               name: '角色 B',
-              gender: '女',
               role: '關鍵對手／盟友',
               factionId: 'f_shadow',
               bookIds: ['b_default'],
@@ -2445,6 +2103,7 @@
       showNotice('已登出雲端帳號');
     }
 
+    // 登入後自動比對雲端與本機資料
     async function syncOnLogin() {
       if (!supabaseClient || !currentCloudUser) return;
       updateSaveBadge('雲端同步中...', '#d97706');
@@ -2598,61 +2257,125 @@
     let pinDragTotalDist = 0;
     let pinDragMoved = false;
 
-    // 左右欄位寬度拖曳調整狀態
-    let activeColumnResize = null;
+    let resizingLeftSidebar = false;
+    let leftSidebarStartMouseX = 0;
+    let leftSidebarStartWidth = 0;
 
-    // 自訂欄位拖曳排序狀態（支援滑鼠 HTML5 Drag & 觸控 Touch）
+    let resizingRightCol = null;
+    let colResizeStartMouseX = 0;
+    let colResizeStartWidth = 0;
+
     let draggedFieldRow = null;
-    let touchFieldRow = null;
 
     let seriesFormMode = 'create';
     let pendingSidebarAction = null;
     let noticeTimer = null;
 
-    function applyColumnWidths() {
-      const leftW = clamp(Number(state.leftSidebarWidth || 300), 220, 520);
-      const rightW = clamp(Number(state.rightSidebarWidth || 300), 220, 520);
-      state.leftSidebarWidth = leftW;
-      state.rightSidebarWidth = rightW;
+    function applySavedColumnWidths() {
+      const widths = state.columnWidths || {};
+      const sidebarEl = document.getElementById('main-sidebar');
+      if (sidebarEl && typeof widths.leftSidebarWidth === 'number' && !Number.isNaN(widths.leftSidebarWidth)) {
+        sidebarEl.style.width = `${widths.leftSidebarWidth}px`;
+      }
 
-      const sidebar = document.querySelector('.sidebar');
-      if (sidebar) sidebar.style.width = leftW + 'px';
-
-      document.querySelectorAll('.right-picker-col').forEach(col => {
-        col.style.width = rightW + 'px';
+      const rightMap = [
+        { elId: 'char-right-picker-col', key: 'charPickerWidth' },
+        { elId: 'faction-right-picker-col', key: 'factionPickerWidth' },
+        { elId: 'editor-char-sidebar', key: 'editorCharWidth' },
+        { elId: 'char-drawer', key: 'graphDrawerWidth' }
+      ];
+      rightMap.forEach(({ elId, key }) => {
+        const el = document.getElementById(elId);
+        if (el && typeof widths[key] === 'number' && !Number.isNaN(widths[key])) {
+          el.style.width = `${widths[key]}px`;
+        }
       });
     }
 
-    function initColumnResizers() {
-      const leftResizer = document.getElementById('left-sidebar-resizer');
-      if (leftResizer) {
-        leftResizer.addEventListener('mousedown', (e) => {
-          e.preventDefault();
-          activeColumnResize = {
-            side: 'left',
-            startX: e.clientX,
-            startWidth: clamp(Number(state.leftSidebarWidth || 300), 220, 520),
-            el: leftResizer
-          };
-          leftResizer.classList.add('resizing');
-          document.body.classList.add('resizing-columns');
-        });
-      }
+    function startLeftSidebarResize(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const sidebarEl = document.getElementById('main-sidebar');
+      if (!sidebarEl) return;
+      resizingLeftSidebar = true;
+      leftSidebarStartMouseX = e.clientX;
+      leftSidebarStartWidth = sidebarEl.getBoundingClientRect().width;
+      e.currentTarget.classList.add('resizing');
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    }
 
-      ['char-right-resizer', 'faction-right-resizer', 'editor-right-resizer'].forEach(id => {
-        const resizer = document.getElementById(id);
-        if (!resizer) return;
-        resizer.addEventListener('mousedown', (e) => {
+    function startRightColResize(e, elId, stateKey, minW, maxW) {
+      e.preventDefault();
+      e.stopPropagation();
+      const el = document.getElementById(elId);
+      if (!el) return;
+      resizingRightCol = {
+        el,
+        handle: e.currentTarget,
+        stateKey,
+        minW,
+        maxW
+      };
+      colResizeStartMouseX = e.clientX;
+      colResizeStartWidth = el.getBoundingClientRect().width;
+      if (resizingRightCol.handle) {
+        resizingRightCol.handle.classList.add('resizing');
+      }
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    }
+
+    function bindDraggableFieldRow(row, labelClass, valueClass, labelPlaceholder, labelWidth) {
+      row.setAttribute('draggable', 'true');
+      row.innerHTML = `
+        <span class="field-drag-handle" title="拖曳調整欄位順序">⋮⋮</span>
+        <input type="text" class="${labelClass}" placeholder="${escapeAttr(labelPlaceholder)}" style="width: ${labelWidth}px; font-size: 0.85rem;" />
+        <textarea class="${valueClass}" rows="1" placeholder="內容..." oninput="autoGrowTextarea(this)" style="flex: 1; font-size: 0.85rem; line-height: 1.4; resize: none; overflow: hidden;"></textarea>
+        <button type="button" class="icon-btn danger" onclick="this.parentElement.remove()">✕</button>
+      `;
+
+      row.addEventListener('dragstart', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
           e.preventDefault();
-          activeColumnResize = {
-            side: 'right',
-            startX: e.clientX,
-            startWidth: clamp(Number(state.rightSidebarWidth || 300), 220, 520),
-            el: resizer
-          };
-          resizer.classList.add('resizing');
-          document.body.classList.add('resizing-columns');
-        });
+          return;
+        }
+        draggedFieldRow = row;
+        row.classList.add('dragging-field');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', 'field'); } catch {}
+        }
+      });
+
+      row.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (!draggedFieldRow || draggedFieldRow === row) return;
+        const container = row.parentElement;
+        if (!container || !container.contains(draggedFieldRow)) return;
+        const rect = row.getBoundingClientRect();
+        const afterHalf = e.clientY > rect.top + rect.height / 2;
+        row.classList.toggle('drag-over-top', !afterHalf);
+        row.classList.toggle('drag-over-bottom', afterHalf);
+        if (afterHalf) {
+          container.insertBefore(draggedFieldRow, row.nextSibling);
+        } else {
+          container.insertBefore(draggedFieldRow, row);
+        }
+      });
+
+      row.addEventListener('dragleave', () => {
+        row.classList.remove('drag-over-top', 'drag-over-bottom');
+      });
+
+      row.addEventListener('dragend', () => {
+        const container = row.parentElement;
+        if (container) {
+          container.querySelectorAll('.dynamic-field-editor').forEach(r => {
+            r.classList.remove('dragging-field', 'drag-over-top', 'drag-over-bottom');
+          });
+        }
+        draggedFieldRow = null;
       });
     }
 
@@ -2735,10 +2458,6 @@
       document.querySelectorAll('.inline-drawer-form').forEach(f => f.classList.remove('open'));
       if (!isOpen) {
         if (formId === 'series-form') seriesFormMode = 'create';
-        if (formId === 'book-form') {
-          const styleSel = document.getElementById('new-book-style');
-          if (styleSel) styleSel.value = 'ancient';
-        }
         form.classList.add('open');
         const inp = document.getElementById(focusInputId);
         if (inp) { inp.value = ''; inp.focus(); }
@@ -2777,11 +2496,6 @@
       s.factions.forEach(f => {
         if (!Array.isArray(f.fields)) f.fields = [];
       });
-      (s.books || []).forEach(b => {
-        if (!b.namingStyle || !NAME_STYLE_META[b.namingStyle]) {
-          b.namingStyle = 'ancient';
-        }
-      });
       if (!s.timelineSelectedBooks) s.timelineSelectedBooks = ['ALL'];
       if (!s.map) s.map = buildShanHaiPresetMap();
       if (!s.map.terrainSeed) s.map.terrainSeed = 202612;
@@ -2799,7 +2513,6 @@
       if (typeof s.map.paintBrushEnabled !== 'boolean') s.map.paintBrushEnabled = true;
       s.characters.forEach(c => {
         c.bookIds = normalizeCharacterBooks(c, s);
-        if (typeof c.gender !== 'string') c.gender = '';
       });
       return s;
     }
@@ -2843,13 +2556,11 @@
       const container = document.getElementById('faction-dynamic-fields');
       const row = document.createElement('div');
       row.className = 'dynamic-field-editor';
-      row.innerHTML = `
-        <input type="text" class="fac-dyn-label" placeholder="欄位名（如：駐地／信條）" value="${escapeAttr(label)}" style="width: 145px; font-size: 0.85rem;" />
-        <textarea class="fac-dyn-value" rows="1" placeholder="內容..." oninput="autoGrowTextarea(this)" style="flex: 1; font-size: 0.85rem; line-height: 1.4; resize: none; overflow: hidden;">${escapeHtml(value)}</textarea>
-        <button type="button" class="icon-btn danger" onclick="this.parentElement.remove()">✕</button>
-      `;
-      container.appendChild(row);
+      bindDraggableFieldRow(row, 'fac-dyn-label', 'fac-dyn-value', '欄位名（如：駐地／信條）', 145);
+      row.querySelector('.fac-dyn-label').value = label;
       const ta = row.querySelector('.fac-dyn-value');
+      ta.value = value;
+      container.appendChild(row);
       autoGrowTextarea(ta);
     }
 
@@ -2963,13 +2674,11 @@
       const editorBox = document.getElementById('faction-form');
       const rightWrap = document.getElementById('factions-page-orgs');
       const pickerCol = document.getElementById('faction-right-picker-col');
-      const rightResizer = document.getElementById('faction-right-resizer');
       const pickerWrap = document.getElementById('faction-right-picker-list');
 
       editorBox.classList.toggle('open', isFactionEditorOpen);
       rightWrap.style.display = isFactionEditorOpen ? 'none' : 'grid';
       pickerCol.classList.toggle('hidden-col', !isFactionEditorOpen);
-      if (rightResizer) rightResizer.classList.toggle('hidden-resizer', !isFactionEditorOpen);
 
       rightWrap.innerHTML = '';
       pickerWrap.innerHTML = '';
@@ -3089,7 +2798,6 @@
           books: [{
             id: 'b_' + Date.now(),
             title: '第一本',
-            namingStyle: 'ancient',
             chapters: [{ id: 'c_' + Date.now(), title: '第一章', content: '' }]
           }],
           characters: [],
@@ -3119,16 +2827,6 @@
     }
 
     // --- 書目與章節 ---
-    function updateBookNamingStyle(bookId, styleKey) {
-      const s = getCurrentSeries();
-      const book = s.books.find(b => b.id === bookId);
-      if (!book || !NAME_STYLE_META[styleKey]) return;
-      book.namingStyle = styleKey;
-      saveState();
-      updateCharNameStyleHint();
-      showNotice(`已將「${book.title}」命名風格設為 ${NAME_STYLE_META[styleKey].label}`);
-    }
-
     function renderBooksTree() {
       const container = document.getElementById('books-tree');
       container.innerHTML = '';
@@ -3137,7 +2835,6 @@
       s.books.forEach(book => {
         const group = document.createElement('div');
         group.className = 'book-group';
-        const curStyle = (book.namingStyle && NAME_STYLE_META[book.namingStyle]) ? book.namingStyle : 'ancient';
 
         const header = document.createElement('div');
         header.className = 'book-header';
@@ -3149,19 +2846,6 @@
           </div>
         `;
         group.appendChild(header);
-
-        const styleBar = document.createElement('div');
-        styleBar.className = 'book-style-bar';
-        styleBar.innerHTML = `
-          <span>起名風格：</span>
-          <select class="book-style-select" title="選擇此書角色隨機姓名風格" onchange="updateBookNamingStyle('${book.id}', this.value)">
-            <option value="ancient" ${curStyle === 'ancient' ? 'selected' : ''}>🏯 古風／仙俠</option>
-            <option value="modern" ${curStyle === 'modern' ? 'selected' : ''}>🏙️ 現代華語</option>
-            <option value="western" ${curStyle === 'western' ? 'selected' : ''}>🛡️ 歐美／西幻</option>
-            <option value="japanese" ${curStyle === 'japanese' ? 'selected' : ''}>🌸 日系／和風</option>
-          </select>
-        `;
-        group.appendChild(styleBar);
 
         const chList = document.createElement('div');
         chList.className = 'chapter-list';
@@ -3190,13 +2874,11 @@
 
     function confirmAddBook() {
       const title = document.getElementById('new-book-title').value.trim();
-      const namingStyle = document.getElementById('new-book-style')?.value || 'ancient';
       if (!title) { showNotice('請輸入書名'); return; }
       const s = getCurrentSeries();
       const newBook = {
         id: 'b_' + Date.now(),
         title,
-        namingStyle: NAME_STYLE_META[namingStyle] ? namingStyle : 'ancient',
         chapters: [{ id: 'c_' + Date.now(), title: '第一章', content: '' }]
       };
       s.books.push(newBook);
@@ -3205,8 +2887,7 @@
       closeInlineForm('book-form');
       saveState();
       refreshAll();
-      const styleLbl = NAME_STYLE_META[newBook.namingStyle]?.label || '';
-      showNotice(`已新增書本「${title}」（${styleLbl}）`);
+      showNotice(`已新增書本「${title}」`);
     }
 
     function createChapter(bookId) {
@@ -3362,7 +3043,6 @@
                   <div style="font-weight:800; font-size:0.95rem; word-break:break-word;">${escapeHtml(c.name)}</div>
                   <div style="font-size:0.74rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
                   <div class="card-tags">
-                    ${c.gender ? `<span class="gender-badge">${escapeHtml(c.gender)}</span>` : ''}
                     ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
                     <span class="book-scope-badge">${escapeHtml(bookText)}</span>
                   </div>
@@ -3396,8 +3076,6 @@
           ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
-        const metaParts = [c.gender, c.role || '未設定定位', faction ? faction.name : ''].filter(Boolean);
-
         const card = document.createElement('div');
         card.className = 'picker-item-card';
         card.style.borderLeft = `3px solid ${effColor}`;
@@ -3407,7 +3085,7 @@
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(metaParts.join(' · '))}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3437,7 +3115,6 @@
     }
 
     function resetCharacterFilters() {
-      document.getElementById('filter-char-gender').value = 'ALL';
       document.getElementById('filter-char-faction').value = 'ALL';
       document.getElementById('filter-char-book').value = 'ALL';
       renderCharactersGrid();
@@ -3459,7 +3136,6 @@
         const avatarHtml = c.avatar
           ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
-        const metaParts = [c.gender, c.role || '未設定定位', faction ? faction.name : ''].filter(Boolean);
 
         const item = document.createElement('div');
         item.className = `picker-item-card ${activeEditId === c.id ? 'selected-item' : ''}`;
@@ -3470,7 +3146,7 @@
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(metaParts.join(' · '))}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3482,8 +3158,6 @@
       const isEditing = document.getElementById('inline-char-editor').classList.contains('open');
       document.getElementById('char-browse-area').style.display = isEditing ? 'none' : 'flex';
       document.getElementById('char-right-picker-col').classList.toggle('hidden-col', !isEditing);
-      const rightResizer = document.getElementById('char-right-resizer');
-      if (rightResizer) rightResizer.classList.toggle('hidden-resizer', !isEditing);
     }
 
     function renderCharactersSection() {
@@ -3498,19 +3172,14 @@
 
     function renderCharactersGrid() {
       const s = getCurrentSeries();
-      const genderFilter = document.getElementById('filter-char-gender')?.value || 'ALL';
       const facFilter = document.getElementById('filter-char-faction').value || 'ALL';
       const bookFilter = document.getElementById('filter-char-book').value || 'ALL';
 
       const filtered = s.characters.filter(c => {
-        const g = (c.gender || '').trim();
-        const matchGender = genderFilter === 'ALL'
-          || (genderFilter === 'UNSET' && !g)
-          || g === genderFilter;
         const matchFac = facFilter === 'ALL' || (c.factionId || 'f_none') === facFilter;
         const cBooks = normalizeCharacterBooks(c, s);
         const matchBook = bookFilter === 'ALL' || cBooks.includes(bookFilter);
-        return matchGender && matchFac && matchBook;
+        return matchFac && matchBook;
       });
 
       document.getElementById('char-filter-count').textContent = `顯示 ${filtered.length} / ${s.characters.length} 位角色`;
@@ -3551,7 +3220,6 @@
                 <div style="font-weight:700; font-size:0.96rem; word-break:break-word;">${escapeHtml(c.name)}</div>
                 <div style="font-size:0.75rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
                 <div class="card-tags">
-                  ${c.gender ? `<span class="gender-badge">${escapeHtml(c.gender)}</span>` : ''}
                   ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
                   <span class="book-scope-badge">${escapeHtml(bookText)}</span>
                 </div>
@@ -3587,13 +3255,11 @@
         const lbl = document.createElement('label');
         lbl.className = 'book-check-label';
         lbl.innerHTML = `
-          <input type="checkbox" class="char-book-checkbox" value="${escapeAttr(b.id)}" ${checked ? 'checked' : ''} onchange="updateCharNameStyleHint()" />
+          <input type="checkbox" class="char-book-checkbox" value="${escapeAttr(b.id)}" ${checked ? 'checked' : ''} />
           <span>📘 ${escapeHtml(b.title)}</span>
         `;
         boxWrap.appendChild(lbl);
       });
-
-      updateCharNameStyleHint();
     }
 
     function onCharFactionChange() {
@@ -3640,138 +3306,15 @@
       el.style.height = Math.max(34, el.scrollHeight) + 'px';
     }
 
-    function clearFieldDragIndicators() {
-      document.querySelectorAll('#dynamic-fields-container .dynamic-field-editor').forEach(el => {
-        el.classList.remove('dragging-row', 'drag-over-top', 'drag-over-bottom');
-      });
-    }
-
-    function applyFieldRowDropPosition(sourceRow, targetRow, insertAfter) {
-      const container = document.getElementById('dynamic-fields-container');
-      if (!sourceRow || !targetRow || !container || sourceRow === targetRow) return;
-      if (insertAfter) {
-        container.insertBefore(sourceRow, targetRow.nextSibling);
-      } else {
-        container.insertBefore(sourceRow, targetRow);
-      }
-    }
-
-    function bindFieldRowDragEvents(row) {
-      const handle = row.querySelector('.dyn-drag-handle');
-      if (!handle) return;
-
-      handle.addEventListener('mousedown', () => {
-        row.setAttribute('draggable', 'true');
-      });
-      handle.addEventListener('mouseup', () => {
-        row.setAttribute('draggable', 'false');
-      });
-
-      row.addEventListener('dragstart', (e) => {
-        if (row.getAttribute('draggable') !== 'true') {
-          e.preventDefault();
-          return;
-        }
-        draggedFieldRow = row;
-        row.classList.add('dragging-row');
-        if (e.dataTransfer) {
-          e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/plain', 'field-row');
-        }
-      });
-
-      row.addEventListener('dragover', (e) => {
-        if (!draggedFieldRow || draggedFieldRow === row) return;
-        e.preventDefault();
-        const rect = row.getBoundingClientRect();
-        const after = e.clientY > rect.top + rect.height / 2;
-        clearFieldDragIndicators();
-        draggedFieldRow.classList.add('dragging-row');
-        row.classList.add(after ? 'drag-over-bottom' : 'drag-over-top');
-      });
-
-      row.addEventListener('drop', (e) => {
-        if (!draggedFieldRow || draggedFieldRow === row) return;
-        e.preventDefault();
-        const rect = row.getBoundingClientRect();
-        const after = e.clientY > rect.top + rect.height / 2;
-        applyFieldRowDropPosition(draggedFieldRow, row, after);
-        clearFieldDragIndicators();
-        draggedFieldRow.setAttribute('draggable', 'false');
-        draggedFieldRow = null;
-      });
-
-      row.addEventListener('dragend', () => {
-        row.setAttribute('draggable', 'false');
-        clearFieldDragIndicators();
-        draggedFieldRow = null;
-      });
-
-      handle.addEventListener('touchstart', (e) => {
-        if (!e.touches || !e.touches.length) return;
-        touchFieldRow = row;
-        row.classList.add('dragging-row');
-      }, { passive: true });
-
-      handle.addEventListener('touchmove', (e) => {
-        if (!touchFieldRow || !e.touches || !e.touches.length) return;
-        e.preventDefault();
-        const touch = e.touches[0];
-        const container = document.getElementById('dynamic-fields-container');
-        if (!container) return;
-        const rows = Array.from(container.querySelectorAll('.dynamic-field-editor'));
-        clearFieldDragIndicators();
-        touchFieldRow.classList.add('dragging-row');
-
-        for (const candidate of rows) {
-          if (candidate === touchFieldRow) continue;
-          const r = candidate.getBoundingClientRect();
-          if (touch.clientY >= r.top && touch.clientY <= r.bottom) {
-            const after = touch.clientY > r.top + r.height / 2;
-            candidate.classList.add(after ? 'drag-over-bottom' : 'drag-over-top');
-            break;
-          }
-        }
-      }, { passive: false });
-
-      const finishTouchDrag = (e) => {
-        if (!touchFieldRow) return;
-        const container = document.getElementById('dynamic-fields-container');
-        const touch = e.changedTouches && e.changedTouches[0];
-        if (touch && container) {
-          const rows = Array.from(container.querySelectorAll('.dynamic-field-editor'));
-          for (const candidate of rows) {
-            if (candidate === touchFieldRow) continue;
-            const r = candidate.getBoundingClientRect();
-            if (touch.clientY >= r.top && touch.clientY <= r.bottom) {
-              const after = touch.clientY > r.top + r.height / 2;
-              applyFieldRowDropPosition(touchFieldRow, candidate, after);
-              break;
-            }
-          }
-        }
-        clearFieldDragIndicators();
-        touchFieldRow = null;
-      };
-
-      handle.addEventListener('touchend', finishTouchDrag);
-      handle.addEventListener('touchcancel', finishTouchDrag);
-    }
-
     function addDynamicFieldRow(label = '', value = '') {
       const container = document.getElementById('dynamic-fields-container');
       const row = document.createElement('div');
       row.className = 'dynamic-field-editor';
-      row.setAttribute('draggable', 'false');
-      row.innerHTML = `
-        <span class="dyn-drag-handle" title="拖曳上下移動欄位順序">⋮⋮</span>
-        <input type="text" class="dyn-label" placeholder="欄位名（如：性格/背景）" value="${escapeAttr(label)}" style="width: 135px; font-size: 0.85rem;" />
-        <textarea class="dyn-value" rows="1" placeholder="內容..." oninput="autoGrowTextarea(this)" style="flex: 1; font-size: 0.85rem; line-height: 1.4; resize: none; overflow: hidden;">${escapeHtml(value)}</textarea>
-        <button type="button" class="icon-btn danger" onclick="this.parentElement.remove()">✕</button>
-      `;
-      container.appendChild(row);
-      bindFieldRowDragEvents(row);
+      bindDraggableFieldRow(row, 'dyn-label', 'dyn-value', '欄位名（如：性格/背景）', 135);
+      row.querySelector('.dyn-label').value = label;
       const ta = row.querySelector('.dyn-value');
+      ta.value = value;
+      container.appendChild(row);
       autoGrowTextarea(ta);
     }
 
@@ -3795,7 +3338,6 @@
         document.getElementById('inline-char-editor-title').textContent = `編輯角色卡：${c.name}`;
         document.getElementById('edit-char-id').value = c.id;
         document.getElementById('char-name').value = c.name;
-        document.getElementById('char-gender').value = c.gender || '';
         document.getElementById('char-role').value = c.role || '';
         populateCharEditorControls(c.factionId || 'f_none', normalizeCharacterBooks(c, s));
         colorInput.value = faction ? faction.color : (c.color || '#7c3aed');
@@ -3805,7 +3347,6 @@
         document.getElementById('inline-char-editor-title').textContent = '新增角色卡';
         document.getElementById('edit-char-id').value = '';
         document.getElementById('char-name').value = '';
-        document.getElementById('char-gender').value = '';
         document.getElementById('char-role').value = '';
         const defaultBooks = state.activeBookId ? [state.activeBookId] : (s.books[0] ? [s.books[0].id] : []);
         populateCharEditorControls('f_none', defaultBooks);
@@ -3841,8 +3382,6 @@
           return;
         }
 
-        const gender = (document.getElementById('char-gender')?.value || '').trim();
-
         const fields = [];
         const collectedLabels = [];
         document.querySelectorAll('#dynamic-fields-container .dynamic-field-editor').forEach(row => {
@@ -3869,7 +3408,6 @@
 
         const payload = {
           name,
-          gender,
           role,
           factionId,
           bookIds,
@@ -4240,7 +3778,6 @@
             <div style="font-size:1.1rem; font-weight:700; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.78rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
             <div class="card-tags">
-              ${c.gender ? `<span class="gender-badge">${escapeHtml(c.gender)}</span>` : ''}
               ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
               <span class="book-scope-badge">${escapeHtml(bookText)}</span>
             </div>
@@ -4993,14 +4530,28 @@
     }
 
     window.addEventListener('mousemove', (e) => {
-      if (activeColumnResize) {
-        const dx = e.clientX - activeColumnResize.startX;
-        if (activeColumnResize.side === 'left') {
-          state.leftSidebarWidth = clamp(Math.round(activeColumnResize.startWidth + dx), 220, 520);
-        } else {
-          state.rightSidebarWidth = clamp(Math.round(activeColumnResize.startWidth - dx), 220, 520);
+      if (resizingLeftSidebar) {
+        const sidebarEl = document.getElementById('main-sidebar');
+        if (sidebarEl) {
+          const deltaX = e.clientX - leftSidebarStartMouseX;
+          const nextW = clamp(Math.round(leftSidebarStartWidth + deltaX), 220, 520);
+          sidebarEl.style.width = `${nextW}px`;
+          if (!state.columnWidths) state.columnWidths = {};
+          state.columnWidths.leftSidebarWidth = nextW;
         }
-        applyColumnWidths();
+        return;
+      }
+
+      if (resizingRightCol) {
+        const deltaX = colResizeStartMouseX - e.clientX;
+        const nextW = clamp(
+          Math.round(colResizeStartWidth + deltaX),
+          resizingRightCol.minW,
+          resizingRightCol.maxW
+        );
+        resizingRightCol.el.style.width = `${nextW}px`;
+        if (!state.columnWidths) state.columnWidths = {};
+        state.columnWidths[resizingRightCol.stateKey] = nextW;
         return;
       }
 
@@ -5064,10 +4615,22 @@
     });
 
     window.addEventListener('mouseup', () => {
-      if (activeColumnResize) {
-        activeColumnResize.el.classList.remove('resizing');
-        activeColumnResize = null;
-        document.body.classList.remove('resizing-columns');
+      if (resizingLeftSidebar) {
+        resizingLeftSidebar = false;
+        document.querySelectorAll('.sidebar-resizer-handle').forEach(h => h.classList.remove('resizing'));
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        saveState();
+        return;
+      }
+
+      if (resizingRightCol) {
+        if (resizingRightCol.handle) {
+          resizingRightCol.handle.classList.remove('resizing');
+        }
+        resizingRightCol = null;
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
         saveState();
         return;
       }
@@ -5188,94 +4751,40 @@
       renderMap();
     }
 
-    function deleteMapBlock(blockId) {
-      const s = getCurrentSeries();
-      s.map.blocks = (s.map.blocks || []).filter(b => b.id !== blockId);
-      saveState();
-      renderMap();
-    }
-
-    function renderMap() {
-      const s = getCurrentSeries();
-      const mapData = s.map || buildShanHaiPresetMap();
-      const bounds = getMapBounds(s);
-
-      document.getElementById('map-style-select').value = mapData.style || 'shan-hai-map';
-      document.getElementById('toggle-base-art').checked = mapData.showBaseArt !== false;
-      document.getElementById('toggle-pin-notes').checked = mapData.showNotes !== false;
-      updatePinLockButton();
-      updatePaintBrushButton();
-      renderTerrainSelect(s);
-      renderMapPinFactionOptions();
-
-      const wrapper = document.getElementById('map-wrapper');
-      wrapper.style.left = bounds.minX + 'px';
-      wrapper.style.top = bounds.minY + 'px';
-      wrapper.style.width = bounds.w + 'px';
-      wrapper.style.height = bounds.h + 'px';
-      wrapper.dataset.minX = bounds.minX;
-      wrapper.dataset.minY = bounds.minY;
-
-      applyMapTransform();
-
-      const imgEl = document.getElementById('map-img');
-      const baseSvg = document.getElementById('base-world-svg');
-      const compassSvg = document.getElementById('fixed-compass-svg');
-
-      if (mapData.imageUrl) {
-        imgEl.src = mapData.imageUrl;
-        imgEl.style.display = 'block';
-        baseSvg.style.display = 'none';
-        compassSvg.style.display = 'none';
-      } else {
-        imgEl.style.display = 'none';
-        baseSvg.style.display = 'block';
-        compassSvg.style.display = 'block';
-        renderProceduralTerrainSvg(
-          mapData.style || 'shan-hai-map',
-          mapData.terrainSeed || 202612,
-          mapData.terrainOptions || createDefaultTerrainOptions(),
-          mapData.paintedTiles || {},
-          mapData.showBaseArt !== false,
-          bounds,
-          mapData.customBrushColorByKey || {}
-        );
-      }
-
-      renderMapBlocks();
-      renderMapPins();
-    }
-
     function renderMapBlocks() {
       const s = getCurrentSeries();
+      const wrapper = document.getElementById('map-wrapper');
+      const minX = Number(wrapper.dataset.minX || 0);
+      const minY = Number(wrapper.dataset.minY || 0);
       const layer = document.getElementById('map-blocks-layer');
       layer.innerHTML = '';
-      const bounds = getMapBounds(s);
 
-      (s.map.blocks || []).forEach(b => {
-        const vis = getBlockVisual(b.type);
-        const w = b.w || vis.w;
-        const h = b.h || vis.h;
+      (s.map.blocks || []).forEach(blk => {
+        const vis = getBlockVisual(blk.type);
+        const w = blk.w || vis.w;
+        const h = blk.h || vis.h;
+        const fontSizeRem = clamp(Number((Math.min(w, h) / 72).toFixed(2)), 1.1, 4.5);
 
         const el = document.createElement('div');
         el.className = 'map-block';
-        el.style.left = ((b.x || 0) - bounds.minX - w / 2) + 'px';
-        el.style.top = ((b.y || 0) - bounds.minY - h / 2) + 'px';
+        el.style.left = (blk.x - minX) + 'px';
+        el.style.top = (blk.y - minY) + 'px';
         el.style.width = w + 'px';
         el.style.height = h + 'px';
         el.style.background = vis.bg;
         el.style.borderColor = vis.border;
+        el.style.transform = 'translate(-50%, -50%)';
 
         el.innerHTML = `
-          <div style="font-size:${b.type === 'compass' ? '2.4rem' : '1.5rem'}; line-height:1.15; pointer-events:none;">${vis.symbol}</div>
-          <div class="map-block-label">${escapeHtml(b.label)}</div>
-          <div class="block-resize-handle" title="拖曳右下角縮放 Block"></div>
+          <div style="font-size:${fontSizeRem}rem; line-height:1.15; pointer-events:none;">${vis.symbol}</div>
+          <div class="map-block-label">${escapeHtml(blk.label)}</div>
+          <div class="block-resize-handle" title="拖曳自由調大小"></div>
         `;
 
         const handle = el.querySelector('.block-resize-handle');
         handle.onmousedown = (e) => {
           e.stopPropagation();
-          resizingBlock = b;
+          resizingBlock = blk;
           resizeStartMouseX = e.clientX;
           resizeStartMouseY = e.clientY;
           resizeStartW = w;
@@ -5283,13 +4792,9 @@
         };
 
         el.onmousedown = (e) => {
-          if (e.target.classList.contains('block-resize-handle')) return;
+          if (e.target.closest('.block-resize-handle')) return;
           e.stopPropagation();
-          if (e.altKey) {
-            deleteMapBlock(b.id);
-            return;
-          }
-          draggedBlock = b;
+          draggedBlock = blk;
           lastBlockMouseX = e.clientX;
           lastBlockMouseY = e.clientY;
           blockDragMoved = false;
@@ -5301,36 +4806,35 @@
 
     function renderMapPins() {
       const s = getCurrentSeries();
-      const layer = document.getElementById('map-pins-layer');
-      layer.innerHTML = '';
-      const showNotes = s.map.showNotes !== false;
-      const locked = Boolean(s.map.pinsLocked);
-      const bounds = getMapBounds(s);
+      const wrapper = document.getElementById('map-wrapper');
+      const minX = Number(wrapper.dataset.minX || 0);
+      const minY = Number(wrapper.dataset.minY || 0);
+      const pinsLayer = document.getElementById('map-pins-layer');
+      pinsLayer.innerHTML = '';
+      const isLocked = Boolean(s.map?.pinsLocked);
 
-      (s.map.pins || []).forEach(pin => {
+      (s.map?.pins || []).forEach(pin => {
         const faction = getFactionById(pin.factionId);
         const pinColor = faction ? faction.color : (pin.color || '#ef4444');
+        const pinIcon = pin.icon || '🚩';
 
         const el = document.createElement('div');
-        el.className = `map-pin ${locked ? 'locked' : ''}`;
-        el.style.left = ((pin.x || 0) - bounds.minX) + 'px';
-        el.style.top = ((pin.y || 0) - bounds.minY) + 'px';
+        el.className = 'map-pin' + (isLocked ? ' locked' : '');
+        el.style.left = (pin.x - minX) + 'px';
+        el.style.top = (pin.y - minY) + 'px';
 
-        const noteHtml = (showNotes && pin.desc)
-          ? `<div class="pin-note">${escapeHtml(pin.desc)}</div>`
-          : '';
-
+        const showNoteHere = (s.map.showNotes !== false) && pin.desc;
         el.innerHTML = `
           <div class="pin-icon-badge" style="background:${pinColor};">
-            <span class="pin-icon-glyph">${escapeHtml(pin.icon || '🚩')}</span>
+            <span class="pin-icon-glyph">${escapeHtml(pinIcon)}</span>
           </div>
-          <div><span class="pin-label">${escapeHtml(pin.name)}</span></div>
-          ${noteHtml}
+          <div><span class="pin-label" style="border-color:${pinColor};">${escapeHtml(pin.name)}</span></div>
+          ${showNoteHere ? `<div class="pin-note">${escapeHtml(pin.desc)}</div>` : ''}
         `;
 
         el.onmousedown = (e) => {
           e.stopPropagation();
-          if (locked) return;
+          if (isLocked) return;
           draggedPin = pin;
           lastPinMouseX = e.clientX;
           lastPinMouseY = e.clientY;
@@ -5340,149 +4844,109 @@
 
         el.onclick = (e) => {
           e.stopPropagation();
-          if (pinDragMoved) return;
-          openInlinePinEditorForEdit(pin.id);
+          if (!pinDragMoved) {
+            openInlinePinEditorForEdit(pin);
+          }
         };
 
-        layer.appendChild(el);
+        pinsLayer.appendChild(el);
       });
     }
 
-    function changeMapStyle(styleName) {
+    function renderMap() {
       const s = getCurrentSeries();
-      s.map.style = styleName;
-      saveState();
-      renderMap();
-    }
+      if (!s.map) s.map = buildShanHaiPresetMap();
 
-    function toggleBaseArt(checked) {
-      const s = getCurrentSeries();
-      s.map.showBaseArt = checked;
-      saveState();
-      renderMap();
-    }
+      const bounds = getMapBounds(s);
+      const wrapper = document.getElementById('map-wrapper');
+      wrapper.dataset.minX = bounds.minX;
+      wrapper.dataset.minY = bounds.minY;
+      wrapper.style.left = bounds.minX + 'px';
+      wrapper.style.top = bounds.minY + 'px';
+      wrapper.style.width = bounds.w + 'px';
+      wrapper.style.height = bounds.h + 'px';
 
-    function togglePinNotes(checked) {
-      const s = getCurrentSeries();
-      s.map.showNotes = checked;
-      saveState();
+      applyMapTransform();
+      renderTerrainSelect(s);
+      renderMapPinFactionOptions();
+      updatePinLockButton();
+      updatePaintBrushButton();
+
+      const img = document.getElementById('map-img');
+      const baseSvg = document.getElementById('base-world-svg');
+      const styleSel = document.getElementById('map-style-select');
+      const noteToggle = document.getElementById('toggle-pin-notes');
+      const artToggle = document.getElementById('toggle-base-art');
+
+      const mapStyle = s.map.style || 'shan-hai-map';
+      const terrainSeed = s.map.terrainSeed || 202612;
+      const showGrid = s.map.showBaseArt !== false;
+
+      styleSel.value = mapStyle;
+      noteToggle.checked = s.map.showNotes !== false;
+      artToggle.checked = showGrid;
+
+      if (s.map.imageUrl) {
+        img.src = s.map.imageUrl;
+        img.style.display = 'block';
+        baseSvg.style.display = 'none';
+      } else {
+        img.src = '';
+        img.style.display = 'none';
+        baseSvg.style.display = 'block';
+        renderProceduralTerrainSvg(mapStyle, terrainSeed, s.map.terrainOptions, s.map.paintedTiles, showGrid, bounds, s.map.customBrushColorByKey);
+      }
+
+      renderMapBlocks();
       renderMapPins();
     }
 
-    async function uploadMapImage(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const btn = document.getElementById('btn-upload-map-img');
-      const oldText = btn ? btn.textContent : '📁 自訂底圖';
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = '⏳ 壓縮上傳中...';
-      }
-
-      try {
-        const resultUrl = await uploadCompressedMedia(file, 'map', 1600);
-        const s = getCurrentSeries();
-        s.map.imageUrl = resultUrl;
-        saveState();
-        renderMap();
-        showNotice(currentCloudUser ? '已壓縮並上傳自訂底圖至雲端 Storage！' : '已載入自訂底圖（本機模式）');
-      } catch (err) {
-        console.error('地圖底圖上載失敗：', err);
-        showNotice(`底圖上載失敗：${err.message || '請稍後再試'}`);
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = oldText;
-        }
-        e.target.value = '';
-      }
-    }
-
-    function confirmMapUrl() {
-      const url = document.getElementById('map-url-input').value.trim();
-      if (!url) { showNotice('請輸入有效圖片網址'); return; }
-      const s = getCurrentSeries();
-      s.map.imageUrl = url;
-      closeInlineForm('map-url-form');
-      saveState();
-      renderMap();
-    }
-
-    function clearCustomMapImage() {
-      const s = getCurrentSeries();
-      s.map.imageUrl = '';
-      saveState();
-      renderMap();
-    }
-
-    function onMapCanvasClick(e) {
-      if (paintStrokeMoved) return;
-      if (e.target.closest('.map-pin') || e.target.closest('.map-block') || e.target.closest('.block-resize-handle')) return;
-      const s = getCurrentSeries();
-      if (s.map?.paintBrushEnabled && !s.map?.imageUrl) return;
-      if (!document.getElementById('toggle-pin-mode').checked) return;
-
-      const pt = clientToWorldCoord(e.clientX, e.clientY);
-      document.getElementById('pin-editor-mode-label').textContent = `新增地標（${pt.x}, ${pt.y}）：`;
+    function openInlinePinEditorForCreate(x, y) {
+      const editor = document.getElementById('inline-pin-editor');
+      document.getElementById('pin-editor-mode-label').textContent = `新增地標（${x}, ${y}）：`;
       document.getElementById('edit-pin-id').value = '';
-      document.getElementById('pending-pin-x').value = pt.x;
-      document.getElementById('pending-pin-y').value = pt.y;
+      document.getElementById('pending-pin-x').value = x;
+      document.getElementById('pending-pin-y').value = y;
       document.getElementById('inline-pin-name').value = '';
       document.getElementById('inline-pin-desc').value = '';
       document.getElementById('inline-pin-del-btn').style.display = 'none';
-      document.getElementById('inline-pin-editor').classList.add('open');
+      editor.classList.add('open');
       document.getElementById('inline-pin-name').focus();
     }
 
-    function openInlinePinEditorForEdit(pinId) {
-      const s = getCurrentSeries();
-      const pin = (s.map.pins || []).find(p => p.id === pinId);
-      if (!pin) return;
-
-      document.getElementById('pin-editor-mode-label').textContent = `編輯地標：`;
+    function openInlinePinEditorForEdit(pin) {
+      const editor = document.getElementById('inline-pin-editor');
+      document.getElementById('pin-editor-mode-label').textContent = `編輯地標「${pin.name}」：`;
       document.getElementById('edit-pin-id').value = pin.id;
       document.getElementById('pending-pin-x').value = pin.x;
       document.getElementById('pending-pin-y').value = pin.y;
       document.getElementById('inline-pin-name').value = pin.name;
       document.getElementById('inline-pin-desc').value = pin.desc || '';
-      if (pin.icon) document.getElementById('new-pin-icon').value = pin.icon;
-      if (pin.factionId) document.getElementById('new-pin-faction').value = pin.factionId;
-      document.getElementById('new-pin-color').value = pin.color || '#ef4444';
       document.getElementById('inline-pin-del-btn').style.display = 'inline-block';
-      document.getElementById('inline-pin-editor').classList.add('open');
-      document.getElementById('inline-pin-name').focus();
+      editor.classList.add('open');
     }
 
     function closeInlinePinEditor() {
       document.getElementById('inline-pin-editor').classList.remove('open');
-      document.getElementById('edit-pin-id').value = '';
     }
 
     function saveInlinePin() {
       const name = document.getElementById('inline-pin-name').value.trim();
       if (!name) { showNotice('請輸入地點名稱'); return; }
       const desc = document.getElementById('inline-pin-desc').value.trim();
-      const x = Number(document.getElementById('pending-pin-x').value);
-      const y = Number(document.getElementById('pending-pin-y').value);
-      const icon = document.getElementById('new-pin-icon').value || '🚩';
-      const factionId = document.getElementById('new-pin-faction').value || 'f_none';
-      const faction = getFactionById(factionId);
-      const color = faction ? faction.color : (document.getElementById('new-pin-color').value || '#ef4444');
       const editId = document.getElementById('edit-pin-id').value;
-
       const s = getCurrentSeries();
-      if (!s.map.pins) s.map.pins = [];
 
       if (editId) {
-        const p = s.map.pins.find(item => item.id === editId);
-        if (p) {
-          p.name = name;
-          p.desc = desc;
-          p.icon = icon;
-          p.factionId = factionId;
-          p.color = color;
-        }
+        const pin = (s.map.pins || []).find(p => p.id === editId);
+        if (pin) { pin.name = name; pin.desc = desc; }
       } else {
+        const x = Number(document.getElementById('pending-pin-x').value);
+        const y = Number(document.getElementById('pending-pin-y').value);
+        const icon = document.getElementById('new-pin-icon').value || '🚩';
+        const factionId = document.getElementById('new-pin-faction').value || 'f_none';
+        const faction = getFactionById(factionId);
+        const color = faction ? faction.color : document.getElementById('new-pin-color').value;
         s.map.pins.push({ id: 'pin_' + Date.now(), x, y, icon, factionId, color, name, desc });
       }
 
@@ -5499,119 +4963,244 @@
       closeInlinePinEditor();
       saveState();
       renderMap();
+      showNotice('已移除地標');
+    }
+
+    function changeMapStyle(styleName) {
+      const s = getCurrentSeries();
+      s.map.style = styleName;
+      s.map.imageUrl = '';
+      saveState();
+      renderMap();
+    }
+
+    function toggleBaseArt(checked) {
+      const s = getCurrentSeries();
+      s.map.showBaseArt = checked;
+      saveState();
+      renderMap();
+    }
+
+    function clearCustomMapImage() {
+      const s = getCurrentSeries();
+      s.map.imageUrl = '';
+      saveState();
+      renderMap();
+    }
+
+    function togglePinNotes(checked) {
+      const s = getCurrentSeries();
+      s.map.showNotes = checked;
+      saveState();
+      renderMap();
+    }
+
+    function onMapCanvasClick(e) {
+      if (isPanningMap || blockDragMoved || pinDragMoved || paintStrokeMoved) return;
+      if (!document.getElementById('toggle-pin-mode').checked) return;
+      if (e.target.closest('.map-pin') || e.target.closest('.map-block') || e.target.closest('.block-resize-handle')) return;
+
+      const pt = clientToWorldCoord(e.clientX, e.clientY);
+      openInlinePinEditorForCreate(pt.x, pt.y);
+    }
+
+    async function uploadMapImage(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const btn = document.getElementById('btn-upload-map-img');
+      const oldText = btn ? btn.textContent : '📁 自訂底圖';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 壓縮上傳中...';
+      }
+
+      try {
+        const resultUrl = await uploadCompressedMedia(file, 'map', 2000);
+        const s = getCurrentSeries();
+        s.map.imageUrl = resultUrl;
+        saveState();
+        renderMap();
+        showNotice(currentCloudUser ? '地圖底圖已壓縮並上傳至雲端 Storage！' : '地圖底圖已壓縮並套用（本機模式）');
+      } catch (err) {
+        console.error('地圖底圖上載失敗：', err);
+        showNotice(`底圖上載失敗：${err.message || '請稍後再試'}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+        e.target.value = '';
+      }
+    }
+
+    function confirmMapUrl() {
+      const url = document.getElementById('map-url-input').value.trim();
+      if (!url) { showNotice('請貼上圖片網址'); return; }
+      const s = getCurrentSeries();
+      s.map.imageUrl = url;
+      closeInlineForm('map-url-form');
+      saveState();
+      renderMap();
     }
 
     // --- 匯出與備份 ---
     function exportCurrentBookTxt() {
-      const s = getCurrentSeries();
       const b = getCurrentBook();
       if (!b) return;
-      let txt = `《${s.name}》— ${b.title}\n====================================\n\n`;
-      b.chapters.forEach(c => {
-        txt += `${c.title || '未命名章節'}\n------------------------------------\n${c.content || ''}\n\n\n`;
-      });
-      downloadFile(txt, `${s.name}_${b.title}.txt`, 'text/plain;charset=utf-8');
+      let txt = `《${b.title}》\n\n`;
+      b.chapters.forEach(c => { txt += `=== ${c.title} ===\n\n${c.content}\n\n\n`; });
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${b.title}.txt`;
+      a.click();
     }
 
     function exportFullBackup() {
-      downloadFile(JSON.stringify(state, null, 2), `世界觀創作台備份_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `全系列創作備份_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
     }
 
     function importFullBackup(e) {
-      const file = e.target.files[0];
+      const inputEl = e?.target;
+      const file = inputEl?.files?.[0];
       if (!file) return;
+
       const reader = new FileReader();
-      reader.onload = async (ev) => {
+      reader.onerror = (err) => {
+        console.error('FileReader 讀取檔案錯誤：', err);
+        showNotice('讀取檔案失敗：瀏覽器未能讀取此檔案');
+        if (inputEl) inputEl.value = '';
+      };
+
+      reader.onload = (evt) => {
         try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!parsed.series || !Array.isArray(parsed.series)) throw new Error('格式錯誤');
-          state = { ...defaultData, ...parsed };
-          await idbSetState(state);
+          let rawText = String(evt.target?.result ?? '');
+          rawText = rawText.replace(/^\uFEFF/, '').trim();
+
+          if (!rawText) {
+            showNotice('讀取檔案失敗：檔案內容為空');
+            return;
+          }
+
+          let parsed;
+          try {
+            parsed = JSON.parse(rawText);
+          } catch (jsonErr) {
+            console.error('JSON 解析錯誤：', jsonErr);
+            showNotice(`讀取檔案失敗：JSON 格式無效（${jsonErr.message}）`);
+            return;
+          }
+
+          const candidate = (parsed && !Array.isArray(parsed.series) && parsed.data && Array.isArray(parsed.data.series))
+            ? parsed.data
+            : parsed;
+
+          if (!candidate || !Array.isArray(candidate.series) || candidate.series.length === 0) {
+            console.error('備份結構不符：', parsed);
+            showNotice('備份檔案格式不符：找不到有效的 series 系列陣列');
+            return;
+          }
+
+          const firstSeries = candidate.series[0];
+          const matchedSeries = candidate.series.find(s => s && s.id === candidate.activeSeriesId) || firstSeries;
+          const seriesList = Array.isArray(matchedSeries.books) ? matchedSeries.books : [];
+          const matchedBook = seriesList.find(b => b && b.id === candidate.activeBookId) || seriesList[0] || null;
+          const chapterList = (matchedBook && Array.isArray(matchedBook.chapters)) ? matchedBook.chapters : [];
+          const matchedChapter = chapterList.find(c => c && c.id === candidate.activeChapterId) || chapterList[0] || null;
+
+          state = {
+            ...defaultData,
+            ...candidate,
+            series: candidate.series,
+            activeSeriesId: matchedSeries.id,
+            activeBookId: matchedBook ? matchedBook.id : null,
+            activeChapterId: matchedChapter ? matchedChapter.id : null
+          };
+
           saveState();
           applyTheme();
           syncScreenVisibility();
           refreshAll();
-          showNotice('已成功還原備份資料');
-        } catch {
-          showNotice('還原失敗：JSON 檔案格式不正確');
+
+          showNotice(currentCloudUser ? '全系列資料還原成功，正在同步至雲端...' : '全系列資料已還原至本機 IndexedDB');
+        } catch (err) {
+          console.error('還原資料時發生例外錯誤：', err);
+          showNotice(`還原失敗：${err?.message || '未知錯誤'}`);
+        } finally {
+          if (inputEl) inputEl.value = '';
         }
       };
-      reader.readAsText(file);
-      e.target.value = '';
+
+      reader.readAsText(file, 'utf-8');
     }
 
-    function downloadFile(content, filename, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
+    function clamp(num, min, max) {
+      return Math.min(max, Math.max(min, num));
     }
 
     function escapeHtml(str) {
-      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
+
     function escapeAttr(str) {
-      return String(str ?? '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(str || '').replace(/"/g, '&quot;');
     }
+
     function escapeJs(str) {
-      return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    }
-    function clamp(v, min, max) {
-      return Math.max(min, Math.min(max, v));
+      return String(str || '').replace(/'/g, "\\'");
     }
 
     function refreshAll() {
-      applyColumnWidths();
+      applySavedColumnWidths();
       renderSeriesSelector();
+      renderFactionsPage();
       renderBooksTree();
       loadChapterEditor();
       renderCharactersSection();
-      renderFactionsPage();
       renderRelationGraph();
       renderTimeline();
       renderMap();
     }
 
     // =========================================================================
-    // 6. 啟動流程：先從本機 IndexedDB 載入大容量資料，再檢查 Supabase 登入狀態
+    // 5. 啟動初始化：先載入 IndexedDB 大容量紀錄，再恢復 Supabase 登入狀態
     // =========================================================================
-    async function bootstrapStudio() {
-      initColumnResizers();
-      const idbSaved = await idbGetState();
-      if (idbSaved && Array.isArray(idbSaved.series) && idbSaved.series.length > 0) {
-        state = { ...defaultData, ...idbSaved };
+    async function bootstrapApp() {
+      applyTheme();
+      syncScreenVisibility();
+      refreshAll();
+
+      const savedInIDB = await idbGetState();
+      if (savedInIDB && Array.isArray(savedInIDB.series) && savedInIDB.series.length > 0) {
+        state = savedInIDB;
+        applyTheme();
+        syncScreenVisibility();
+        refreshAll();
       } else {
         await idbSetState(state);
       }
 
-      applyTheme();
-      applyColumnWidths();
-      syncScreenVisibility();
-      refreshAll();
-      updateCloudAuthUI();
-
       if (supabaseClient) {
-        const { data: sessionData } = await supabaseClient.auth.getSession();
-        if (sessionData?.session?.user) {
-          currentCloudUser = sessionData.session.user;
+        const { data } = await supabaseClient.auth.getSession();
+        if (data?.session?.user) {
+          currentCloudUser = data.session.user;
           updateCloudAuthUI();
           await syncOnLogin();
-        }
-
-        supabaseClient.auth.onAuthStateChange((event, session) => {
-          currentCloudUser = session?.user || null;
+        } else {
           updateCloudAuthUI();
-          if (event === 'SIGNED_OUT') {
-            updateSaveBadge('已存本機', '#059669');
-          }
-        });
+        }
       }
     }
 
-    bootstrapStudio();
+    bootstrapApp();
   </script>
 </body>
 </html>
