@@ -646,6 +646,108 @@
       color: var(--accent);
     }
 
+    /* 角色編輯器整齊排版（左照片框 + 右對齊欄位 + 下方自定欄位） */
+    .char-editor-top-grid {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .char-photo-box {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .char-photo-preview {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      min-height: 220px;
+      max-height: 290px;
+      border-radius: 8px;
+      border: 1.5px dashed var(--border);
+      background: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      gap: 4px;
+    }
+
+    .char-photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .char-form-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .char-aligned-row {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      min-height: 34px;
+    }
+
+    .char-aligned-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .char-aligned-control {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .char-custom-section {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (max-width: 780px) {
+      .char-editor-top-grid {
+        grid-template-columns: 1fr;
+      }
+      .char-photo-preview {
+        aspect-ratio: 16 / 9;
+        min-height: 160px;
+        max-height: 220px;
+      }
+      .char-aligned-row {
+        grid-template-columns: 92px minmax(0, 1fr);
+      }
+    }
+
     /* 組織陣營 */
     .faction-editor-box {
       display: none;
@@ -1273,54 +1375,76 @@
 
                 <input type="hidden" id="edit-char-id" />
 
-                <div class="modal-grid-2">
-                  <div class="field-group">
-                    <label class="field-label">角色姓名 *</label>
-                    <input type="text" id="char-name" placeholder="例如：角色 A" />
+                <div class="char-editor-top-grid">
+                  <!-- 左側：角色照片框 -->
+                  <div class="char-photo-box">
+                    <div class="char-photo-preview" id="char-photo-preview">
+                      <span>🖼️</span>
+                      <span>角色照片</span>
+                    </div>
+                    <input type="file" id="char-avatar-file" accept="image/*" style="display:none" onchange="uploadCharAvatar(event)" />
+                    <div style="display:flex; gap:6px;">
+                      <button type="button" class="icon-btn" style="flex:1;" id="btn-upload-char-avatar" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
+                      <button type="button" class="icon-btn" onclick="clearCharAvatar()">清除</button>
+                    </div>
+                    <input type="text" id="char-avatar-url" placeholder="圖片網址或自動壓縮連結..." oninput="syncCharPhotoPreview()" style="width:100%; font-size:0.78rem;" />
                   </div>
-                  <div class="field-group">
-                    <label class="field-label">身份 / 定位</label>
-                    <input type="text" id="char-role" placeholder="例如：核心主角" />
-                  </div>
-                </div>
 
-                <div class="modal-grid-2">
-                  <div class="field-group">
-                    <label class="field-label">所屬組織／陣營（自動鎖定代表色）</label>
-                    <select id="char-faction" onchange="onCharFactionChange()"></select>
-                  </div>
-                  <div class="field-group">
-                    <label class="field-label">組織代表色（已鎖定）</label>
-                    <div style="display:flex; align-items:center; gap:8px; height:32px;">
-                      <input type="color" id="char-color" value="#7c3aed" disabled style="width:48px; height:28px; background:none; border:1px solid var(--border); border-radius:6px; opacity:0.9; cursor:not-allowed;" />
-                      <span style="font-size:0.76rem; color:var(--text-muted);">跟隨所選組織</span>
+                  <!-- 右側：整齊對齊基本欄位 -->
+                  <div class="char-form-rows">
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="char-name">姓名：</label>
+                      <div class="char-aligned-control">
+                        <input type="text" id="char-name" placeholder="例如：角色 A" style="flex:1;" />
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="char-role">身份：</label>
+                      <div class="char-aligned-control">
+                        <input type="text" id="char-role" placeholder="例如：核心主角／定位" style="flex:1;" />
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="char-gender">性別：</label>
+                      <div class="char-aligned-control">
+                        <input type="text" id="char-gender" placeholder="例如：男／女／未知" style="flex:1;" />
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="char-faction">組織/陣營：</label>
+                      <div class="char-aligned-control">
+                        <select id="char-faction" onchange="onCharFactionChange()" style="flex:1;"></select>
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="char-color">組織代表色：</label>
+                      <div class="char-aligned-control">
+                        <input type="color" id="char-color" value="#7c3aed" disabled style="width:48px; height:30px; background:none; border:1px solid var(--border); border-radius:6px; opacity:0.92; cursor:not-allowed;" />
+                        <span style="font-size:0.76rem; color:var(--text-muted);">跟隨所選組織自動鎖定</span>
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row" style="align-items:flex-start;">
+                      <span class="char-aligned-label" style="padding-top:6px;">所屬書目：</span>
+                      <div class="char-aligned-control" style="flex:1;">
+                        <div class="book-checkbox-list" id="char-books-checkboxes" style="width:100%;"></div>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div class="field-group">
-                  <label class="field-label">所屬系列書目（可多選，寫故事時只會顯示對應書目嘅角色）</label>
-                  <div class="book-checkbox-list" id="char-books-checkboxes"></div>
-                </div>
-
-                <div style="background:var(--bg-sidebar); padding:8px 10px; border-radius:7px; border:1px solid var(--border); display:flex; flex-direction:column; gap:6px;">
+                <!-- 下方：自定欄位區塊 -->
+                <div class="char-custom-section">
                   <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <label style="font-size:0.78rem; color:var(--accent); font-weight:700;">🖼️ 角色圖片（自動壓縮並上傳雲端 Storage）</label>
-                    <button type="button" class="icon-btn" onclick="clearCharAvatar()">清除圖片</button>
+                    <label style="font-size:0.88rem; font-weight:700; color:var(--accent);">自定欄位（可拖曳左側 ⋮⋮ 排序）</label>
+                    <button type="button" class="btn-small-accent" onclick="addDynamicFieldRow('', '')">＋ 加欄位</button>
                   </div>
-                  <div style="display:flex; gap:6px; align-items:center;">
-                    <input type="file" id="char-avatar-file" accept="image/*" style="display:none" onchange="uploadCharAvatar(event)" />
-                    <button type="button" class="icon-btn" id="btn-upload-char-avatar" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
-                    <input type="text" id="char-avatar-url" placeholder="或貼上圖片網址..." style="flex:1; font-size:0.85rem;" />
-                  </div>
+                  <div id="dynamic-fields-container" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
-
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <label style="font-size:0.85rem; font-weight:700; color:var(--accent);">自訂設定欄位（可拖曳左側 ⋮⋮ 排序）</label>
-                  <button type="button" class="btn-small-accent" onclick="addDynamicFieldRow('', '')">＋ 加欄位</button>
-                </div>
-
-                <div id="dynamic-fields-container" style="display:flex; flex-direction:column; gap:6px;"></div>
 
                 <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:2px;">
                   <button class="icon-btn" onclick="closeInlineCharEditor()">取消</button>
@@ -2617,30 +2741,6 @@
       expandEditorTextareasAfterRender(['faction-form', 'faction-bg-input', 'faction-dynamic-fields']);
     }
 
-    function openFactionFormForEdit(factionId) {
-      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === 'factions'));
-      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === 'view-factions'));
-
-      const f = getFactionById(factionId);
-      if (!f) return;
-      isFactionEditorOpen = true;
-      activeFactionEditId = f.id;
-      document.getElementById('faction-editor-heading').textContent = `編輯組織：${f.name}`;
-      document.getElementById('edit-faction-id').value = f.id;
-      document.getElementById('faction-name-input').value = f.name;
-      document.getElementById('faction-color-input').value = f.color || '#6366f1';
-      document.getElementById('faction-bg-input').value = f.background || '';
-
-      const dynWrap = document.getElementById('faction-dynamic-fields');
-      dynWrap.innerHTML = '';
-      if (Array.isArray(f.fields) && f.fields.length) {
-        f.fields.forEach(item => addFactionFieldRow(item.label, item.value));
-      } else {
-        addFactionFieldRow('', '');
-      }
-      renderFactionsPage();
-    }
-
     function closeFactionEditor() {
       isFactionEditorOpen = false;
       activeFactionEditId = null;
@@ -3244,6 +3344,10 @@
             </div>
           `).join('');
 
+        const genderLineHtml = c.gender
+          ? `<div class="compact-field-line"><span class="compact-field-label">性別:</span><span>${escapeHtml(c.gender)}</span></div>`
+          : '';
+
         const card = document.createElement('div');
         card.className = 'char-card';
         card.style.borderColor = `${effColor}66`;
@@ -3263,6 +3367,7 @@
               <button class="icon-btn" title="編輯角色" onclick="openInlineCharEditor('${c.id}', 'characters')">✎</button>
               <button class="icon-btn danger" title="刪除角色" onclick="deleteCharacter('${c.id}')">✕</button>
             </div>
+            ${genderLineHtml}
             ${fieldsHtml}
           </div>
         `;
@@ -3270,32 +3375,49 @@
       });
     }
 
-    function populateCharEditorControls(selectedFactionId, selectedBookIds) {
+    function populateCharEditorControls(selectedFactionId = 'f_none', selectedBookIds = []) {
       const s = getCurrentSeries();
-      const fSel = document.getElementById('char-faction');
-      fSel.innerHTML = '';
-      (s.factions || []).forEach(f => {
-        const opt = document.createElement('option');
-        opt.value = f.id;
-        opt.textContent = f.name;
-        if (f.id === selectedFactionId) opt.selected = true;
-        fSel.appendChild(opt);
-      });
+      const facSel = document.getElementById('char-faction');
+      if (facSel) {
+        facSel.innerHTML = '';
+        (s.factions || []).forEach(f => {
+          const opt = document.createElement('option');
+          opt.value = f.id;
+          opt.textContent = f.name;
+          if (f.id === selectedFactionId) opt.selected = true;
+          facSel.appendChild(opt);
+        });
+        if (!facSel.value && facSel.options.length > 0) {
+          facSel.value = facSel.options[0].value;
+        }
+      }
 
-      const boxWrap = document.getElementById('char-books-checkboxes');
-      boxWrap.innerHTML = '';
-      const activeSet = new Set(selectedBookIds || []);
+      const bookBox = document.getElementById('char-books-checkboxes');
+      if (bookBox) {
+        bookBox.innerHTML = '';
+        const selectedSet = new Set(Array.isArray(selectedBookIds) ? selectedBookIds : []);
+        (s.books || []).forEach(b => {
+          const lbl = document.createElement('label');
+          lbl.className = 'book-check-label';
+          const checkedAttr = selectedSet.has(b.id) ? 'checked' : '';
+          lbl.innerHTML = `
+            <input type="checkbox" class="char-book-checkbox" value="${escapeAttr(b.id)}" ${checkedAttr} />
+            <span>📘 ${escapeHtml(b.title)}</span>
+          `;
+          bookBox.appendChild(lbl);
+        });
+      }
+    }
 
-      s.books.forEach(b => {
-        const checked = activeSet.has(b.id);
-        const lbl = document.createElement('label');
-        lbl.className = 'book-check-label';
-        lbl.innerHTML = `
-          <input type="checkbox" class="char-book-checkbox" value="${escapeAttr(b.id)}" ${checked ? 'checked' : ''} />
-          <span>📘 ${escapeHtml(b.title)}</span>
-        `;
-        boxWrap.appendChild(lbl);
-      });
+    function syncCharPhotoPreview() {
+      const url = (document.getElementById('char-avatar-url')?.value || '').trim();
+      const preview = document.getElementById('char-photo-preview');
+      if (!preview) return;
+      if (url) {
+        preview.innerHTML = `<img src="${escapeAttr(url)}" alt="角色照片" onerror="this.parentElement.innerHTML='<span>🖼️</span><span>角色照片</span>'" />`;
+      } else {
+        preview.innerHTML = `<span>🖼️</span><span>角色照片</span>`;
+      }
     }
 
     function onCharFactionChange() {
@@ -3319,6 +3441,7 @@
       try {
         const resultUrl = await uploadCompressedMedia(file, 'char', 900);
         document.getElementById('char-avatar-url').value = resultUrl;
+        syncCharPhotoPreview();
         showNotice(currentCloudUser ? '已壓縮並上傳至雲端 Storage！記得按「儲存」' : '已壓縮圖片（本機模式）');
       } catch (err) {
         console.error('角色圖片上載失敗：', err);
@@ -3335,6 +3458,7 @@
     function clearCharAvatar() {
       document.getElementById('char-avatar-url').value = '';
       document.getElementById('char-avatar-file').value = '';
+      syncCharPhotoPreview();
     }
 
     function autoGrowTextarea(el) {
@@ -3393,20 +3517,24 @@
         document.getElementById('edit-char-id').value = c.id;
         document.getElementById('char-name').value = c.name;
         document.getElementById('char-role').value = c.role || '';
+        document.getElementById('char-gender').value = c.gender || '';
         populateCharEditorControls(c.factionId || 'f_none', normalizeCharacterBooks(c, s));
         colorInput.value = faction ? faction.color : (c.color || '#7c3aed');
         document.getElementById('char-avatar-url').value = c.avatar || '';
+        syncCharPhotoPreview();
         (c.fields || []).forEach(fItem => addDynamicFieldRow(fItem.label, fItem.value));
       } else {
         document.getElementById('inline-char-editor-title').textContent = '新增角色卡';
         document.getElementById('edit-char-id').value = '';
         document.getElementById('char-name').value = '';
         document.getElementById('char-role').value = '';
+        document.getElementById('char-gender').value = '';
         const defaultBooks = state.activeBookId ? [state.activeBookId] : (s.books[0] ? [s.books[0].id] : []);
         populateCharEditorControls('f_none', defaultBooks);
         const defF = getFactionById('f_none');
         colorInput.value = defF ? defF.color : '#7c3aed';
         document.getElementById('char-avatar-url').value = '';
+        syncCharPhotoPreview();
         (s.defaultFieldLabels || ['性格', '背景']).forEach(lbl => addDynamicFieldRow(lbl, ''));
       }
 
@@ -3459,11 +3587,13 @@
         const color = faction ? faction.color : fallbackColor;
         const avatar = (document.getElementById('char-avatar-url')?.value || '').trim();
         const role = (document.getElementById('char-role')?.value || '').trim();
+        const gender = (document.getElementById('char-gender')?.value || '').trim();
         const editId = (document.getElementById('edit-char-id')?.value || '').trim();
 
         const payload = {
           name,
           role,
+          gender,
           factionId,
           bookIds,
           color,
