@@ -1026,6 +1026,13 @@
       border-radius: 6px;
       transition: background-color 0.12s, box-shadow 0.12s;
     }
+    .dynamic-field-editor textarea {
+      flex: 1 1 auto !important;
+      align-self: flex-start !important;
+      min-height: 34px;
+      max-height: none !important;
+      overflow-y: hidden !important;
+    }
     .dynamic-field-editor.dragging-field {
       opacity: 0.55;
       background: rgba(124, 58, 237, 0.08);
@@ -1385,7 +1392,7 @@
 
                 <div class="field-group">
                   <label class="field-label" for="faction-bg-input">背景：</label>
-                  <textarea id="faction-bg-input" rows="3" placeholder="填寫組織背景、理念、勢力範圍或歷史..." style="font-size:0.85rem; line-height:1.45; resize:none;"></textarea>
+                  <textarea id="faction-bg-input" rows="3" oninput="autoGrowTextarea(this)" placeholder="填寫組織背景、理念、勢力範圍或歷史..." style="font-size:0.85rem; line-height:1.45; resize:none; overflow:hidden;"></textarea>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1577,159 +1584,160 @@
 
             <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;" title="自由修改目前填色筆顏色">
               🎨 筆刷色：
-              <input type="color" id="edit-selected-terrain-color" value="#8ec07c" style="width:34px; height:26px; border:1px solid var(--border); border-radius:5px; background:none; cursor:pointer;" oninput="onEditSelectedTerrainColor(this.value)" onchange="onEditSelectedTerrainColor(this.value)" />
-            </label>
-
-            <button class="icon-btn" id="btn-reset-brush-color" onclick="resetSelectedTerrainColor()">↺ 返回預設</button>
-            <button class="icon-btn" onclick="toggleInlineForm('custom-terrain-form', 'new-terrain-name')">＋ 加顏色選項</button>
-            <button class="icon-btn danger" onclick="deleteCurrentCustomTerrain()">刪自訂項</button>
-            <button class="icon-btn danger" onclick="clearPaintedTiles()">🗑️ 清除手繪格子</button>
-          </div>
-
-          <div class="inline-drawer-form" id="custom-terrain-form" style="flex-direction:row; align-items:center;">
-            <input type="text" id="new-terrain-name" placeholder="新地貌或顏色名稱（例如：紫晶海 / 熔岩）..." style="flex:1; font-size:0.82rem;" />
-            <input type="color" id="new-terrain-color" value="#a855f7" style="width:36px; height:28px; border:none; background:none; cursor:pointer;" />
-            <button class="btn-small-accent" onclick="addCustomTerrainOption()">加入選項</button>
-            <button class="icon-btn" onclick="closeInlineForm('custom-terrain-form')">取消</button>
-          </div>
-
-          <div class="inline-drawer-form" id="map-url-form" style="flex-direction:row; align-items:center;">
-            <input type="text" id="map-url-input" placeholder="貼上地圖圖片網址..." style="flex:1; font-size:0.82rem;" />
-            <button class="btn-small-accent" onclick="confirmMapUrl()">套用底圖</button>
-            <button class="icon-btn" onclick="closeInlineForm('map-url-form')">取消</button>
-          </div>
-
-          <div class="map-subbar">
-            <strong>🧩 加 Block：</strong>
-            <select id="new-block-type" style="font-size:0.8rem;">
-              <option value="continent">🏝️ 大陸板塊</option>
-              <option value="archipelago">⚓ 群島港灣</option>
-              <option value="mountains">⛰️ 山脈稜線</option>
-              <option value="forest">🌲 密林樹海</option>
-              <option value="sea">🌊 廣袤海域</option>
-              <option value="compass">🧭 羅盤星徽</option>
-              <option value="scroll-banner">📜 疆域橫幅</option>
-            </select>
-            <input type="text" id="new-block-label" placeholder="Block 名稱..." style="width:140px; font-size:0.8rem;" />
-            <button class="btn-small-accent" onclick="addMapBlock()">＋ 加入 Block</button>
-
-            <span style="color:var(--border);">|</span>
-
-            <strong>🚩 插旗設定：</strong>
-            <select id="new-pin-icon" style="font-size:0.8rem;">
-              <option value="🚩">🚩 紅旗</option>
-              <option value="🏴">🏴 黑旗</option>
-              <option value="⚔️">⚔️ 戰場</option>
-              <option value="🏰">🏰 城邦</option>
-              <option value="🔮">🔮 秘境</option>
-              <option value="📍">📍 座標</option>
-              <option value="⭐">⭐ 重鎮</option>
-              <option value="🔥">🔥 險地</option>
-            </select>
-            <select id="new-pin-faction" style="font-size:0.8rem;" onchange="onPinFactionSelectChange()"></select>
-            <input type="color" id="new-pin-color" value="#ef4444" style="width:34px; height:26px; background:none; border:none; cursor:pointer;" />
-            <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
-              <input type="checkbox" id="toggle-pin-mode" checked />
-              撳底圖插旗
-            </label>
-          </div>
-
-          <div class="inline-pin-editor" id="inline-pin-editor">
-            <strong id="pin-editor-mode-label">新增地標：</strong>
-            <input type="hidden" id="edit-pin-id" />
-            <input type="hidden" id="pending-pin-x" />
-            <input type="hidden" id="pending-pin-y" />
-            <input type="text" id="inline-pin-name" placeholder="地點名稱 *" style="width:160px; font-size:0.82rem;" />
-            <input type="text" id="inline-pin-desc" placeholder="地點備註（可留空）" style="flex:1; min-width:180px; font-size:0.82rem;" />
-            <button class="btn-small-accent" onclick="saveInlinePin()">儲存地標</button>
-            <button class="icon-btn danger" id="inline-pin-del-btn" style="display:none;" onclick="deleteInlinePin()">刪除此地標</button>
-            <button class="icon-btn" onclick="closeInlinePinEditor()">取消</button>
-          </div>
-
-          <div class="map-stage" id="map-stage" onwheel="onMapWheelFocus(event)" onmousedown="onMapStageMouseDown(event)">
-            <div class="map-transform-layer" id="map-transform-layer">
-              <div class="map-canvas-wrapper" id="map-wrapper" onclick="onMapCanvasClick(event)">
-                <img id="map-img" class="custom-map-img" src="" alt="" style="display:none;" />
-
-                <svg id="base-world-svg" class="world-svg-overlay"></svg>
-
-                <svg id="fixed-compass-svg" width="140" height="140" viewBox="-85 -85 170 170" style="position:absolute; left:70px; bottom:70px; z-index:3; pointer-events:none;">
-                  <g class="svg-compass" opacity="0.78">
-                    <circle cx="0" cy="0" r="72" fill="none" stroke-width="3" />
-                    <polygon points="0,-66 15,-15 66,0 15,15 0,66 -15,15 -66,0 -15,-15" />
-                    <circle cx="0" cy="0" r="10" />
-                  </g>
-                </svg>
-
-                <div class="map-blocks-layer" id="map-blocks-layer"></div>
-                <div class="map-pins-layer" id="map-pins-layer"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </main>
-  </div>
-
-  <script>
-    // =========================================================================
-    // 1. Supabase 雲端設定與本機 IndexedDB 大容量儲存層
-    // =========================================================================
-    const SUPABASE_URL = 'https://ccxhgehqsxudfehkporm.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_IHfZXsC9hi6GX3yfj3RqiQ_YMCPcoMU';
-    const STORAGE_BUCKET = 'studio-media';
-    const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 天有效 Signed URL
-
-    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
-    let currentCloudUser = null;
-    let cloudSyncTimer = null;
-    let isSyncingCloud = false;
-    const signedUrlCache = new Map(); // storagePath -> { url, expiresAt }
-    const pendingSignPromises = new Map(); // storagePath -> Promise<string>
-
-    const IDB_NAME = 'world_novel_studio_idb_v16';
-    const IDB_STORE = 'studio_state';
-    const IDB_KEY = 'main_state';
-
-    const STORAGE_KEY = 'world_novel_studio_v16';
-    const LEGACY_KEYS = [
-      'world_novel_studio_v15',
-      'world_novel_studio_v14',
-      'world_novel_studio_v13',
-      'world_novel_studio_v12',
-      'world_novel_studio_v11',
-      'world_novel_studio_v10',
-      'world_novel_studio_v9',
-      'world_novel_studio_v8',
-      'world_novel_studio_v7',
-      'world_novel_studio_v6',
-      'world_novel_studio_v5',
-      'world_novel_studio_v4',
-      'world_novel_studio_v3',
-      'world_novel_studio_v2',
-      'world_novel_studio_v1'
-    ];
-
-    function openStudioIDB() {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) {
-          reject(new Error('此瀏覽器不支援 IndexedDB'));
-          return;
+    window.addEventListener('mousemove', (e) => {
+      if (resizingLeftSidebar) {
+        const sidebarEl = document.getElementById('main-sidebar');
+        if (sidebarEl) {
+          const nextW = clamp(
+            Math.round(leftSidebarStartWidth + (e.clientX - leftSidebarStartMouseX)),
+            220,
+            520
+          );
+          sidebarEl.style.width = `${nextW}px`;
         }
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(IDB_STORE)) {
-            db.createObjectStore(IDB_STORE);
-          }
-        };
-        req.onsuccess = (e) => resolve(e.target.result);
-        req.onerror = (e) => reject(e.target.error);
-      });
+        return;
+      }
+
+      if (resizingRightCol) {
+        const dx = colResizeStartMouseX - e.clientX;
+        const nextW = clamp(
+          Math.round(colResizeStartWidth + dx),
+          resizingRightCol.minW,
+          resizingRightCol.maxW
+        );
+        resizingRightCol.el.style.width = `${nextW}px`;
+        return;
+      }
+
+      if (isPaintingTiles) {
+        if (paintTileAtClientPos(e.clientX, e.clientY)) paintStrokeMoved = true;
+      }
+
+      if (isPanningMap) {
+        mapPanX = mapPanStartX + (e.clientX - mapPanStartMouseX);
+        mapPanY = mapPanStartY + (e.clientY - mapPanStartMouseY);
+        applyMapTransform();
+      }
+
+      if (isPanningGraph) {
+        graphPanX = graphPanStartX + (e.clientX - graphPanStartMouseX);
+        graphPanY = graphPanStartY + (e.clientY - graphPanStartMouseY);
+        applyGraphTransform();
+      }
+
+      if (draggingNode) {
+        const deltaX = (e.clientX - lastNodeMouseX) / graphScale;
+        const deltaY = (e.clientY - lastNodeMouseY) / graphScale;
+        lastNodeMouseX = e.clientX;
+        lastNodeMouseY = e.clientY;
+        nodeDragTotalDist += Math.hypot(e.movementX || 0, e.movementY || 0);
+        draggingNode.x = Math.round(draggingNode.x + deltaX);
+        draggingNode.y = Math.round(draggingNode.y + deltaY);
+        renderRelationGraph();
+      }
+
+      if (resizingBlock) {
+        const dx = (e.clientX - resizeStartMouseX) / mapScale;
+        const dy = (e.clientY - resizeStartMouseY) / mapScale;
+        resizingBlock.w = Math.max(80, Math.round(resizeStartW + dx));
+        resizingBlock.h = Math.max(60, Math.round(resizeStartH + dy));
+        renderMapBlocks();
+      } else if (draggedBlock) {
+        const dx = (e.clientX - lastBlockMouseX) / mapScale;
+        const dy = (e.clientY - lastBlockMouseY) / mapScale;
+        lastBlockMouseX = e.clientX;
+        lastBlockMouseY = e.clientY;
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) blockDragMoved = true;
+        draggedBlock.x = Math.round(draggedBlock.x + dx);
+        draggedBlock.y = Math.round(draggedBlock.y + dy);
+        renderMapBlocks();
+      }
+
+      if (draggedPin) {
+        const dx = (e.clientX - lastPinMouseX) / mapScale;
+        const dy = (e.clientY - lastPinMouseY) / mapScale;
+        lastPinMouseX = e.clientX;
+        lastPinMouseY = e.clientY;
+        pinDragTotalDist += Math.hypot(e.movementX || 0, e.movementY || 0);
+        if (pinDragTotalDist > 5) {
+          pinDragMoved = true;
+          draggedPin.x = Math.round(draggedPin.x + dx);
+          draggedPin.y = Math.round(draggedPin.y + dy);
+          renderMapPins();
+        }
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (resizingLeftSidebar) {
+        resizingLeftSidebar = false;
+        document.querySelectorAll('.sidebar-resizer-handle.resizing').forEach(h => h.classList.remove('resizing'));
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        const sidebarEl = document.getElementById('main-sidebar');
+        if (sidebarEl) {
+          if (!state.columnWidths) state.columnWidths = {};
+          state.columnWidths.leftSidebarWidth = Math.round(sidebarEl.getBoundingClientRect().width);
+          saveState();
+        }
+        return;
+      }
+
+      if (resizingRightCol) {
+        const activeResize = resizingRightCol;
+        resizingRightCol = null;
+        if (activeResize.handle) {
+          activeResize.handle.classList.remove('resizing');
+        }
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        if (activeResize.el && activeResize.stateKey) {
+          if (!state.columnWidths) state.columnWidths = {};
+          state.columnWidths[activeResize.stateKey] = Math.round(activeResize.el.getBoundingClientRect().width);
+          saveState();
+        }
+        return;
+      }
+
+      if (isPaintingTiles) {
+        isPaintingTiles = false;
+        lastPaintedKey = '';
+        saveState();
+        setTimeout(() => { paintStrokeMoved = false; }, 50);
+      }
+      if (isPanningMap) {
+        isPanningMap = false;
+        document.getElementById('map-stage').classList.remove('panning');
+      }
+      if (isPanningGraph) {
+        isPanningGraph = false;
+        document.getElementById('graph-stage').classList.remove('panning');
+      }
+      if (draggingNode) {
+        draggingNode = null;
+        saveState();
+        renderRelationGraph();
+      }
+      if (resizingBlock) {
+        resizingBlock = null;
+        saveState();
+        renderMap();
+      }
+      if (draggedBlock) {
+        draggedBlock = null;
+        saveState();
+        renderMap();
+      }
+      if (draggedPin) {
+        const wasMoved = pinDragMoved;
+        draggedPin = null;
+        if (wasMoved) {
+          saveState();
+          renderMap();
+        }
+        setTimeout(() => { pinDragMoved = false; }, 40);
+      }
+    });
     }
 
     async function idbGetState() {
@@ -2754,7 +2762,8 @@
       document.getElementById('edit-faction-id').value = f.id;
       document.getElementById('faction-name-input').value = f.name;
       document.getElementById('faction-color-input').value = f.color || '#6366f1';
-      document.getElementById('faction-bg-input').value = f.background || '';
+      const bgInput = document.getElementById('faction-bg-input');
+      bgInput.value = f.background || '';
 
       const dynWrap = document.getElementById('faction-dynamic-fields');
       dynWrap.innerHTML = '';
@@ -2763,6 +2772,10 @@
       } else {
         addFactionFieldRow('', '');
       }
+      renderFactionsPage();
+      autoGrowTextarea(bgInput);
+      refreshEditorTextareasHeight('#faction-form');
+    }
       renderFactionsPage();
     }
 
@@ -3467,8 +3480,39 @@
     }
 
     function autoGrowTextarea(el) {
-      el.style.height = 'auto';
-      el.style.height = Math.max(34, el.scrollHeight) + 'px';
+      if (!el) return;
+      const prevTransition = el.style.transition;
+      el.style.transition = 'none';
+      el.style.height = '0px';
+      const computed = window.getComputedStyle(el);
+      const borderTop = parseFloat(computed.borderTopWidth) || 0;
+      const borderBottom = parseFloat(computed.borderBottomWidth) || 0;
+      const minH = parseFloat(computed.minHeight) || 34;
+      const contentHeight = el.scrollHeight;
+      const targetHeight = Math.max(minH, contentHeight + borderTop + borderBottom);
+      el.style.height = `${targetHeight}px`;
+      el.style.transition = prevTransition;
+    }
+
+    function refreshEditorTextareasHeight(containerSelector) {
+      const scope = containerSelector ? document.querySelector(containerSelector) : document;
+      if (!scope) return;
+      const runMeasure = () => {
+        const areas = Array.from(scope.querySelectorAll('textarea'));
+        areas.forEach(ta => {
+          ta.style.height = '0px';
+        });
+        void scope.offsetWidth;
+        areas.forEach(ta => {
+          autoGrowTextarea(ta);
+        });
+      };
+      runMeasure();
+      requestAnimationFrame(() => {
+        runMeasure();
+        setTimeout(runMeasure, 30);
+        setTimeout(runMeasure, 120);
+      });
     }
 
     function addDynamicFieldRow(label = '', value = '') {
@@ -3524,6 +3568,7 @@
       panel.classList.add('open');
       syncCharacterEditorLayoutState();
       renderCharacterRightPickerList(s);
+      refreshEditorTextareasHeight('#inline-char-editor');
       document.getElementById('char-name').focus();
     }
 
@@ -3827,7 +3872,6 @@
       s.characters.forEach(c => {
         const faction = getFactionById(c.factionId);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
-        const safeAvatar = sanitizeMediaSrc(c.avatar);
         const clipId = `avatar-clip-${c.id}`;
 
         const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
@@ -3847,6 +3891,7 @@
         circle.setAttribute('class', 'node-circle');
         g.appendChild(circle);
 
+        const safeAvatar = sanitizeMediaSrc(c.avatar);
         if (safeAvatar) {
           const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
           imgEl.setAttribute('href', safeAvatar);
@@ -4700,25 +4745,24 @@
       if (resizingLeftSidebar) {
         const sidebarEl = document.getElementById('main-sidebar');
         if (sidebarEl) {
-          const deltaX = e.clientX - leftSidebarStartMouseX;
-          const nextW = clamp(Math.round(leftSidebarStartWidth + deltaX), 220, 520);
+          const nextW = clamp(
+            Math.round(leftSidebarStartWidth + (e.clientX - leftSidebarStartMouseX)),
+            220,
+            520
+          );
           sidebarEl.style.width = `${nextW}px`;
-          if (!state.columnWidths) state.columnWidths = {};
-          state.columnWidths.leftSidebarWidth = nextW;
         }
         return;
       }
 
       if (resizingRightCol) {
-        const deltaX = colResizeStartMouseX - e.clientX;
+        const dx = colResizeStartMouseX - e.clientX;
         const nextW = clamp(
-          Math.round(colResizeStartWidth + deltaX),
+          Math.round(colResizeStartWidth + dx),
           resizingRightCol.minW,
           resizingRightCol.maxW
         );
         resizingRightCol.el.style.width = `${nextW}px`;
-        if (!state.columnWidths) state.columnWidths = {};
-        state.columnWidths[resizingRightCol.stateKey] = nextW;
         return;
       }
 
@@ -4784,21 +4828,31 @@
     window.addEventListener('mouseup', () => {
       if (resizingLeftSidebar) {
         resizingLeftSidebar = false;
-        document.querySelectorAll('.sidebar-resizer-handle').forEach(h => h.classList.remove('resizing'));
+        document.querySelectorAll('.sidebar-resizer-handle.resizing').forEach(h => h.classList.remove('resizing'));
         document.body.style.cursor = '';
         document.body.style.userSelect = '';
-        saveState();
+        const sidebarEl = document.getElementById('main-sidebar');
+        if (sidebarEl) {
+          if (!state.columnWidths) state.columnWidths = {};
+          state.columnWidths.leftSidebarWidth = Math.round(sidebarEl.getBoundingClientRect().width);
+          saveState();
+        }
         return;
       }
 
       if (resizingRightCol) {
-        if (resizingRightCol.handle) {
-          resizingRightCol.handle.classList.remove('resizing');
-        }
+        const activeResize = resizingRightCol;
         resizingRightCol = null;
+        if (activeResize.handle) {
+          activeResize.handle.classList.remove('resizing');
+        }
         document.body.style.cursor = '';
         document.body.style.userSelect = '';
-        saveState();
+        if (activeResize.el && activeResize.stateKey) {
+          if (!state.columnWidths) state.columnWidths = {};
+          state.columnWidths[activeResize.stateKey] = Math.round(activeResize.el.getBoundingClientRect().width);
+          saveState();
+        }
         return;
       }
 
@@ -5056,6 +5110,11 @@
       const safeMapImg = sanitizeMediaSrc(s.map.imageUrl);
       if (safeMapImg) {
         img.src = safeMapImg;
+        img.onerror = () => {
+          img.style.display = 'none';
+          baseSvg.style.display = 'block';
+          renderProceduralTerrainSvg(mapStyle, terrainSeed, s.map.terrainOptions, s.map.paintedTiles, showGrid, bounds, s.map.customBrushColorByKey);
+        };
         img.style.display = 'block';
         baseSvg.style.display = 'none';
       } else {
@@ -5244,7 +5303,7 @@
         if (inputEl) inputEl.value = '';
       };
 
-      reader.onload = (evt) => {
+      reader.onload = async (evt) => {
         try {
           let rawText = String(evt.target?.result ?? '');
           rawText = rawText.replace(/^\uFEFF/, '').trim();
@@ -5291,9 +5350,10 @@
 
           saveState();
           applyTheme();
+          applySavedColumnWidths();
           syncScreenVisibility();
           refreshAll();
-          hydratePrivateMediaUrls();
+          await hydratePrivateMediaUrls();
 
           showNotice(currentCloudUser ? '全系列資料還原成功，正在同步至雲端...' : '全系列資料已還原至本機 IndexedDB');
         } catch (err) {
@@ -5344,6 +5404,7 @@
     // =========================================================================
     async function bootstrapApp() {
       applyTheme();
+      applySavedColumnWidths();
       syncScreenVisibility();
       refreshAll();
 
@@ -5351,6 +5412,7 @@
       if (savedInIDB && Array.isArray(savedInIDB.series) && savedInIDB.series.length > 0) {
         state = savedInIDB;
         applyTheme();
+        applySavedColumnWidths();
         syncScreenVisibility();
         refreshAll();
       } else {
