@@ -1883,6 +1883,8 @@
     let currentCloudUser = null;
     let cloudSyncTimer = null;
     let isSyncingCloud = false;
+    const signedMediaUrlCache = new Map();
+    const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 7;
 
     const IDB_NAME = 'world_novel_studio_idb_v16';
     const IDB_STORE = 'studio_state';
@@ -2000,6 +2002,99 @@
       });
     }
 
+    function extractStoragePathFromUrl(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return null;
+      const trimmed = rawUrl.trim();
+      if (!trimmed || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return null;
+
+      if (trimmed.startsWith(`storage://${STORAGE_BUCKET}/`)) {
+        return decodeURIComponent(trimmed.slice(`storage://${STORAGE_BUCKET}/`.length));
+      }
+
+      const markers = [
+        `/storage/v1/object/public/${STORAGE_BUCKET}/`,
+        `/storage/v1/object/sign/${STORAGE_BUCKET}/`,
+        `/storage/v1/object/authenticated/${STORAGE_BUCKET}/`
+      ];
+
+      for (const marker of markers) {
+        const idx = trimmed.indexOf(marker);
+        if (idx !== -1) {
+          const rest = trimmed.slice(idx + marker.length).split('?')[0];
+          return decodeURIComponent(rest);
+        }
+      }
+      return null;
+    }
+
+    async function resolvePrivateMediaUrl(rawUrl, forceRefresh = false) {
+      if (!rawUrl || typeof rawUrl !== 'string') return '';
+      const storagePath = extractStoragePathFromUrl(rawUrl);
+      if (!storagePath) return rawUrl;
+
+      if (!supabaseClient || !currentCloudUser) {
+        return rawUrl;
+      }
+
+      const now = Date.now();
+      const cached = signedMediaUrlCache.get(storagePath);
+      if (!forceRefresh && cached && cached.expiresAt > now + 60_000) {
+        return cached.signedUrl;
+      }
+
+      try {
+        const { data, error } = await supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS);
+
+        if (error || !data?.signedUrl) {
+          console.warn('產生 Private Bucket Signed URL 失敗：', error);
+          return rawUrl;
+        }
+
+        signedMediaUrlCache.set(storagePath, {
+          signedUrl: data.signedUrl,
+          expiresAt: now + SIGNED_URL_TTL_SECONDS * 1000
+        });
+        return data.signedUrl;
+      } catch (err) {
+        console.warn('簽署圖片連結異常：', err);
+        return rawUrl;
+      }
+    }
+
+    async function refreshAllPrivateMediaUrls(forceRefresh = false) {
+      if (!supabaseClient || !currentCloudUser || !Array.isArray(state.series)) return false;
+      let changed = false;
+
+      for (const s of state.series) {
+        if (Array.isArray(s.characters)) {
+          for (const c of s.characters) {
+            if (c.avatar && extractStoragePathFromUrl(c.avatar)) {
+              const resolved = await resolvePrivateMediaUrl(c.avatar, forceRefresh);
+              if (resolved && resolved !== c.avatar) {
+                c.avatar = resolved;
+                changed = true;
+              }
+            }
+          }
+        }
+        if (s.map && s.map.imageUrl && extractStoragePathFromUrl(s.map.imageUrl)) {
+          const resolvedMap = await resolvePrivateMediaUrl(s.map.imageUrl, forceRefresh);
+          if (resolvedMap && resolvedMap !== s.map.imageUrl) {
+            s.map.imageUrl = resolvedMap;
+            changed = true;
+          }
+        }
+      }
+
+      if (changed) {
+        await idbSetState(state);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+      return changed;
+    }
+
     async function uploadCompressedMedia(file, folderTag = 'misc', maxWidth = 1200) {
       const compressedBlob = await compressImageToBlob(file, maxWidth, 0.82);
 
@@ -2014,6 +2109,18 @@
 
         if (uploadError) {
           throw uploadError;
+        }
+
+        const { data: signData, error: signError } = await supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .createSignedUrl(filePath, SIGNED_URL_TTL_SECONDS);
+
+        if (!signError && signData?.signedUrl) {
+          signedMediaUrlCache.set(filePath, {
+            signedUrl: signData.signedUrl,
+            expiresAt: Date.now() + SIGNED_URL_TTL_SECONDS * 1000
+          });
+          return signData.signedUrl;
         }
 
         const { data: pubData } = supabaseClient.storage
@@ -2321,6 +2428,7 @@
             ...data.studio_data,
             onLanding: keepLanding
           };
+          await refreshAllPrivateMediaUrls(true);
           await idbSetState(state);
           applyTheme();
           refreshAll();
@@ -2328,6 +2436,7 @@
           showLandingAuthMsg(`已從雲端載入最新進度（${new Date(data.updated_at).toLocaleString()}）`);
           showNotice('已從雲端同步最新作品資料');
         } else {
+          await refreshAllPrivateMediaUrls(true);
           await pushStateToCloud();
           showLandingAuthMsg('首次連線成功，已將本機進度備份至雲端！');
           showNotice('已將本機資料初始化至雲端');
@@ -5401,6 +5510,12 @@
           applyTheme();
           syncScreenVisibility();
           refreshAll();
+
+          if (currentCloudUser) {
+            refreshAllPrivateMediaUrls(true).then((updated) => {
+              if (updated) refreshAll();
+            });
+          }
 
           showNotice(currentCloudUser ? '全系列資料還原成功，正在同步至雲端...' : '全系列資料已還原至本機 IndexedDB');
         } catch (err) {
