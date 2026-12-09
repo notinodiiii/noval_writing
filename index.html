@@ -1382,7 +1382,7 @@
       <div class="landing-stats-grid" id="landing-stats-grid"></div>
 
       <div class="landing-actions">
-        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB • 登入後手機與電腦自動同步</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB · 登入後手機與電腦自動同步</span>
         <button class="btn-primary-lg" onclick="enterWorkspace()">🚀 進入創作工作台</button>
       </div>
     </div>
@@ -1439,7 +1439,7 @@
       <div class="series-box">
         <div class="series-label">
           <span>當前小說系列</span>
-          <span id="series-stats">1 本書 • 2 角色</span>
+          <span id="series-stats">1 本書 · 2 角色</span>
         </div>
         <div class="series-row">
           <select id="series-select" class="series-select" onchange="switchSeries(this.value)"></select>
@@ -1480,6 +1480,12 @@
 
       <div class="inline-drawer-form" id="book-form">
         <input type="text" id="new-book-title" placeholder="新書名..." style="font-size:0.82rem;" />
+        <select id="new-book-style" style="font-size:0.82rem;" title="書目世界觀風格（影響隨機生成姓名）">
+          <option value="ancient">🏮 古風</option>
+          <option value="modern">🏙️ 現代</option>
+          <option value="western">🏰 歐美</option>
+          <option value="japanese">🌸 日本</option>
+        </select>
         <div style="display:flex; gap:6px; justify-content:flex-end;">
           <button class="icon-btn" onclick="closeInlineForm('book-form')">取消</button>
           <button class="btn-small-accent" onclick="confirmAddBook()">建立書本</button>
@@ -1550,6 +1556,7 @@
                       <label class="char-aligned-label" for="char-name">角色姓名：</label>
                       <div class="char-aligned-control">
                         <input type="text" id="char-name" placeholder="例如：角色 A" style="flex:1;" />
+                        <button type="button" class="icon-btn" title="根據性別與所屬書目風格隨機生成姓名" onclick="generateRandomCharacterName()">🎲 隨機</button>
                       </div>
                     </div>
 
@@ -1793,7 +1800,7 @@
             </div>
 
             <div style="padding: 5px 16px; font-size: 0.74rem; color: var(--text-muted);">
-              💡 上下左右四面八方無限制延伸 • 拖曳角色 1:1 跟實鼠標 • 滾輪以游標縮放 • 撳節點睇角色卡 • 要刪關係請用上方「🗑️ 刪除關係」掣
+              💡 上下左右四面八方無限制延伸 · 拖曳角色 1:1 跟實鼠標 · 滾輪以游標縮放 · 撳節點睇角色卡 · 要刪關係請用上方「🗑️ 刪除關係」掣
             </div>
 
             <div class="graph-stage" id="graph-stage" onwheel="onGraphWheelFocus(event)" onmousedown="onGraphStageMouseDown(event)">
@@ -2351,6 +2358,7 @@
             {
               id: 'b_default',
               title: '第一卷：初章',
+              style: 'ancient',
               chapters: [
                 { id: 'c_default', title: '第一章：啟程', content: '喺呢度開始寫你嘅小說正文...' }
               ]
@@ -2963,6 +2971,11 @@
       if (!s.map.customBrushColor) s.map.customBrushColor = '#8ec07c';
       if (!s.map.customBrushColorByKey) s.map.customBrushColorByKey = {};
       if (typeof s.map.paintBrushEnabled !== 'boolean') s.map.paintBrushEnabled = true;
+      (s.books || []).forEach(b => {
+        if (!['ancient', 'modern', 'western', 'japanese'].includes(b.style)) {
+          b.style = 'ancient';
+        }
+      });
       s.characters.forEach(c => {
         c.bookIds = normalizeCharacterBooks(c, s);
         if (!['ally', 'enemy', 'neutral'].includes(c.stance)) {
@@ -3190,7 +3203,7 @@
           <div class="mini-avatar" style="background:${f.color}">${escapeHtml(getDisplayGlyph(f.name))}</div>
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(f.name)}</div>
-            <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 • ${(f.fields || []).length} 個自訂欄位</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 · ${(f.fields || []).length} 個自訂欄位</div>
           </div>
         `;
         pickerWrap.appendChild(pickCard);
@@ -3209,7 +3222,7 @@
         sel.appendChild(opt);
       });
       const cur = getCurrentSeries();
-      document.getElementById('series-stats').textContent = `${cur.books.length} 本書 • ${cur.characters.length} 角色`;
+      document.getElementById('series-stats').textContent = `${cur.books.length} 本書 · ${cur.characters.length} 角色`;
       renderLanding();
     }
 
@@ -3261,6 +3274,7 @@
           books: [{
             id: 'b_' + Date.now(),
             title: '第一本',
+            style: 'ancient',
             chapters: [{ id: 'c_' + Date.now(), title: '第一章', content: '' }]
           }],
           characters: [],
@@ -3290,6 +3304,27 @@
     }
 
     // --- 書目與章節 ---
+    function getBookStyleMeta(style) {
+      const map = {
+        ancient: { key: 'ancient', label: '🏮 古風' },
+        modern: { key: 'modern', label: '🏙️ 現代' },
+        western: { key: 'western', label: '🏰 歐美' },
+        japanese: { key: 'japanese', label: '🌸 日本' }
+      };
+      return map[style] || map.ancient;
+    }
+
+    function changeBookStyle(bookId, newStyle) {
+      const s = getCurrentSeries();
+      const b = s.books.find(item => item.id === bookId);
+      if (!b) return;
+      b.style = newStyle;
+      saveState();
+      renderBooksTree();
+      renderCharactersSection();
+      showNotice(`已將《${b.title}》風格設為 ${getBookStyleMeta(newStyle).label}`);
+    }
+
     function renderBooksTree() {
       const container = document.getElementById('books-tree');
       container.innerHTML = '';
@@ -3299,11 +3334,18 @@
         const group = document.createElement('div');
         group.className = 'book-group';
 
+        const curStyle = ['ancient', 'modern', 'western', 'japanese'].includes(book.style) ? book.style : 'ancient';
         const header = document.createElement('div');
         header.className = 'book-header';
         header.innerHTML = `
-          <span>📘 ${escapeHtml(book.title)}（${book.chapters.length}章）</span>
-          <div style="flex-shrink:0;">
+          <span style="min-width:0; word-break:break-word;">📘 ${escapeHtml(book.title)}（${book.chapters.length}章）</span>
+          <div style="flex-shrink:0; display:flex; align-items:center; gap:4px;">
+            <select style="font-size:0.72rem; padding:2px 4px;" title="書目風格（影響角色隨機姓名）" onchange="changeBookStyle('${book.id}', this.value)">
+              <option value="ancient" ${curStyle === 'ancient' ? 'selected' : ''}>🏮古風</option>
+              <option value="modern" ${curStyle === 'modern' ? 'selected' : ''}>🏙️現代</option>
+              <option value="western" ${curStyle === 'western' ? 'selected' : ''}>🏰歐美</option>
+              <option value="japanese" ${curStyle === 'japanese' ? 'selected' : ''}>🌸日本</option>
+            </select>
             <button class="icon-btn" title="新增章節" onclick="createChapter('${book.id}')">＋章</button>
             <button class="icon-btn danger" title="刪除書本" onclick="askSidebarConfirm('book', '${book.id}', '刪除書本「${escapeJs(book.title)}」？')">✕</button>
           </div>
@@ -3338,10 +3380,12 @@
     function confirmAddBook() {
       const title = document.getElementById('new-book-title').value.trim();
       if (!title) { showNotice('請輸入書名'); return; }
+      const style = document.getElementById('new-book-style')?.value || 'ancient';
       const s = getCurrentSeries();
       const newBook = {
         id: 'b_' + Date.now(),
         title,
+        style,
         chapters: [{ id: 'c_' + Date.now(), title: '第一章', content: '' }]
       };
       s.books.push(newBook);
@@ -3350,7 +3394,7 @@
       closeInlineForm('book-form');
       saveState();
       refreshAll();
-      showNotice(`已新增書本「${title}」`);
+      showNotice(`已新增書本「${title}」（${getBookStyleMeta(style).label}）`);
     }
 
     function createChapter(bookId) {
@@ -3558,7 +3602,7 @@
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)} <span style="font-size:0.72rem; font-weight:600; color:var(--text-muted);">(${stanceMeta.label})</span></div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3649,7 +3693,7 @@
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)} <span style="font-size:0.72rem; font-weight:600; color:var(--text-muted);">(${stanceMeta.label})</span></div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3786,13 +3830,223 @@
           const lbl = document.createElement('label');
           lbl.className = 'book-check-label';
           const checkedAttr = selectedSet.has(b.id) ? 'checked' : '';
+          const styleTag = getBookStyleMeta(b.style).label;
           lbl.innerHTML = `
             <input type="checkbox" class="char-book-checkbox" value="${escapeAttr(b.id)}" ${checkedAttr} />
-            <span>📘 ${escapeHtml(b.title)}</span>
+            <span>📘 ${escapeHtml(b.title)} <small style="color:var(--text-muted);">(${styleTag})</small></span>
           `;
           bookBox.appendChild(lbl);
         });
       }
+    }
+
+    // --- 動態上萬組合角色隨機姓名生成器（依性別與書目風格） ---
+    const NAME_POOLS = {
+      ancient: {
+        surnames: [
+          '蕭', '顧', '沈', '蘇', '葉', '陸', '謝', '林', '楚', '溫',
+          '雲', '夜', '墨', '白', '洛', '秦', '趙', '宋', '唐', '韓',
+          '魏', '燕', '齊', '慕容', '上官', '司馬', '歐陽', '獨孤', '南宮', '諸葛',
+          '百里', '皇甫', '東方', '公孫', '軒轅', '尉遲', '長孫', '宇文', '令狐', '西門',
+          '鍾離', '端木', '聞人', '夏侯', '太史', '赫連', '風', '花', '雪', '月',
+          '江', '柳', '許', '周', '吳', '鄭', '王', '馮', '陳', '褚',
+          '衛', '蔣', '楊', '朱', '尤', '何', '呂', '施', '張', '孔',
+          '曹', '嚴', '華', '金', '陶', '姜', '戚', '鄒', '安', '柏'
+        ],
+        maleChar1: [
+          '景', '墨', '玄', '宸', '珩', '淵', '澤', '瑾', '瑜', '修',
+          '塵', '風', '雲', '霄', '寒', '朔', '夜', '星', '辰', '逸',
+          '軒', '宇', '昊', '晟', '銘', '鋒', '鈞', '凜', '燼', '川',
+          '舟', '晏', '昭', '明', '朗', '清', '越', '策', '謀', '御'
+        ],
+        maleChar2: [
+          '然', '之', '白', '辭', '安', '寧', '衍', '澈', '瀾', '羽',
+          '楓', '影', '離', '歌', '行', '止', '歸', '遠', '瞻', '嶽',
+          '霆', '曜', '陽', '旭', '輝', '衡', '錚', '玦', '琛', '琮',
+          '霖', '霽', '嵐', '蒼', '冥', '梟', '策', '弦', '舟', '塵'
+        ],
+        femaleChar1: [
+          '清', '雲', '月', '雪', '霜', '洛', '璃', '瑤', '瑾', '璇',
+          '琳', '琅', '婉', '柔', '靜', '雅', '若', '芷', '蘭', '荷',
+          '芙', '蓉', '棠', '梨', '桃', '柳', '煙', '雨', '露', '霞',
+          '霓', '裳', '語', '詩', '畫', '琴', '棋', '書', '夢', '幻'
+        ],
+        femaleChar2: [
+          '歌', '舞', '音', '韻', '影', '姿', '容', '華', '芳', '菲',
+          '萱', '菡', '薇', '茉', '莉', '櫻', '絮', '霏', '汐', '瀾',
+          '漪', '凝', '冰', '玉', '珠', '翠', '黛', '青', '素', '心',
+          '念', '思', '憶', '戀', '惜', '憐', '兒', '兮', '然', '柔'
+        ]
+      },
+      modern: {
+        surnames: [
+          '陳', '林', '黃', '張', '李', '王', '吳', '劉', '蔡', '楊',
+          '許', '鄭', '謝', '郭', '洪', '曾', '邱', '廖', '賴', '周',
+          '徐', '蘇', '葉', '莊', '呂', '江', '何', '蕭', '羅', '高',
+          '潘', '簡', '朱', '鍾', '游', '彭', '詹', '胡', '施', '沈',
+          '余', '盧', '梁', '趙', '顏', '柯', '翁', '魏', '孫', '戴',
+          '方', '宋', '鄧', '杜', '傅', '侯', '曹', '薛', '丁', '卓',
+          '阮', '馬', '董', '唐', '溫', '藍', '蔣', '石', '古', '紀'
+        ],
+        maleChar1: [
+          '宇', '冠', '承', '柏', '彥', '子', '品', '宥', '奕', '楷',
+          '俊', '偉', '豪', '哲', '明', '志', '家', '建', '文', '博',
+          '宏', '杰', '凱', '翔', '睿', '誠', '澤', '銘', '翰', '辰',
+          '逸', '軒', '昊', '昱', '廷', '緯', '嘉', '奕', '鈞', '瑋'
+        ],
+        maleChar2: [
+          '軒', '宇', '廷', '翰', '睿', '澤', '翔', '杰', '豪', '明',
+          '哲', '凱', '文', '博', '宏', '志', '偉', '俊', '誠', '銘',
+          '安', '平', '康', '樂', '陽', '輝', '耀', '榮', '華', '國',
+          '邦', '民', '強', '勝', '利', '達', '成', '功', '業', '勳'
+        ],
+        femaleChar1: [
+          '詠', '語', '品', '子', '思', '欣', '怡', '佳', '雅', '詩',
+          '心', '可', '芷', '宥', '羽', '晴', '晨', '晞', '唯', '若',
+          '雨', '靜', '婉', '柔', '依', '宜', '佩', '郁', '巧', '芸',
+          '芯', '語', '采', '映', '曉', '舒', '涵', '沐', '澄', '樂'
+        ],
+        femaleChar2: [
+          '晴', '彤', '希', '妍', '涵', '萱', '琪', '琳', '瑜', '潔',
+          '婷', '雯', '慧', '敏', '靜', '雅', '芳', '菲', '蓉', '薇',
+          '莉', '莎', '娜', '妮', '安', '寧', '心', '怡', '悦', '欣',
+          '然', '柔', '美', '麗', '秀', '英', '華', '珍', '珠', '玉'
+        ]
+      },
+      western: {
+        surnames: [
+          '史密斯', '強森', '威廉斯', '布朗', '瓊斯', '米勒', '戴維斯', '威爾遜', '安德森', '泰勒',
+          '湯瑪斯', '摩爾', '馬丁', '傑克森', '湯普森', '懷特', '哈里斯', '克拉克', '路易斯', '羅賓遜',
+          '沃克', '霍爾', '艾倫', '楊格', '金恩', '萊特', '史考特', '格林', '貝克', '亞當斯',
+          '尼爾森', '希爾', '坎貝爾', '米切爾', '羅伯茲', '卡特', '菲利普斯', '伊凡斯', '透納', '派克',
+          '柯林斯', '愛德華茲', '史都華', '莫里斯', '墨菲', '庫克', '羅傑斯', '摩根', '庫柏', '里德',
+          '貝利', '貝爾', '凱利', '霍華德', '沃德', '考克斯', '理查森', '伍德', '華生', '布魯克斯',
+          '班奈特', '格雷', '詹姆斯', '休斯', '普萊斯', '邁爾斯', '桑德斯', '羅斯', '福斯特', '羅素',
+          '溫莎', '蘭卡斯特', '都鐸', '斯圖亞特', '漢諾威', '波旁', '哈布斯堡', '羅曼諾夫', '美第奇', '波吉亞'
+        ],
+        maleFirst: [
+          '亞歷山大', '威廉', '詹姆斯', '班傑明', '盧卡斯', '亨利', '西奧多', '傑克', '利維', '塞巴斯蒂安',
+          '馬修', '丹尼爾', '麥可', '伊森', '雅各', '洛根', '傑克森', '梅森', '艾登', '歐文',
+          '山繆', '大衛', '約瑟夫', '卡特', '懷亞特', '約翰', '路克', '朱利安', '格雷森', '李奧',
+          '傑登', '加百列', '艾薩克', '林肯', '安東尼', '哈德森', '迪倫', '以斯拉', '湯瑪斯', '查爾斯',
+          '克里斯多福', '約書亞', '安德魯', '約翰遜', '克里斯蒂安', '蘭登', '喬納森', '諾蘭', '亨特', '卡麥隆',
+          '康納', '聖地牙哥', '艾力克斯', '亞當', '納撒尼爾', '伊萊', '亞倫', '伊薩亞', '查理', '埃文',
+          '加文', '尼古拉斯', '布雷登', '喬丹', '多明尼克', '奧斯汀', '伊恩', '庫柏', '帕克', '羅曼',
+          '傑森', '蔡斯', '凱文', '扎卡里', '泰勒', '布蘭登', '凱登', '荷西', '文森', '阿什頓'
+        ],
+        femaleFirst: [
+          '奧莉維亞', '艾瑪', '夏洛特', '艾米莉亞', '索菲亞', '伊莎貝拉', '艾娃', '米婭', '伊芙琳', '露娜',
+          '哈珀', '卡米拉', '吉安娜', '伊莉莎白', '埃莉諾', '艾拉', '艾比蓋兒', '蘇菲亞', '艾弗里', '史嘉蕾',
+          '艾蜜莉', '瑪雅', '威洛', '克洛伊', '佩內洛普', '萊拉', '艾莉亞', '佐伊', '諾拉', '莉莉',
+          '漢娜', '莉莉安', '艾迪生', '奧布里', '艾莉', '史黛拉', '娜塔莉', '李亞', '黑茲爾', '紫羅蘭',
+          '奧羅拉', '薩凡納', '奧黛麗', '布魯克林', '貝拉', '克萊爾', '斯凱拉', '露西', '佩斯利', '埃弗莉',
+          '安娜', '卡羅琳', '諾瓦', '創世紀', '艾米莉', '甘迺迪', '薩曼莎', '瑪雅', '金斯利', '娜歐蜜',
+          '愛麗絲', '莎拉', '海莉', '艾莉森', '加布里埃拉', '愛麗絲', '瑪德琳', '科拉', '魯比', '伊娃',
+          '塞雷娜', '奧特姆', '阿黛琳', '海莉', '吉安娜', '瓦倫蒂娜', '伊斯拉', '艾莉安娜', '奎因', '尼芙'
+        ],
+        middleInitials: [
+          'A.', 'B.', 'C.', 'D.', 'E.', 'F.', 'G.', 'H.', 'J.', 'K.',
+          'L.', 'M.', 'N.', 'P.', 'R.', 'S.', 'T.', 'V.', 'W.', ''
+        ]
+      },
+      japanese: {
+        surnames: [
+          '佐藤', '鈴木', '高橋', '田中', '伊藤', '渡邊', '山本', '中村', '小林', '加藤',
+          '吉田', '山田', '佐佐木', '山口', '松本', '井上', '木村', '林', '齋藤', '清水',
+          '山崎', '森', '池田', '橋本', '阿部', '石川', '山下', '中島', '石井', '小川',
+          '前田', '岡田', '長谷川', '藤田', '後藤', '近藤', '村上', '遠藤', '青木', '坂本',
+          '齊藤', '福田', '太田', '西村', '藤井', '金子', '岡本', '藤原', '中野', '三浦',
+          '原田', '中川', '松田', '竹內', '小野', '田村', '中山', '和田', '石田', '上田',
+          '神代', '天照', '月讀', '九條', '一條', '二條', '西園寺', '德川', '織田', '豐臣',
+          '武田', '上杉', '伊達', '真田', '淺井', '明智', '黑田', '竹中', '島津', '毛利'
+        ],
+        maleFirst: [
+          '蓮', '陽翔', '湊', '蒼', '律', '樹', '大翔', '悠真', '朝陽', '新',
+          '伊織', '颯太', '結翔', '大和', '陽太', '悠人', '陸', '颯真', '翼', '海斗',
+          '翔太', '拓海', '健太', '直樹', '達也', '和也', '哲也', '龍之介', '慎太郎', '健太郎',
+          '翔', '亮', '誠', '仁', '勇', '智', '慧', '輝', '光', '影',
+          '夜', '霧', '風', '雷', '炎', '冰', '雪', '月', '星', '空',
+          '昴', '司', '奏', '響', '澪', '凪', '朔', '柊', '楓', '柚',
+          '晴人', '碧', '駿', '慶', '彰', '修', '司馬', '景虎', '信長', '政宗',
+          '幸村', '半藏', '十兵衛', '武藏', '小次郎', '龍馬', '晉作', '總司', '一', '歲三'
+        ],
+        femaleFirst: [
+          '陽葵', '凜', '詩', '結菜', '莉子', '結愛', '芽依', '葵', '咲良', '美月',
+          '紬', '杏', '琴音', '心春', '楓', '美咲', '彩花', '七海', '真央', '優衣',
+          '愛', '舞', '沙織', '香織', '由美', '惠', '綾', '千尋', '未來', '希望',
+          '光', '星', '月', '雪', '花', '櫻', '桃', '梅', '蘭', '菊',
+          '椿', '百合', '撫子', '紫陽花', '鈴蘭', '彼岸花', '紅葉', '若葉', '翠', '碧',
+          '雫', '霞', '霧', '露', '霜', '冰', '炎', '風', '空', '海',
+          '凪', '澪', '栞', '梓', '梢', '梢', '遙', '瞳', '晶', '雅',
+          '靜香', '巴', '義經', '卑彌呼', '輝夜', '玉藻', '雪女', '座敷', '狐', '鶴'
+        ]
+      }
+    };
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function detectGenderCategory(genderInput) {
+      const g = String(genderInput || '').trim().toLowerCase();
+      if (!g) return Math.random() < 0.5 ? 'male' : 'female';
+      if (/女|雌|娘|妹|姐|母|妃|姬|后|female|woman|girl|f\b/.test(g)) return 'female';
+      if (/男|雄|郎|兄|弟|父|王|帝|公|male|man|boy|m\b/.test(g)) return 'male';
+      return Math.random() < 0.5 ? 'male' : 'female';
+    }
+
+    function getActiveBookStyleForCharEditor() {
+      const s = getCurrentSeries();
+      const checkedBookIds = Array.from(document.querySelectorAll('.char-book-checkbox:checked')).map(cb => cb.value);
+      for (const bid of checkedBookIds) {
+        const b = (s.books || []).find(item => item.id === bid);
+        if (b && b.style) return b.style;
+      }
+      const curBook = getCurrentBook();
+      if (curBook && curBook.style) return curBook.style;
+      return 'ancient';
+    }
+
+    function generateRandomCharacterName() {
+      const genderText = document.getElementById('char-gender')?.value || '';
+      const genderCat = detectGenderCategory(genderText);
+      const styleKey = getActiveBookStyleForCharEditor();
+      const pool = NAME_POOLS[styleKey] || NAME_POOLS.ancient;
+      const surname = pickRandom(pool.surnames);
+      let fullName = '';
+
+      if (styleKey === 'ancient' || styleKey === 'modern') {
+        const c1List = genderCat === 'female' ? pool.femaleChar1 : pool.maleChar1;
+        const c2List = genderCat === 'female' ? pool.femaleChar2 : pool.maleChar2;
+        const isSingleGiven = Math.random() < 0.22;
+        if (isSingleGiven) {
+          const singlePool = Math.random() < 0.5 ? c1List : c2List;
+          fullName = `${surname}${pickRandom(singlePool)}`;
+        } else {
+          const ch1 = pickRandom(c1List);
+          let ch2 = pickRandom(c2List);
+          if (ch1 === ch2) ch2 = pickRandom(c2List);
+          fullName = `${surname}${ch1}${ch2}`;
+        }
+      } else if (styleKey === 'western') {
+        const firstList = genderCat === 'female' ? pool.femaleFirst : pool.maleFirst;
+        const first = pickRandom(firstList);
+        const mid = Math.random() < 0.35 ? pickRandom(pool.middleInitials) : '';
+        fullName = mid ? `${first}·${mid}${surname}` : `${first}·${surname}`;
+      } else if (styleKey === 'japanese') {
+        const firstList = genderCat === 'female' ? pool.femaleFirst : pool.maleFirst;
+        const first = pickRandom(firstList);
+        fullName = `${surname} ${first}`;
+      }
+
+      const nameInput = document.getElementById('char-name');
+      if (nameInput) {
+        nameInput.value = fullName;
+        nameInput.focus();
+      }
+      const genderLabel = genderCat === 'female' ? '女性' : '男性';
+      const styleLabel = getBookStyleMeta(styleKey).label;
+      showNotice(`已依「${styleLabel} · ${genderLabel}」生成姓名：${fullName}`);
     }
 
     function syncCharPhotoPreview() {
