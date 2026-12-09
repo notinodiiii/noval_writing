@@ -1003,6 +1003,19 @@
       height: 34px;
       flex-shrink: 0;
     }
+    .dyn-order-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .dyn-order-btn {
+      padding: 0 5px;
+      height: 16px;
+      line-height: 14px;
+      font-size: 0.65rem;
+      border-radius: 4px;
+    }
   </style>
 </head>
 <body>
@@ -3344,12 +3357,11 @@
 
       s.books.forEach(b => {
         const checked = activeSet.has(b.id);
-        const styleTag = BOOK_STYLE_LABELS[b.nameStyle || 'ancient'] || '';
         const lbl = document.createElement('label');
         lbl.className = 'book-check-label';
         lbl.innerHTML = `
           <input type="checkbox" class="char-book-checkbox" value="${escapeAttr(b.id)}" ${checked ? 'checked' : ''} />
-          <span>📘 ${escapeHtml(b.title)} <small style="color:var(--text-muted);">(${escapeHtml(styleTag)})</small></span>
+          <span>📘 ${escapeHtml(b.title)}</span>
         `;
         boxWrap.appendChild(lbl);
       });
@@ -3399,18 +3411,47 @@
       el.style.height = Math.max(34, el.scrollHeight) + 'px';
     }
 
+    function syncDynamicFieldOrderButtons() {
+      const container = document.getElementById('dynamic-fields-container');
+      if (!container) return;
+      const rows = Array.from(container.querySelectorAll('.dynamic-field-editor'));
+      rows.forEach((row, idx) => {
+        const upBtn = row.querySelector('.btn-move-field-up');
+        const downBtn = row.querySelector('.btn-move-field-down');
+        if (upBtn) upBtn.disabled = idx === 0;
+        if (downBtn) downBtn.disabled = idx === rows.length - 1;
+      });
+    }
+
+    function moveDynamicFieldRow(btn, direction) {
+      const row = btn.closest('.dynamic-field-editor');
+      const container = document.getElementById('dynamic-fields-container');
+      if (!row || !container) return;
+      if (direction === 'up' && row.previousElementSibling) {
+        container.insertBefore(row, row.previousElementSibling);
+      } else if (direction === 'down' && row.nextElementSibling) {
+        container.insertBefore(row.nextElementSibling, row);
+      }
+      syncDynamicFieldOrderButtons();
+    }
+
     function addDynamicFieldRow(label = '', value = '') {
       const container = document.getElementById('dynamic-fields-container');
       const row = document.createElement('div');
       row.className = 'dynamic-field-editor';
       row.innerHTML = `
+        <div class="dyn-order-btns">
+          <button type="button" class="icon-btn dyn-order-btn btn-move-field-up" title="向上移動" onclick="moveDynamicFieldRow(this, 'up')">▲</button>
+          <button type="button" class="icon-btn dyn-order-btn btn-move-field-down" title="向下移動" onclick="moveDynamicFieldRow(this, 'down')">▼</button>
+        </div>
         <input type="text" class="dyn-label" placeholder="欄位名（如：性格/背景）" value="${escapeAttr(label)}" style="width: 135px; font-size: 0.85rem;" />
         <textarea class="dyn-value" rows="1" placeholder="內容..." oninput="autoGrowTextarea(this)" style="flex: 1; font-size: 0.85rem; line-height: 1.4; resize: none; overflow: hidden;">${escapeHtml(value)}</textarea>
-        <button type="button" class="icon-btn danger" onclick="this.parentElement.remove()">✕</button>
+        <button type="button" class="icon-btn danger" onclick="this.parentElement.remove(); syncDynamicFieldOrderButtons();">✕</button>
       `;
       container.appendChild(row);
       const ta = row.querySelector('.dyn-value');
       autoGrowTextarea(ta);
+      syncDynamicFieldOrderButtons();
     }
 
     function openInlineCharEditor(charId = null, targetView = 'characters') {
@@ -3455,6 +3496,7 @@
 
       panel.classList.add('open');
       syncCharacterEditorLayoutState();
+      syncDynamicFieldOrderButtons();
       renderCharacterRightPickerList(s);
       document.getElementById('char-name').focus();
     }
