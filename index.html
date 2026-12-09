@@ -380,19 +380,19 @@
     .center-main-col {
       flex: 1;
       overflow-y: auto;
-      padding: 20px 28px;
+      padding: 20px 24px 20px 18px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
     .center-inner-paper {
-      max-width: 900px;
+      max-width: 1440px;
       width: 100%;
-      margin: 0 auto;
+      margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .right-picker-col {
@@ -506,10 +506,10 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     /* 角色卡庫 */
@@ -550,32 +550,93 @@
 
     .filter-bar {
       display: flex;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
       align-items: center;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.83rem;
+    }
+
+    .stance-tabs-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .stance-tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
       font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stance-tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+    .stance-tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .stance-tab-btn[data-stance="ally"].active {
+      background: #059669;
+      border-color: #059669;
+      color: #fff;
+    }
+    .stance-tab-btn[data-stance="enemy"].active {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+    .stance-tab-btn[data-stance="neutral"].active {
+      background: #d97706;
+      border-color: #d97706;
+      color: #fff;
     }
 
     .faction-swatch { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+    @media (min-width: 1200px) {
+      .cards-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
 
     .char-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      max-height: 390px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      transition: filter 0.2s, opacity 0.2s;
+    }
+
+    .char-card.char-dead {
+      filter: grayscale(100%);
+      opacity: 0.72;
+      background: rgba(128, 128, 128, 0.14);
     }
 
     .char-card-banner {
       width: 100%;
-      height: 128px;
+      height: 116px;
+      flex-shrink: 0;
       overflow: hidden;
       position: relative;
       background: rgba(128, 128, 128, 0.12);
@@ -589,17 +650,20 @@
     }
 
     .char-card-body {
-      padding: 10px 12px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
     }
 
-    .char-card-head { display: flex; align-items: flex-start; gap: 8px; }
+    .char-card-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 2px; flex-shrink: 0; }
 
     .avatar-box {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -613,14 +677,25 @@
     }
     .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
 
-    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .card-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+
+    .role-inline-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(128, 128, 128, 0.12);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
 
     .faction-badge {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       font-size: 0.72rem;
-      padding: 1px 7px;
+      padding: 1px 8px;
       border-radius: 999px;
       background: rgba(128, 128, 128, 0.14);
     }
@@ -629,21 +704,49 @@
       display: inline-flex;
       align-items: center;
       font-size: 0.72rem;
-      padding: 1px 7px;
+      padding: 1px 8px;
       border-radius: 999px;
       background: rgba(124, 58, 237, 0.14);
       color: var(--accent);
       font-weight: 600;
     }
 
+    .stance-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .stance-badge.ally {
+      background: rgba(5, 150, 105, 0.15);
+      color: #059669;
+    }
+    .stance-badge.enemy {
+      background: rgba(220, 38, 38, 0.15);
+      color: #dc2626;
+    }
+    .stance-badge.neutral {
+      background: rgba(217, 119, 6, 0.16);
+      color: #b45309;
+    }
+    body.dark-mode .stance-badge.neutral {
+      color: #fbbf24;
+    }
+
     .compact-field-line {
-      font-size: 0.8rem;
-      line-height: 1.4;
+      font-size: 0.82rem;
+      line-height: 1.32;
+      letter-spacing: 0.15px;
       word-break: break-word;
+      padding-top: 0;
     }
     .compact-field-label {
       font-weight: 700;
       color: var(--accent);
+      margin-right: 4px;
     }
 
     /* 角色編輯器整齊排版（左照片框 + 右對齊欄位 + 下方自定欄位） */
@@ -1279,7 +1382,7 @@
       <div class="landing-stats-grid" id="landing-stats-grid"></div>
 
       <div class="landing-actions">
-        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB · 登入後手機與電腦自動同步</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB • 登入後手機與電腦自動同步</span>
         <button class="btn-primary-lg" onclick="enterWorkspace()">🚀 進入創作工作台</button>
       </div>
     </div>
@@ -1336,7 +1439,7 @@
       <div class="series-box">
         <div class="series-label">
           <span>當前小說系列</span>
-          <span id="series-stats">1 本書 · 2 角色</span>
+          <span id="series-stats">1 本書 • 2 角色</span>
         </div>
         <div class="series-row">
           <select id="series-select" class="series-select" onchange="switchSeries(this.value)"></select>
@@ -1479,6 +1582,17 @@
                     </div>
 
                     <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="char-stance">立場／分類：</label>
+                      <div class="char-aligned-control">
+                        <select id="char-stance" style="flex:1;">
+                          <option value="ally">🤝 同伴／友方</option>
+                          <option value="enemy">⚔️ 敵人／反派</option>
+                          <option value="neutral">⚖️ 中立／其他</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
                       <label class="char-aligned-label" for="char-faction">組織/陣營：</label>
                       <div class="char-aligned-control">
                         <select id="char-faction" onchange="onCharFactionChange()" style="flex:1;"></select>
@@ -1486,10 +1600,15 @@
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-color">組織代表色：</label>
+                      <label class="char-aligned-label" for="char-status">角色存活狀態：</label>
                       <div class="char-aligned-control">
-                        <input type="color" id="char-color" value="#7c3aed" disabled style="width:48px; height:30px; background:none; border:1px solid var(--border); border-radius:6px; opacity:0.92; cursor:not-allowed;" />
-                        <span style="font-size:0.76rem; color:var(--text-muted);">跟隨所選組織自動鎖定</span>
+                        <select id="char-status" style="flex:1;">
+                          <option value="alive">🟢 存活</option>
+                          <option value="injured">🩹 受傷</option>
+                          <option value="dead">💀 死亡</option>
+                          <option value="unknown">❓ 失蹤／未知</option>
+                        </select>
+                        <input type="hidden" id="char-color" value="#7c3aed" />
                       </div>
                     </div>
 
@@ -1518,7 +1637,15 @@
               </div>
 
               <!-- 瀏覽列表區 -->
-              <div id="char-browse-area" style="display:flex; flex-direction:column; gap:12px;">
+              <div id="char-browse-area" style="display:flex; flex-direction:column; gap:14px;">
+                <!-- 同伴／敵人快速分類標籤列 -->
+                <div class="stance-tabs-bar" id="char-stance-tabs">
+                  <button type="button" class="stance-tab-btn active" data-stance="ALL" onclick="selectCharStanceFilter('ALL')">👥 全部角色</button>
+                  <button type="button" class="stance-tab-btn" data-stance="ally" onclick="selectCharStanceFilter('ally')">🤝 同伴／友方</button>
+                  <button type="button" class="stance-tab-btn" data-stance="enemy" onclick="selectCharStanceFilter('enemy')">⚔️ 敵人／反派</button>
+                  <button type="button" class="stance-tab-btn" data-stance="neutral" onclick="selectCharStanceFilter('neutral')">⚖️ 中立／其他</button>
+                </div>
+
                 <div class="filter-bar">
                   <strong>🔎 篩選：</strong>
                   <label style="display:inline-flex; align-items:center; gap:5px;">
@@ -1666,7 +1793,7 @@
             </div>
 
             <div style="padding: 5px 16px; font-size: 0.74rem; color: var(--text-muted);">
-              💡 上下左右四面八方無限制延伸 · 拖曳角色 1:1 跟實鼠標 · 滾輪以游標縮放 · 撳節點睇角色卡 · 要刪關係請用上方「🗑️ 刪除關係」掣
+              💡 上下左右四面八方無限制延伸 • 拖曳角色 1:1 跟實鼠標 • 滾輪以游標縮放 • 撳節點睇角色卡 • 要刪關係請用上方「🗑️ 刪除關係」掣
             </div>
 
             <div class="graph-stage" id="graph-stage" onwheel="onGraphWheelFocus(event)" onmousedown="onGraphStageMouseDown(event)">
@@ -2233,6 +2360,8 @@
             {
               id: 'ch1',
               name: '角色 A',
+              stance: 'ally',
+              status: 'alive',
               gender: '男',
               age: '19 歲',
               role: '核心主角',
@@ -2250,6 +2379,8 @@
             {
               id: 'ch2',
               name: '角色 B',
+              stance: 'enemy',
+              status: 'alive',
               gender: '女',
               age: '21 歲',
               role: '關鍵對手／盟友',
@@ -2518,6 +2649,7 @@
     // 4. 介面狀態與原有互動邏輯
     // =========================================================================
     let editorSelectedCharId = null;
+    let activeCharStanceFilter = 'ALL';
     let editingTimelineId = null;
     let activeFactionEditId = null;
     let isFactionEditorOpen = false;
@@ -2576,6 +2708,19 @@
     let seriesFormMode = 'create';
     let pendingSidebarAction = null;
     let noticeTimer = null;
+
+    function getStanceMeta(stance) {
+      if (stance === 'ally') return { key: 'ally', label: '🤝 同伴' };
+      if (stance === 'enemy') return { key: 'enemy', label: '⚔️ 敵人' };
+      return { key: 'neutral', label: '⚖️ 中立／其他' };
+    }
+
+    function getStatusMeta(status) {
+      if (status === 'dead') return { key: 'dead', label: '💀 死亡', bg: 'rgba(120, 120, 120, 0.22)', color: 'var(--text-muted)' };
+      if (status === 'injured') return { key: 'injured', label: '🩹 受傷', bg: 'rgba(234, 88, 12, 0.16)', color: '#ea580c' };
+      if (status === 'unknown') return { key: 'unknown', label: '❓ 失蹤／未知', bg: 'rgba(107, 114, 128, 0.16)', color: 'var(--text-muted)' };
+      return { key: 'alive', label: '🟢 存活', bg: 'rgba(5, 150, 105, 0.15)', color: '#059669' };
+    }
 
     function applySavedColumnWidths() {
       const widths = state.columnWidths || {};
@@ -2820,6 +2965,12 @@
       if (typeof s.map.paintBrushEnabled !== 'boolean') s.map.paintBrushEnabled = true;
       s.characters.forEach(c => {
         c.bookIds = normalizeCharacterBooks(c, s);
+        if (!['ally', 'enemy', 'neutral'].includes(c.stance)) {
+          c.stance = 'neutral';
+        }
+        if (!['alive', 'injured', 'dead', 'unknown'].includes(c.status)) {
+          c.status = 'alive';
+        }
       });
       return s;
     }
@@ -3039,7 +3190,7 @@
           <div class="mini-avatar" style="background:${f.color}">${escapeHtml(getDisplayGlyph(f.name))}</div>
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(f.name)}</div>
-            <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 · ${(f.fields || []).length} 個自訂欄位</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 • ${(f.fields || []).length} 個自訂欄位</div>
           </div>
         `;
         pickerWrap.appendChild(pickCard);
@@ -3058,7 +3209,7 @@
         sel.appendChild(opt);
       });
       const cur = getCurrentSeries();
-      document.getElementById('series-stats').textContent = `${cur.books.length} 本書 · ${cur.characters.length} 角色`;
+      document.getElementById('series-stats').textContent = `${cur.books.length} 本書 • ${cur.characters.length} 角色`;
       renderLanding();
     }
 
@@ -3068,6 +3219,7 @@
       state.activeBookId = s.books[0]?.id || null;
       state.activeChapterId = s.books[0]?.chapters[0]?.id || null;
       editorSelectedCharId = null;
+      activeCharStanceFilter = 'ALL';
       editingTimelineId = null;
       isFactionEditorOpen = false;
       activeFactionEditId = null;
@@ -3319,6 +3471,7 @@
           backBtn.style.display = 'inline-block';
 
           const faction = getFactionById(c.factionId);
+          const stanceMeta = getStanceMeta(c.stance);
           const effColor = faction ? faction.color : (c.color || '#7c3aed');
           const bookText = formatBookListText(c.bookIds, s);
 
@@ -3360,6 +3513,7 @@
                   <div style="font-weight:800; font-size:0.95rem; word-break:break-word;">${escapeHtml(c.name)}</div>
                   <div style="font-size:0.74rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
                   <div class="card-tags">
+                    <span class="stance-badge ${stanceMeta.key}">${stanceMeta.label}</span>
                     ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
                     <span class="book-scope-badge">${escapeHtml(bookText)}</span>
                   </div>
@@ -3389,6 +3543,7 @@
 
       listChars.forEach(c => {
         const faction = getFactionById(c.factionId);
+        const stanceMeta = getStanceMeta(c.stance);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
         const avatarHtml = c.avatar
           ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
@@ -3401,9 +3556,9 @@
         card.innerHTML = `
           <div class="mini-avatar" style="background:${effColor}">${avatarHtml}</div>
           <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
+            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)} <span style="font-size:0.72rem; font-weight:600; color:var(--text-muted);">(${stanceMeta.label})</span></div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3412,6 +3567,33 @@
     }
 
     // --- 角色卡庫 ---
+    function selectCharStanceFilter(stance) {
+      activeCharStanceFilter = stance || 'ALL';
+      renderCharacterStanceTabs();
+      renderCharactersGrid();
+    }
+
+    function renderCharacterStanceTabs() {
+      const s = getCurrentSeries();
+      const counts = {
+        ALL: s.characters.length,
+        ally: s.characters.filter(c => (c.stance || 'neutral') === 'ally').length,
+        enemy: s.characters.filter(c => (c.stance || 'neutral') === 'enemy').length,
+        neutral: s.characters.filter(c => (c.stance || 'neutral') === 'neutral').length
+      };
+      const labels = {
+        ALL: `👥 全部 (${counts.ALL})`,
+        ally: `🤝 同伴 (${counts.ally})`,
+        enemy: `⚔️ 敵人 (${counts.enemy})`,
+        neutral: `⚖️ 中立／其他 (${counts.neutral})`
+      };
+      document.querySelectorAll('#char-stance-tabs .stance-tab-btn').forEach(btn => {
+        const key = btn.dataset.stance;
+        btn.classList.toggle('active', key === activeCharStanceFilter);
+        if (labels[key]) btn.textContent = labels[key];
+      });
+    }
+
     function renderCharacterFilters() {
       const s = getCurrentSeries();
       const facSel = document.getElementById('filter-char-faction');
@@ -3433,8 +3615,10 @@
     }
 
     function resetCharacterFilters() {
+      activeCharStanceFilter = 'ALL';
       document.getElementById('filter-char-faction').value = 'ALL';
       document.getElementById('filter-char-book').value = 'ALL';
+      renderCharacterStanceTabs();
       renderCharactersGrid();
     }
 
@@ -3450,6 +3634,7 @@
 
       s.characters.forEach(c => {
         const faction = getFactionById(c.factionId);
+        const stanceMeta = getStanceMeta(c.stance);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
         const avatarHtml = c.avatar
           ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
@@ -3462,9 +3647,9 @@
         item.innerHTML = `
           <div class="mini-avatar" style="background:${effColor}">${avatarHtml}</div>
           <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
+            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)} <span style="font-size:0.72rem; font-weight:600; color:var(--text-muted);">(${stanceMeta.label})</span></div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3481,6 +3666,7 @@
     function renderCharactersSection() {
       const s = getCurrentSeries();
       syncCharacterEditorLayoutState();
+      renderCharacterStanceTabs();
       renderCharacterFilters();
       renderCharactersGrid();
       renderCharacterRightPickerList(s);
@@ -3494,10 +3680,12 @@
       const bookFilter = document.getElementById('filter-char-book').value || 'ALL';
 
       const filtered = s.characters.filter(c => {
+        const cStance = c.stance || 'neutral';
+        const matchStance = activeCharStanceFilter === 'ALL' || cStance === activeCharStanceFilter;
         const matchFac = facFilter === 'ALL' || (c.factionId || 'f_none') === facFilter;
         const cBooks = normalizeCharacterBooks(c, s);
         const matchBook = bookFilter === 'ALL' || cBooks.includes(bookFilter);
-        return matchFac && matchBook;
+        return matchStance && matchFac && matchBook;
       });
 
       document.getElementById('char-filter-count').textContent = `顯示 ${filtered.length} / ${s.characters.length} 位角色`;
@@ -3505,8 +3693,16 @@
       const grid = document.getElementById('char-cards-grid');
       grid.innerHTML = '';
 
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding: 32px 16px; color: var(--text-muted); background: var(--bg-card); border: 1px dashed var(--border); border-radius: 12px;">目前分類或篩選條件下暫無角色卡</div>`;
+        return;
+      }
+
       filtered.forEach(c => {
         const faction = getFactionById(c.factionId);
+        const stanceMeta = getStanceMeta(c.stance);
+        const statusMeta = getStatusMeta(c.status);
+        const isDead = (c.status || 'alive') === 'dead';
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
         const bookText = formatBookListText(c.bookIds, s);
 
@@ -3533,23 +3729,29 @@
         ].join('');
 
         const card = document.createElement('div');
-        card.className = 'char-card';
-        card.style.borderColor = `${effColor}66`;
+        card.className = `char-card${isDead ? ' char-dead' : ''}`;
+        card.style.borderColor = isDead ? 'var(--border)' : `${effColor}66`;
         card.innerHTML = `
           ${bannerBlock}
           <div class="char-card-body">
             <div class="char-card-head">
               <div class="avatar-box" style="background:${effColor}">${avatarInner}</div>
               <div style="flex:1; min-width:0;">
-                <div style="font-weight:700; font-size:0.96rem; word-break:break-word;">${escapeHtml(c.name)}</div>
-                <div style="font-size:0.75rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-weight:700; font-size:1rem; line-height:1.25; word-break:break-word;">
+                  <span>${escapeHtml(c.name)}</span>
+                  <span style="font-size:0.7rem; font-weight:700; padding:1px 7px; border-radius:999px; background:${statusMeta.bg}; color:${statusMeta.color};">${statusMeta.label}</span>
+                </div>
                 <div class="card-tags">
+                  <span class="stance-badge ${stanceMeta.key}">${stanceMeta.label}</span>
+                  <span class="role-inline-pill">${escapeHtml(c.role || '未設定定位')}</span>
                   ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
                   <span class="book-scope-badge">${escapeHtml(bookText)}</span>
                 </div>
               </div>
-              <button class="icon-btn" title="編輯角色" onclick="openInlineCharEditor('${c.id}', 'characters')">✎</button>
-              <button class="icon-btn danger" title="刪除角色" onclick="deleteCharacter('${c.id}')">✕</button>
+              <div style="display:flex; gap:4px; flex-shrink:0;">
+                <button class="icon-btn" title="編輯角色" onclick="openInlineCharEditor('${c.id}', 'characters')">✎</button>
+                <button class="icon-btn danger" title="刪除角色" onclick="deleteCharacter('${c.id}')">✕</button>
+              </div>
             </div>
             ${metaLinesHtml}
             ${fieldsHtml}
@@ -3608,8 +3810,7 @@
       const fid = document.getElementById('char-faction').value;
       const f = getFactionById(fid);
       const colorInput = document.getElementById('char-color');
-      colorInput.disabled = true;
-      if (f) colorInput.value = f.color;
+      if (colorInput && f) colorInput.value = f.color;
     }
 
     async function uploadCharAvatar(e) {
@@ -3691,7 +3892,6 @@
       container.innerHTML = '';
       const s = getCurrentSeries();
       const colorInput = document.getElementById('char-color');
-      colorInput.disabled = true;
 
       if (charId) {
         const c = s.characters.find(item => item.id === charId);
@@ -3700,12 +3900,14 @@
         document.getElementById('inline-char-editor-title').textContent = `編輯角色卡：${c.name}`;
         document.getElementById('edit-char-id').value = c.id;
         document.getElementById('char-name').value = c.name;
+        document.getElementById('char-stance').value = ['ally', 'enemy', 'neutral'].includes(c.stance) ? c.stance : 'neutral';
+        document.getElementById('char-status').value = ['alive', 'injured', 'dead', 'unknown'].includes(c.status) ? c.status : 'alive';
         document.getElementById('char-gender').value = c.gender || '';
         document.getElementById('char-age').value = c.age || '';
         document.getElementById('char-role').value = c.role || '';
         document.getElementById('char-personality').value = c.personality || '';
         populateCharEditorControls(c.factionId || 'f_none', normalizeCharacterBooks(c, s));
-        colorInput.value = faction ? faction.color : (c.color || '#7c3aed');
+        if (colorInput) colorInput.value = faction ? faction.color : (c.color || '#7c3aed');
         document.getElementById('char-avatar-url').value = c.avatar || '';
         syncCharPhotoPreview();
         (c.fields || []).forEach(fItem => addDynamicFieldRow(fItem.label, fItem.value));
@@ -3713,6 +3915,8 @@
         document.getElementById('inline-char-editor-title').textContent = '新增角色卡';
         document.getElementById('edit-char-id').value = '';
         document.getElementById('char-name').value = '';
+        document.getElementById('char-stance').value = ['ally', 'enemy', 'neutral'].includes(activeCharStanceFilter) ? activeCharStanceFilter : 'ally';
+        document.getElementById('char-status').value = 'alive';
         document.getElementById('char-gender').value = '';
         document.getElementById('char-age').value = '';
         document.getElementById('char-role').value = '';
@@ -3720,7 +3924,7 @@
         const defaultBooks = state.activeBookId ? [state.activeBookId] : (s.books[0] ? [s.books[0].id] : []);
         populateCharEditorControls('f_none', defaultBooks);
         const defF = getFactionById('f_none');
-        colorInput.value = defF ? defF.color : '#7c3aed';
+        if (colorInput) colorInput.value = defF ? defF.color : '#7c3aed';
         document.getElementById('char-avatar-url').value = '';
         syncCharPhotoPreview();
         (s.defaultFieldLabels || ['背景']).forEach(lbl => addDynamicFieldRow(lbl, ''));
@@ -3774,6 +3978,8 @@
         const fallbackColor = document.getElementById('char-color')?.value || '#7c3aed';
         const color = faction ? faction.color : fallbackColor;
         const avatar = (document.getElementById('char-avatar-url')?.value || '').trim();
+        const stance = document.getElementById('char-stance')?.value || 'neutral';
+        const status = document.getElementById('char-status')?.value || 'alive';
         const gender = (document.getElementById('char-gender')?.value || '').trim();
         const age = (document.getElementById('char-age')?.value || '').trim();
         const role = (document.getElementById('char-role')?.value || '').trim();
@@ -3782,6 +3988,8 @@
 
         const payload = {
           name,
+          stance,
+          status,
           gender,
           age,
           role,
@@ -4120,6 +4328,7 @@
       if (!c) return;
 
       const faction = getFactionById(c.factionId);
+      const stanceMeta = getStanceMeta(c.stance);
       const effColor = faction ? faction.color : (c.color || '#7c3aed');
       const bookText = formatBookListText(c.bookIds, s);
 
@@ -4161,6 +4370,7 @@
             <div style="font-size:1.1rem; font-weight:700; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.78rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
             <div class="card-tags">
+              <span class="stance-badge ${stanceMeta.key}">${stanceMeta.label}</span>
               ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
               <span class="book-scope-badge">${escapeHtml(bookText)}</span>
             </div>
