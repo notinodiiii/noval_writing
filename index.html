@@ -62,7 +62,6 @@
       color: var(--text-main);
       height: 100vh;
       overflow: hidden;
-      transition: background-color 0.2s, color 0.2s;
     }
 
     button, input, select, textarea {
@@ -876,7 +875,6 @@
     .char-photo-url-input {
       width: 100%;
       background: #f7f2e7 !important;
-      border: 1px solid #d5c7ac !important;
       border-radius: 8px !important;
       padding: 6px 9px !important;
       font-size: 0.78rem !important;
@@ -1310,8 +1308,6 @@
     }
 
     .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field-group { display: flex; flex-direction: column; gap: 4px; }
-    .field-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
 
     .dynamic-field-editor {
       display: flex;
@@ -2310,17 +2306,6 @@
     // =========================================================================
     const TILE_SIZE = 40;
 
-    const DEFAULT_TERRAIN_COLOR_MAP = {
-      sea: '#56b4e9',
-      shallow: '#7dd3fc',
-      sand: '#e3d09b',
-      grass: '#8ec07c',
-      forest: '#458554',
-      mountain: '#78716c',
-      snow: '#ffffff',
-      desert: '#d8b473'
-    };
-
     function createDefaultTerrainOptions() {
       return [
         { key: 'sea', label: '🌊 深海', color: '#56b4e9', defaultColor: '#56b4e9', kind: 'sea', custom: false },
@@ -2733,7 +2718,6 @@
     let draggedBlock = null;
     let lastBlockMouseX = 0;
     let lastBlockMouseY = 0;
-    let blockDragMoved = false;
     let resizingBlock = null;
     let resizeStartMouseX = 0;
     let resizeStartMouseY = 0;
@@ -2769,7 +2753,7 @@
     function getStanceMeta(stance) {
       if (stance === 'ally') return { key: 'ally', label: '🤝 同伴' };
       if (stance === 'enemy') return { key: 'enemy', label: '⚔️ 敵人' };
-      return { key: 'neutral', label: '⚖️ 中立／其他' };
+      return { key: 'neutral', label: '⚖️ 中立' };
     }
 
     function getStatusMeta(status) {
@@ -3013,7 +2997,7 @@
       }
       s.map.terrainOptions.forEach(opt => {
         if (!opt.defaultColor) {
-          opt.defaultColor = DEFAULT_TERRAIN_COLOR_MAP[opt.key] || opt.color || '#8ec07c';
+          opt.defaultColor = opt.color || '#8ec07c';
         }
       });
       if (!s.map.paintedTiles) s.map.paintedTiles = {};
@@ -5099,7 +5083,7 @@
       if (!key || key === 'erase') return;
 
       const opt = (s.map.terrainOptions || []).find(o => o.key === key);
-      const defColor = opt?.defaultColor || DEFAULT_TERRAIN_COLOR_MAP[key] || '#8ec07c';
+      const defColor = opt?.defaultColor || '#8ec07c';
       if (opt) opt.color = defColor;
       if (s.map.customBrushColorByKey) {
         delete s.map.customBrushColorByKey[key];
@@ -5652,7 +5636,7 @@
           saveState();
           renderMap();
         }
-        setTimeout(() => { pinDragMoved = false; }, 40);
+        pinDragMoved = false;
       }
     });
 
