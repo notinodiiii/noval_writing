@@ -1026,13 +1026,6 @@
       border-radius: 6px;
       transition: background-color 0.12s, box-shadow 0.12s;
     }
-    .dynamic-field-editor textarea {
-      flex: 1 1 auto !important;
-      align-self: flex-start !important;
-      min-height: 34px;
-      max-height: none !important;
-      overflow-y: hidden !important;
-    }
     .dynamic-field-editor.dragging-field {
       opacity: 0.55;
       background: rgba(124, 58, 237, 0.08);
@@ -1126,7 +1119,7 @@
       <div class="landing-stats-grid" id="landing-stats-grid"></div>
 
       <div class="landing-actions">
-        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB · 登入後手機與電腦自動同步</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB • 登入後手機與電腦自動同步</span>
         <button class="btn-primary-lg" onclick="enterWorkspace()">🚀 進入創作工作台</button>
       </div>
     </div>
@@ -1183,7 +1176,7 @@
       <div class="series-box">
         <div class="series-label">
           <span>當前小說系列</span>
-          <span id="series-stats">1 本書 · 2 角色</span>
+          <span id="series-stats">1 本書 • 2 角色</span>
         </div>
         <div class="series-row">
           <select id="series-select" class="series-select" onchange="switchSeries(this.value)"></select>
@@ -1392,7 +1385,7 @@
 
                 <div class="field-group">
                   <label class="field-label" for="faction-bg-input">背景：</label>
-                  <textarea id="faction-bg-input" rows="3" oninput="autoGrowTextarea(this)" placeholder="填寫組織背景、理念、勢力範圍或歷史..." style="font-size:0.85rem; line-height:1.45; resize:none; overflow:hidden;"></textarea>
+                  <textarea id="faction-bg-input" rows="3" placeholder="填寫組織背景、理念、勢力範圍或歷史..." style="font-size:0.85rem; line-height:1.45; resize:none;"></textarea>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1477,7 +1470,7 @@
             </div>
 
             <div style="padding: 5px 16px; font-size: 0.74rem; color: var(--text-muted);">
-              💡 上下左右四面八方無限制延伸 · 拖曳角色 1:1 跟實鼠標 · 滾輪以游標縮放 · 撳節點睇角色卡 · 要刪關係請用上方「🗑️ 刪除關係」掣
+              💡 上下左右四面八方無限制延伸 • 拖曳角色 1:1 跟實鼠標 • 滾輪以游標縮放 • 撳節點睇角色卡 • 要刪關係請用上方「🗑️ 刪除關係」掣
             </div>
 
             <div class="graph-stage" id="graph-stage" onwheel="onGraphWheelFocus(event)" onmousedown="onGraphStageMouseDown(event)">
@@ -1584,97 +1577,95 @@
 
             <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;" title="自由修改目前填色筆顏色">
               🎨 筆刷色：
-              <input type="color" id="edit-selected-terrain-color" value="#8ec07c" style="width:28px; height:22px; border:1px solid var(--border); border-radius:4px; background:none; cursor:pointer;" onchange="onEditSelectedTerrainColor(this.value)" />
+              <input type="color" id="edit-selected-terrain-color" value="#8ec07c" style="width:34px; height:26px; border:1px solid var(--border); border-radius:5px; background:none; cursor:pointer;" oninput="onEditSelectedTerrainColor(this.value)" onchange="onEditSelectedTerrainColor(this.value)" />
             </label>
 
-            <button class="icon-btn" id="btn-reset-brush-color" title="還原目前筆刷為預設顏色" onclick="resetSelectedTerrainColor()">↺ 返回預設</button>
-            <button class="icon-btn" onclick="toggleInlineForm('custom-terrain-form', 'new-terrain-name')">＋ 新顏色／地貌</button>
-            <button class="icon-btn danger" title="刪除自訂選項" onclick="deleteCurrentCustomTerrain()">✕</button>
-            <button class="icon-btn danger" onclick="clearPaintedTiles()">🧹 清除填色</button>
+            <button class="icon-btn" id="btn-reset-brush-color" onclick="resetSelectedTerrainColor()">↺ 返回預設</button>
+            <button class="icon-btn" onclick="toggleInlineForm('custom-terrain-form', 'new-terrain-name')">＋ 加顏色選項</button>
+            <button class="icon-btn danger" onclick="deleteCurrentCustomTerrain()">刪自訂項</button>
+            <button class="icon-btn danger" onclick="clearPaintedTiles()">🗑️ 清除手繪格子</button>
+          </div>
 
-            <span style="color:var(--border);">|</span>
+          <div class="inline-drawer-form" id="custom-terrain-form" style="flex-direction:row; align-items:center;">
+            <input type="text" id="new-terrain-name" placeholder="新地貌或顏色名稱（例如：紫晶海 / 熔岩）..." style="flex:1; font-size:0.82rem;" />
+            <input type="color" id="new-terrain-color" value="#a855f7" style="width:36px; height:28px; border:none; background:none; cursor:pointer;" />
+            <button class="btn-small-accent" onclick="addCustomTerrainOption()">加入選項</button>
+            <button class="icon-btn" onclick="closeInlineForm('custom-terrain-form')">取消</button>
+          </div>
 
+          <div class="inline-drawer-form" id="map-url-form" style="flex-direction:row; align-items:center;">
+            <input type="text" id="map-url-input" placeholder="貼上地圖圖片網址..." style="flex:1; font-size:0.82rem;" />
+            <button class="btn-small-accent" onclick="confirmMapUrl()">套用底圖</button>
+            <button class="icon-btn" onclick="closeInlineForm('map-url-form')">取消</button>
+          </div>
+
+          <div class="map-subbar">
+            <strong>🧩 加 Block：</strong>
             <select id="new-block-type" style="font-size:0.8rem;">
               <option value="continent">🏝️ 大陸板塊</option>
-              <option value="archipelago">⚓ 群島／港灣</option>
-              <option value="mountains">⛰️ 山脈</option>
-              <option value="forest">🌲 森林／林地</option>
-              <option value="sea">🌊 海域</option>
-              <option value="compass">🧭 羅盤／方位</option>
-              <option value="scroll-banner">📜 卷軸／疆域牌</option>
+              <option value="archipelago">⚓ 群島港灣</option>
+              <option value="mountains">⛰️ 山脈稜線</option>
+              <option value="forest">🌲 密林樹海</option>
+              <option value="sea">🌊 廣袤海域</option>
+              <option value="compass">🧭 羅盤星徽</option>
+              <option value="scroll-banner">📜 疆域橫幅</option>
             </select>
-            <input type="text" id="new-block-label" placeholder="地形塊名稱（可留空）" style="width:128px; font-size:0.8rem;" />
-            <button class="btn-small-accent" onclick="addMapBlock()">＋ 加地形塊</button>
+            <input type="text" id="new-block-label" placeholder="Block 名稱..." style="width:140px; font-size:0.8rem;" />
+            <button class="btn-small-accent" onclick="addMapBlock()">＋ 加入 Block</button>
 
             <span style="color:var(--border);">|</span>
 
-            <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
-              <input type="checkbox" id="toggle-pin-mode" />
-              點地圖插旗
-            </label>
+            <strong>🚩 插旗設定：</strong>
             <select id="new-pin-icon" style="font-size:0.8rem;">
-              <option value="🚩">🚩 旗幟</option>
-              <option value="🏰">🏰 城邦／堡壘</option>
-              <option value="⚔️">⚔️ 戰場／關隘</option>
-              <option value="🌲">🌲 森林／秘境</option>
-              <option value="⛰️">⛰️ 山脈／遺蹟</option>
-              <option value="⚓">⚓ 港口／海域</option>
-              <option value="🔮">🔮 魔導／異象</option>
+              <option value="🚩">🚩 紅旗</option>
+              <option value="🏴">🏴 黑旗</option>
+              <option value="⚔️">⚔️ 戰場</option>
+              <option value="🏰">🏰 城邦</option>
+              <option value="🔮">🔮 秘境</option>
+              <option value="📍">📍 座標</option>
+              <option value="⭐">⭐ 重鎮</option>
+              <option value="🔥">🔥 險地</option>
             </select>
             <select id="new-pin-faction" style="font-size:0.8rem;" onchange="onPinFactionSelectChange()"></select>
-            <input type="color" id="new-pin-color" value="#ef4444" title="地標顏色" style="width:26px; height:22px; border:none; background:none; cursor:pointer;" />
-          </div>
-
-          <div class="inline-drawer-form" id="custom-terrain-form">
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <input type="text" id="new-terrain-name" placeholder="自訂顏色／地貌名稱（如：紫晶脈 / 血沼）..." style="flex:1; min-width:180px; font-size:0.8rem;" />
-              <input type="color" id="new-terrain-color" value="#a855f7" style="width:36px; height:28px; border:none; background:none; cursor:pointer;" />
-              <button class="icon-btn" onclick="closeInlineForm('custom-terrain-form')">取消</button>
-              <button class="btn-small-accent" onclick="addCustomTerrainOption()">加入筆刷</button>
-            </div>
-          </div>
-
-          <div class="inline-drawer-form" id="map-url-form">
-            <div style="display:flex; gap:6px; align-items:center;">
-              <input type="text" id="map-url-input" placeholder="貼上自訂世界地圖圖片網址..." style="flex:1; font-size:0.8rem;" />
-              <button class="icon-btn" onclick="closeInlineForm('map-url-form')">取消</button>
-              <button class="btn-small-accent" onclick="confirmMapUrl()">套用底圖</button>
-            </div>
+            <input type="color" id="new-pin-color" value="#ef4444" style="width:34px; height:26px; background:none; border:none; cursor:pointer;" />
+            <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
+              <input type="checkbox" id="toggle-pin-mode" checked />
+              撳底圖插旗
+            </label>
           </div>
 
           <div class="inline-pin-editor" id="inline-pin-editor">
-            <strong id="pin-editor-mode-label">地標設定：</strong>
+            <strong id="pin-editor-mode-label">新增地標：</strong>
             <input type="hidden" id="edit-pin-id" />
             <input type="hidden" id="pending-pin-x" />
             <input type="hidden" id="pending-pin-y" />
-            <input type="text" id="inline-pin-name" placeholder="地點名稱 *" style="width:165px; font-size:0.82rem;" />
-            <input type="text" id="inline-pin-desc" placeholder="地點備註（可留空）..." style="flex:1; min-width:200px; font-size:0.82rem;" />
+            <input type="text" id="inline-pin-name" placeholder="地點名稱 *" style="width:160px; font-size:0.82rem;" />
+            <input type="text" id="inline-pin-desc" placeholder="地點備註（可留空）" style="flex:1; min-width:180px; font-size:0.82rem;" />
             <button class="btn-small-accent" onclick="saveInlinePin()">儲存地標</button>
-            <button class="btn-small-accent" id="inline-pin-del-btn" style="background:var(--danger); display:none;" onclick="deleteInlinePin()">移除</button>
+            <button class="icon-btn danger" id="inline-pin-del-btn" style="display:none;" onclick="deleteInlinePin()">刪除此地標</button>
             <button class="icon-btn" onclick="closeInlinePinEditor()">取消</button>
           </div>
 
           <div class="map-stage" id="map-stage" onwheel="onMapWheelFocus(event)" onmousedown="onMapStageMouseDown(event)">
             <div class="map-transform-layer" id="map-transform-layer">
               <div class="map-canvas-wrapper" id="map-wrapper" onclick="onMapCanvasClick(event)">
-                <svg class="world-svg-overlay" id="base-world-svg"></svg>
-                <img id="map-img" class="custom-map-img" style="display:none;" alt="自訂世界地圖" />
+                <img id="map-img" class="custom-map-img" src="" alt="" style="display:none;" />
+
+                <svg id="base-world-svg" class="world-svg-overlay"></svg>
+
+                <svg id="fixed-compass-svg" width="140" height="140" viewBox="-85 -85 170 170" style="position:absolute; left:70px; bottom:70px; z-index:3; pointer-events:none;">
+                  <g class="svg-compass" opacity="0.78">
+                    <circle cx="0" cy="0" r="72" fill="none" stroke-width="3" />
+                    <polygon points="0,-66 15,-15 66,0 15,15 0,66 -15,15 -66,0 -15,-15" />
+                    <circle cx="0" cy="0" r="10" />
+                  </g>
+                </svg>
+
                 <div class="map-blocks-layer" id="map-blocks-layer"></div>
                 <div class="map-pins-layer" id="map-pins-layer"></div>
               </div>
             </div>
           </div>
-
-          <svg id="fixed-compass-svg" viewBox="0 0 120 120" style="position:fixed; right:26px; bottom:18px; width:76px; height:76px; pointer-events:none; z-index:45; opacity:0.88;">
-            <g class="svg-compass" transform="translate(60, 60)" stroke="rgba(25,45,70,0.85)" fill="rgba(25,45,70,0.4)">
-              <circle r="44" fill="none" stroke-width="1.6" />
-              <polygon points="0,-48 7,-7 0,0 -7,-7" stroke-width="1.2" />
-              <polygon points="0,48 7,7 0,0 -7,7" stroke-width="1.2" />
-              <polygon points="48,0 7,7 0,0 7,-7" stroke-width="1.2" />
-              <polygon points="-48,0 -7,7 0,0 -7,-7" stroke-width="1.2" />
-              <text y="-51" text-anchor="middle" font-size="11" font-weight="700" stroke="none">N</text>
-            </g>
-          </svg>
         </div>
       </section>
 
@@ -1683,43 +1674,53 @@
 
   <script>
     // =========================================================================
-    // 1. Supabase 雲端設定 + 大容量 IndexedDB 本機儲存 + Private Bucket 簽署
+    // 1. Supabase 雲端設定與本機 IndexedDB 大容量儲存層
     // =========================================================================
-    const SUPABASE_URL = 'https://nvyiuvtjyhszwuvzfxio.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im52eWl1dnRqeWhzend1dnpmeGlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwMjMwMjUsImV4cCI6MjA5MDU5OTAyNX0.Q5J_W5b-j80rD6u9gP_l3v42E3y5kB079oO861R95yY';
+    const SUPABASE_URL = 'https://ccxhgehqsxudfehkporm.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_IHfZXsC9hi6GX3yfj3RqiQ_YMCPcoMU';
     const STORAGE_BUCKET = 'studio-media';
-    const SIGNED_URL_TTL_SECONDS = 60 * 60 * 6; // 6 小時有效期
+    const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 天有效 Signed URL
 
-    const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('https://'))
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
     let currentCloudUser = null;
-    let isSyncingCloud = false;
     let cloudSyncTimer = null;
+    let isSyncingCloud = false;
+    const signedUrlCache = new Map(); // storagePath -> { url, expiresAt }
+    const pendingSignPromises = new Map(); // storagePath -> Promise<string>
 
-    const signedUrlCache = new Map();
-    const pendingSignPromises = new Map();
+    const IDB_NAME = 'world_novel_studio_idb_v16';
+    const IDB_STORE = 'studio_state';
+    const IDB_KEY = 'main_state';
 
-    const STORAGE_KEY = 'world_novel_studio_v16_cloud';
+    const STORAGE_KEY = 'world_novel_studio_v16';
     const LEGACY_KEYS = [
-      'world_novel_studio_v15_cloud',
-      'world_novel_studio_v14_cloud',
-      'world_novel_studio_v13_cloud',
-      'world_novel_studio_v12_cloud'
+      'world_novel_studio_v15',
+      'world_novel_studio_v14',
+      'world_novel_studio_v13',
+      'world_novel_studio_v12',
+      'world_novel_studio_v11',
+      'world_novel_studio_v10',
+      'world_novel_studio_v9',
+      'world_novel_studio_v8',
+      'world_novel_studio_v7',
+      'world_novel_studio_v6',
+      'world_novel_studio_v5',
+      'world_novel_studio_v4',
+      'world_novel_studio_v3',
+      'world_novel_studio_v2',
+      'world_novel_studio_v1'
     ];
-
-    const IDB_NAME = 'WorldNovelStudioDB_v16';
-    const IDB_STORE = 'studio_state_store';
-    const IDB_KEY = 'main_state_v16';
 
     function openStudioIDB() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) {
-          reject(new Error('瀏覽器不支援 IndexedDB'));
+          reject(new Error('此瀏覽器不支援 IndexedDB'));
           return;
         }
-        const req = window.indexedDB.open(IDB_NAME, 1);
+        const req = indexedDB.open(IDB_NAME, 1);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains(IDB_STORE)) {
@@ -1763,6 +1764,7 @@
       }
     }
 
+    // 圖片壓縮 helper（將大圖壓縮成輕量 WebP Blob，避免塞爆 Storage 或 IndexedDB）
     function compressImageToBlob(file, maxWidth = 1200, quality = 0.82) {
       return new Promise((resolve, reject) => {
         const img = new Image();
@@ -1806,6 +1808,7 @@
       });
     }
 
+    // 從 Supabase Storage 網址或自訂標記解析出 bucket 內相對路徑
     function extractStorageObjectPath(src) {
       const raw = String(src || '').trim();
       if (!raw) return '';
@@ -1882,6 +1885,7 @@
         if (cached && cached.expiresAt > Date.now() + 30 * 1000) {
           return cached.url;
         }
+        // 觸發非同步簽署並在完成後重新渲染對應視圖
         if (supabaseClient && currentCloudUser) {
           getSignedStorageUrl(storagePath).then((signedUrl) => {
             if (signedUrl) {
@@ -1889,6 +1893,7 @@
             }
           });
         }
+        // 若本身係有效完整網址，先作候選，否則等簽署後顯示
         if (/^https?:\/\//i.test(raw)) return raw;
         return '';
       }
@@ -1940,6 +1945,7 @@
       scheduleMediaReRender();
     }
 
+    // 上載圖片：已登入時上傳 Supabase Storage 並回傳可用網址（支援 Private Bucket Signed URL + 儲存路徑）
     async function uploadCompressedMedia(file, folderTag = 'misc', maxWidth = 1200) {
       let compressedBlob = null;
       try {
@@ -1964,6 +1970,7 @@
           throw uploadError;
         }
 
+        // 優先嘗試建立 Signed URL（Private Bucket 亦可直接載入）
         const signedUrl = await getSignedStorageUrl(filePath);
         if (signedUrl) {
           return signedUrl;
@@ -2255,6 +2262,7 @@
       showNotice('已登出雲端帳號');
     }
 
+    // 登入後自動比對雲端與本機資料，並為 Private Bucket 圖片產生 Signed URL
     async function syncOnLogin() {
       if (!supabaseClient || !currentCloudUser) return;
       updateSaveBadge('雲端同步中...', '#d97706');
@@ -2731,7 +2739,6 @@
       document.getElementById('faction-dynamic-fields').innerHTML = '';
       addFactionFieldRow('', '');
       renderFactionsPage();
-      refreshEditorTextareasHeight('#faction-form');
       document.getElementById('faction-name-input').focus();
     }
 
@@ -2747,8 +2754,7 @@
       document.getElementById('edit-faction-id').value = f.id;
       document.getElementById('faction-name-input').value = f.name;
       document.getElementById('faction-color-input').value = f.color || '#6366f1';
-      const bgInput = document.getElementById('faction-bg-input');
-      bgInput.value = f.background || '';
+      document.getElementById('faction-bg-input').value = f.background || '';
 
       const dynWrap = document.getElementById('faction-dynamic-fields');
       dynWrap.innerHTML = '';
@@ -2758,7 +2764,6 @@
         addFactionFieldRow('', '');
       }
       renderFactionsPage();
-      refreshEditorTextareasHeight('#faction-form');
     }
 
     function closeFactionEditor() {
@@ -2884,7 +2889,7 @@
           <div class="mini-avatar" style="background:${f.color}">${escapeHtml(getDisplayGlyph(f.name))}</div>
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(f.name)}</div>
-            <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 · ${(f.fields || []).length} 個自訂欄位</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 • ${(f.fields || []).length} 個自訂欄位</div>
           </div>
         `;
         pickerWrap.appendChild(pickCard);
@@ -2903,7 +2908,7 @@
         sel.appendChild(opt);
       });
       const cur = getCurrentSeries();
-      document.getElementById('series-stats').textContent = `${cur.books.length} 本書 · ${cur.characters.length} 角色`;
+      document.getElementById('series-stats').textContent = `${cur.books.length} 本書 • ${cur.characters.length} 角色`;
       renderLanding();
     }
 
@@ -3243,7 +3248,7 @@
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3305,7 +3310,7 @@
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3462,39 +3467,8 @@
     }
 
     function autoGrowTextarea(el) {
-      if (!el) return;
-      const prevTransition = el.style.transition;
-      el.style.transition = 'none';
-      el.style.height = '0px';
-      const computed = window.getComputedStyle(el);
-      const borderTop = parseFloat(computed.borderTopWidth) || 0;
-      const borderBottom = parseFloat(computed.borderBottomWidth) || 0;
-      const minH = parseFloat(computed.minHeight) || 34;
-      const contentHeight = el.scrollHeight;
-      const targetHeight = Math.max(minH, contentHeight + borderTop + borderBottom);
-      el.style.height = `${targetHeight}px`;
-      el.style.transition = prevTransition;
-    }
-
-    function refreshEditorTextareasHeight(containerSelector) {
-      const scope = containerSelector ? document.querySelector(containerSelector) : document;
-      if (!scope) return;
-      const runMeasure = () => {
-        const areas = Array.from(scope.querySelectorAll('textarea'));
-        areas.forEach(ta => {
-          ta.style.height = '0px';
-        });
-        void scope.offsetWidth;
-        areas.forEach(ta => {
-          autoGrowTextarea(ta);
-        });
-      };
-      runMeasure();
-      requestAnimationFrame(() => {
-        runMeasure();
-        setTimeout(runMeasure, 30);
-        setTimeout(runMeasure, 120);
-      });
+      el.style.height = 'auto';
+      el.style.height = Math.max(34, el.scrollHeight) + 'px';
     }
 
     function addDynamicFieldRow(label = '', value = '') {
@@ -3550,7 +3524,6 @@
       panel.classList.add('open');
       syncCharacterEditorLayoutState();
       renderCharacterRightPickerList(s);
-      refreshEditorTextareasHeight('#inline-char-editor');
       document.getElementById('char-name').focus();
     }
 
@@ -3854,6 +3827,7 @@
       s.characters.forEach(c => {
         const faction = getFactionById(c.factionId);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
+        const safeAvatar = sanitizeMediaSrc(c.avatar);
         const clipId = `avatar-clip-${c.id}`;
 
         const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
@@ -3873,7 +3847,6 @@
         circle.setAttribute('class', 'node-circle');
         g.appendChild(circle);
 
-        const safeAvatar = sanitizeMediaSrc(c.avatar);
         if (safeAvatar) {
           const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
           imgEl.setAttribute('href', safeAvatar);
@@ -4727,24 +4700,25 @@
       if (resizingLeftSidebar) {
         const sidebarEl = document.getElementById('main-sidebar');
         if (sidebarEl) {
-          const nextW = clamp(
-            Math.round(leftSidebarStartWidth + (e.clientX - leftSidebarStartMouseX)),
-            220,
-            520
-          );
+          const deltaX = e.clientX - leftSidebarStartMouseX;
+          const nextW = clamp(Math.round(leftSidebarStartWidth + deltaX), 220, 520);
           sidebarEl.style.width = `${nextW}px`;
+          if (!state.columnWidths) state.columnWidths = {};
+          state.columnWidths.leftSidebarWidth = nextW;
         }
         return;
       }
 
       if (resizingRightCol) {
-        const dx = colResizeStartMouseX - e.clientX;
+        const deltaX = colResizeStartMouseX - e.clientX;
         const nextW = clamp(
-          Math.round(colResizeStartWidth + dx),
+          Math.round(colResizeStartWidth + deltaX),
           resizingRightCol.minW,
           resizingRightCol.maxW
         );
         resizingRightCol.el.style.width = `${nextW}px`;
+        if (!state.columnWidths) state.columnWidths = {};
+        state.columnWidths[resizingRightCol.stateKey] = nextW;
         return;
       }
 
@@ -4810,31 +4784,21 @@
     window.addEventListener('mouseup', () => {
       if (resizingLeftSidebar) {
         resizingLeftSidebar = false;
-        document.querySelectorAll('.sidebar-resizer-handle.resizing').forEach(h => h.classList.remove('resizing'));
+        document.querySelectorAll('.sidebar-resizer-handle').forEach(h => h.classList.remove('resizing'));
         document.body.style.cursor = '';
         document.body.style.userSelect = '';
-        const sidebarEl = document.getElementById('main-sidebar');
-        if (sidebarEl) {
-          if (!state.columnWidths) state.columnWidths = {};
-          state.columnWidths.leftSidebarWidth = Math.round(sidebarEl.getBoundingClientRect().width);
-          saveState();
-        }
+        saveState();
         return;
       }
 
       if (resizingRightCol) {
-        const activeResize = resizingRightCol;
-        resizingRightCol = null;
-        if (activeResize.handle) {
-          activeResize.handle.classList.remove('resizing');
+        if (resizingRightCol.handle) {
+          resizingRightCol.handle.classList.remove('resizing');
         }
+        resizingRightCol = null;
         document.body.style.cursor = '';
         document.body.style.userSelect = '';
-        if (activeResize.el && activeResize.stateKey) {
-          if (!state.columnWidths) state.columnWidths = {};
-          state.columnWidths[activeResize.stateKey] = Math.round(activeResize.el.getBoundingClientRect().width);
-          saveState();
-        }
+        saveState();
         return;
       }
 
@@ -5092,11 +5056,6 @@
       const safeMapImg = sanitizeMediaSrc(s.map.imageUrl);
       if (safeMapImg) {
         img.src = safeMapImg;
-        img.onerror = () => {
-          img.style.display = 'none';
-          baseSvg.style.display = 'block';
-          renderProceduralTerrainSvg(mapStyle, terrainSeed, s.map.terrainOptions, s.map.paintedTiles, showGrid, bounds, s.map.customBrushColorByKey);
-        };
         img.style.display = 'block';
         baseSvg.style.display = 'none';
       } else {
@@ -5285,7 +5244,7 @@
         if (inputEl) inputEl.value = '';
       };
 
-      reader.onload = async (evt) => {
+      reader.onload = (evt) => {
         try {
           let rawText = String(evt.target?.result ?? '');
           rawText = rawText.replace(/^\uFEFF/, '').trim();
@@ -5332,10 +5291,9 @@
 
           saveState();
           applyTheme();
-          applySavedColumnWidths();
           syncScreenVisibility();
           refreshAll();
-          await hydratePrivateMediaUrls();
+          hydratePrivateMediaUrls();
 
           showNotice(currentCloudUser ? '全系列資料還原成功，正在同步至雲端...' : '全系列資料已還原至本機 IndexedDB');
         } catch (err) {
@@ -5386,7 +5344,6 @@
     // =========================================================================
     async function bootstrapApp() {
       applyTheme();
-      applySavedColumnWidths();
       syncScreenVisibility();
       refreshAll();
 
@@ -5394,7 +5351,6 @@
       if (savedInIDB && Array.isArray(savedInIDB.series) && savedInIDB.series.length > 0) {
         state = savedInIDB;
         applyTheme();
-        applySavedColumnWidths();
         syncScreenVisibility();
         refreshAll();
       } else {
