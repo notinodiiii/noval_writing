@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界觀小說創作台 v16</title>
+  <title>世界觀小說創作台 v0.0.1</title>
   <!-- 引入 Supabase 官方 JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -256,6 +256,7 @@
       border-radius: 6px;
       cursor: pointer;
       font-size: 0.78rem;
+      white-space: nowrap;
     }
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
     .icon-btn.active-tool { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -289,6 +290,7 @@
       font-size: 0.78rem;
       cursor: pointer;
       font-weight: 600;
+      white-space: nowrap;
     }
     .btn-small-accent:hover { background: var(--accent-hover); }
 
@@ -575,7 +577,7 @@
     }
     .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
 
-    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 
     .faction-badge {
       display: inline-flex;
@@ -585,6 +587,17 @@
       padding: 1px 7px;
       border-radius: 999px;
       background: rgba(128, 128, 128, 0.14);
+    }
+
+    .gender-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(5, 150, 105, 0.14);
+      color: var(--success);
+      font-weight: 600;
     }
 
     .book-scope-badge {
@@ -974,6 +987,7 @@
     }
 
     .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-grid-3 { display: grid; grid-template-columns: 1.4fr 0.8fr 1fr; gap: 10px; }
     .field-group { display: flex; flex-direction: column; gap: 4px; }
     .field-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
 
@@ -999,7 +1013,7 @@
   <section class="landing-screen" id="landing-screen">
     <div class="landing-card">
       <div class="landing-top-bar">
-        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO v16</span>
+        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO v0.0.1</span>
         <button class="icon-btn" id="theme-toggle-landing" onclick="toggleDarkMode()">🌙 切換夜間模式</button>
       </div>
 
@@ -1055,7 +1069,7 @@
     <!-- 左側導航欄 -->
     <aside class="sidebar">
       <div class="brand">
-        <span>世界觀創作台</span>
+        <span>世界觀創作台 <small style="font-size:0.72rem; color:var(--accent);">v0.0.1</small></span>
         <div class="brand-controls">
           <button class="icon-btn" title="返回首頁" onclick="backToLanding()">🏠</button>
           <button class="icon-btn" id="theme-toggle-sidebar" title="切換淺米色／夜間模式" onclick="toggleDarkMode()">🌙</button>
@@ -1175,7 +1189,7 @@
               <div class="panel-header">
                 <div>
                   <h2 style="font-size: 1.24rem;">👤 系列角色卡</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">瀏覽角色卡庫與 Banner 圖；上載圖片會自動壓縮並同步至雲端 Storage</p>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">瀏覽角色卡庫、性別與 Banner 圖；支援古風／現代／歐美／日系姓名一鍵隨機生成</p>
                 </div>
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineCharEditor(null, 'characters')">＋ 新增角色卡</button>
               </div>
@@ -1189,15 +1203,37 @@
 
                 <input type="hidden" id="edit-char-id" />
 
-                <div class="modal-grid-2">
+                <div class="modal-grid-3">
                   <div class="field-group">
                     <label class="field-label">角色姓名 *</label>
                     <input type="text" id="char-name" placeholder="例如：角色 A" />
                   </div>
                   <div class="field-group">
+                    <label class="field-label">角色性別</label>
+                    <select id="char-gender">
+                      <option value="">未設定</option>
+                      <option value="男">男</option>
+                      <option value="女">女</option>
+                      <option value="非二元／中性">非二元／中性</option>
+                      <option value="未知／無性別">未知／無性別</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
                     <label class="field-label">身份 / 定位</label>
                     <input type="text" id="char-role" placeholder="例如：核心主角" />
                   </div>
+                </div>
+
+                <!-- 隨機姓名生成器列 -->
+                <div style="background:var(--bg-sidebar); padding:7px 10px; border-radius:7px; border:1px solid var(--border); display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                  <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">🎲 姓名隨機生成：</span>
+                  <select id="char-name-style" style="font-size:0.8rem;">
+                    <option value="ancient">🏮 古風／仙俠</option>
+                    <option value="modern">🏙️ 現代華語</option>
+                    <option value="western">🏰 歐美／西幻</option>
+                    <option value="japanese">⛩️ 日系／和風</option>
+                  </select>
+                  <button type="button" class="btn-small-accent" onclick="generateRandomCharacterName()">🎲 隨機生成姓名（會配合已選性別）</button>
                 </div>
 
                 <div class="modal-grid-2">
@@ -1752,7 +1788,67 @@
     }
 
     // =========================================================================
-    // 2. 預設資料結構與地圖種子
+    // 2. 角色隨機姓名生成器詞庫（支援古風／現代／歐美／日系 ＋ 性別適配）
+    // =========================================================================
+    const NAME_GENERATOR_POOLS = {
+      ancient: {
+        surnames: ['沈', '謝', '顧', '陸', '蕭', '蘇', '林', '葉', '楚', '雲', '燕', '慕容', '上官', '南宮', '司徒', '宇文', '裴', '溫', '謝', '白', '洛', '秦', '容', '傅', '江', '柳', '晏', '墨', '凌', '姬'],
+        maleGiven: ['景行', '承澤', '無咎', '子衿', '玄夜', '青崖', '長風', '臨淵', '懷瑾', '宴清', '辭鏡', '疏狂', '問津', '雲深', '朔風', '知節', '明軒', '修遠', '扶蘇', '少商', '驚鴻', '千帆'],
+        femaleGiven: ['清歡', '晚晴', '若水', '昭華', '月白', '疏影', '知夏', '明月', '念卿', '青黛', '婉清', '凝霜', '落霞', '如夢', '雲舒', '南笙', '初見', '微涼', '錦瑟', '朝露', '星河', '扶搖'],
+        neutralGiven: ['無塵', '清風', '明鏡', '聽雪', '忘憂', '歸雲', '逐月', '觀瀾', '問道', '浮生', '半夏', '九歌', '蒼梧', '雪霽', '千山', '星落']
+      },
+      modern: {
+        surnames: ['陳', '林', '黃', '張', '李', '王', '吳', '劉', '蔡', '楊', '許', '鄭', '謝', '郭', '洪', '曾', '邱', '廖', '賴', '周', '徐', '蘇', '葉', '莊', '呂', '江', '何', '羅', '高', '梁'],
+        maleGiven: ['宇軒', '子豪', '柏宇', '承翰', '冠廷', '宥廷', '俊傑', '家豪', '梓軒', '彥廷', '睿哲', '梓睿', '皓宇', '博宇', '澤宇', '景翔', '逸凡', '嘉誠', '子謙', '峻熙', '哲瀚', '明哲'],
+        femaleGiven: ['詩涵', '思妤', '雅婷', '怡君', '欣怡', '詠晴', '子晴', '梓涵', '語彤', '可欣', '沛珊', '佳穎', '心怡', '雨桐', '若曦', '嘉欣', '芷晴', '曉晴', '心語', '樂兒', '千尋', '映彤'],
+        neutralGiven: ['子晴', '亦辰', '安然', '知行', '晨曦', '星宇', '沐陽', '羽希', '景行', '嘉言', '思齊', '初夏', '一諾', '予安', '書宇', '清然']
+      },
+      western: {
+        surnames: ['Vance', 'Sterling', 'Blackwood', 'Mercer', 'Hawthorne', 'Ashford', 'Pendleton', 'Sinclair', 'Kensington', 'Winterbourne', 'Ravenscroft', 'Thorne', 'Cromwell', 'Arundel', 'Caldwell', 'Beaumont', 'Devereaux', 'Holloway', 'Lancaster', 'Montgomery'],
+        maleGiven: ['Arthur', 'Julian', 'Sebastian', 'Lucian', 'Caspian', 'Adrian', 'Gideon', 'Oliver', 'Theodore', 'Alistair', 'Damian', 'Nathaniel', 'Cedric', 'Dorian', 'Benedict', 'Victor', 'Edmund', 'Gabriel', 'Marcus', 'Tristan'],
+        femaleGiven: ['Evelyn', 'Genevieve', 'Seraphina', 'Clara', 'Vivian', 'Isolde', 'Celeste', 'Eleanor', 'Rosalind', 'Cordelia', 'Aurora', 'Beatrice', 'Lillian', 'Ophelia', 'Margot', 'Sylvia', 'Evangeline', 'Camille', 'Aurelia', 'Helena'],
+        neutralGiven: ['Rowan', 'Quinn', 'Avery', 'Morgan', 'Sage', 'Eden', 'River', 'Jordan', 'Blair', 'Ellis', 'Wren', 'Phoenix', 'Noel', 'Harper', 'Finley', 'Skylar']
+      },
+      japanese: {
+        surnames: ['佐藤', '鈴木', '高橋', '伊藤', '渡邊', '山本', '中村', '小林', '加藤', '吉田', '山口', '松本', '井上', '木村', '林', '齋藤', '清水', '山崎', '森', '池田', '橋本', '阿部', '石川', '山下', '中島', '藤原', '神崎', '九條', '白石', '黑川'],
+        maleGiven: ['蓮', '湊', '大翔', '悠真', '陽翔', '朝陽', '樹', '律', '蒼空', '海斗', '颯太', '陸', '伊織', '司', '千秋', '修平', '涼介', '真司', '拓海', '隼人', '晴明', '夜斗'],
+        femaleGiven: ['陽葵', '凛', '詩織', '結衣', '美咲', '花音', '櫻', '琴音', '七海', '千尋', '真琴', '雪乃', '美月', '彩葉', '葵', '心春', '日向', '遥', '沙織', '瑠衣', '千代', '楓'],
+        neutralGiven: ['葵', '凪', '渚', '蒼', 'Hikari', '奏', '千歳', '伊織', '楓', '遙', '日向', '玲', '律', '空', '晶', '藍']
+      }
+    };
+
+    function pickRandomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateRandomCharacterName() {
+      const style = document.getElementById('char-name-style')?.value || 'ancient';
+      const gender = document.getElementById('char-gender')?.value || '';
+      const pool = NAME_GENERATOR_POOLS[style] || NAME_GENERATOR_POOLS.ancient;
+
+      let givenList = pool.neutralGiven;
+      if (gender === '男') {
+        givenList = pool.maleGiven;
+      } else if (gender === '女') {
+        givenList = pool.femaleGiven;
+      } else {
+        givenList = [...pool.neutralGiven, ...pool.maleGiven.slice(0, 6), ...pool.femaleGiven.slice(0, 6)];
+      }
+
+      const surname = pickRandomItem(pool.surnames);
+      const given = pickRandomItem(givenList);
+      const fullName = style === 'western' ? `${given} ${surname}` : `${surname}${given}`;
+
+      const nameInput = document.getElementById('char-name');
+      if (nameInput) {
+        nameInput.value = fullName;
+        nameInput.focus();
+      }
+      showNotice(`已隨機生成姓名：${fullName}`);
+    }
+
+    // =========================================================================
+    // 3. 預設資料結構與地圖種子
     // =========================================================================
     const TILE_SIZE = 40;
 
@@ -1850,6 +1946,7 @@
             {
               id: 'ch1',
               name: '角色 A',
+              gender: '男',
               role: '核心主角',
               factionId: 'f_dawn',
               bookIds: ['b_default'],
@@ -1865,6 +1962,7 @@
             {
               id: 'ch2',
               name: '角色 B',
+              gender: '女',
               role: '關鍵對手／盟友',
               factionId: 'f_shadow',
               bookIds: ['b_default'],
@@ -1907,7 +2005,7 @@
     let state = loadSyncFallbackState();
 
     // =========================================================================
-    // 3. Supabase Auth 與雲端讀寫同步邏輯
+    // 4. Supabase Auth 與雲端讀寫同步邏輯
     // =========================================================================
     function updateSaveBadge(text, color = '#059669') {
       const badge = document.getElementById('save-badge');
@@ -2021,7 +2119,6 @@
       showNotice('已登出雲端帳號');
     }
 
-    // 登入後自動比對雲端與本機資料
     async function syncOnLogin() {
       if (!supabaseClient || !currentCloudUser) return;
       updateSaveBadge('雲端同步中...', '#d97706');
@@ -2049,7 +2146,6 @@
           showLandingAuthMsg(`已從雲端載入最新進度（${new Date(data.updated_at).toLocaleString()}）`);
           showNotice('已從雲端同步最新作品資料');
         } else {
-          // 雲端仲未有紀錄，自動將目前本機進度推上雲端作為初始雲端存檔
           await pushStateToCloud();
           showLandingAuthMsg('首次連線成功，已將本機進度備份至雲端！');
           showNotice('已將本機資料初始化至雲端');
@@ -2105,7 +2201,6 @@
       await syncOnLogin();
     }
 
-    // 統一儲存函式：先寫入大容量 IndexedDB，若已登入則排程同步到 Supabase 雲端
     function saveState() {
       idbSetState(state).then((ok) => {
         if (!currentCloudUser) {
@@ -2113,7 +2208,6 @@
         }
       });
 
-      // 順便嘗試寫一份輕量快照到 localStorage（若超過 5MB 靜默略過，唔會影響 IndexedDB 同雲端）
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {}
@@ -2130,7 +2224,7 @@
     }
 
     // =========================================================================
-    // 4. 介面狀態與原有互動邏輯
+    // 5. 介面狀態與原有互動邏輯
     // =========================================================================
     let editorSelectedCharId = null;
     let editingTimelineId = null;
@@ -2316,6 +2410,7 @@
       if (typeof s.map.paintBrushEnabled !== 'boolean') s.map.paintBrushEnabled = true;
       s.characters.forEach(c => {
         c.bookIds = normalizeCharacterBooks(c, s);
+        if (typeof c.gender !== 'string') c.gender = '';
       });
       return s;
     }
@@ -2848,6 +2943,7 @@
                   <div style="font-weight:800; font-size:0.95rem; word-break:break-word;">${escapeHtml(c.name)}</div>
                   <div style="font-size:0.74rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
                   <div class="card-tags">
+                    ${c.gender ? `<span class="gender-badge">⚧ ${escapeHtml(c.gender)}</span>` : ''}
                     ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
                     <span class="book-scope-badge">${escapeHtml(bookText)}</span>
                   </div>
@@ -2888,7 +2984,7 @@
         card.innerHTML = `
           <div class="mini-avatar" style="background:${effColor}">${avatarHtml}</div>
           <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
+            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}${c.gender ? ` <span style="font-size:0.72rem; color:var(--success);">(${escapeHtml(c.gender)})</span>` : ''}</div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
               ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
             </div>
@@ -2949,7 +3045,7 @@
         item.innerHTML = `
           <div class="mini-avatar" style="background:${effColor}">${avatarHtml}</div>
           <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
+            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}${c.gender ? ` <span style="font-size:0.72rem; color:var(--success);">(${escapeHtml(c.gender)})</span>` : ''}</div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
               ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
             </div>
@@ -3025,6 +3121,7 @@
                 <div style="font-weight:700; font-size:0.96rem; word-break:break-word;">${escapeHtml(c.name)}</div>
                 <div style="font-size:0.75rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
                 <div class="card-tags">
+                  ${c.gender ? `<span class="gender-badge">⚧ ${escapeHtml(c.gender)}</span>` : ''}
                   ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
                   <span class="book-scope-badge">${escapeHtml(bookText)}</span>
                 </div>
@@ -3145,6 +3242,7 @@
         document.getElementById('inline-char-editor-title').textContent = `編輯角色卡：${c.name}`;
         document.getElementById('edit-char-id').value = c.id;
         document.getElementById('char-name').value = c.name;
+        document.getElementById('char-gender').value = c.gender || '';
         document.getElementById('char-role').value = c.role || '';
         populateCharEditorControls(c.factionId || 'f_none', normalizeCharacterBooks(c, s));
         colorInput.value = faction ? faction.color : (c.color || '#7c3aed');
@@ -3154,6 +3252,7 @@
         document.getElementById('inline-char-editor-title').textContent = '新增角色卡';
         document.getElementById('edit-char-id').value = '';
         document.getElementById('char-name').value = '';
+        document.getElementById('char-gender').value = '';
         document.getElementById('char-role').value = '';
         const defaultBooks = state.activeBookId ? [state.activeBookId] : (s.books[0] ? [s.books[0].id] : []);
         populateCharEditorControls('f_none', defaultBooks);
@@ -3204,6 +3303,7 @@
 
         const bookIds = Array.from(document.querySelectorAll('.char-book-checkbox:checked')).map(cb => cb.value);
 
+        const gender = document.getElementById('char-gender')?.value || '';
         const factionSelect = document.getElementById('char-faction');
         const factionId = factionSelect?.value || 'f_none';
         const faction = getFactionById(factionId);
@@ -3215,6 +3315,7 @@
 
         const payload = {
           name,
+          gender,
           role,
           factionId,
           bookIds,
@@ -3585,6 +3686,7 @@
             <div style="font-size:1.1rem; font-weight:700; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.78rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
             <div class="card-tags">
+              ${c.gender ? `<span class="gender-badge">⚧ ${escapeHtml(c.gender)}</span>` : ''}
               ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
               <span class="book-scope-badge">${escapeHtml(bookText)}</span>
             </div>
@@ -4932,14 +5034,13 @@
     }
 
     // =========================================================================
-    // 5. 啟動初始化：先載入 IndexedDB 大容量紀錄，再恢復 Supabase 登入狀態
+    // 6. 啟動初始化：先載入 IndexedDB 大容量紀錄，再恢復 Supabase 登入狀態
     // =========================================================================
     async function bootstrapApp() {
       applyTheme();
       syncScreenVisibility();
       refreshAll();
 
-      // 從 IndexedDB 讀取完整大容量紀錄（若第一次升級，自動將舊 localStorage 寫入 IndexedDB）
       const savedInIDB = await idbGetState();
       if (savedInIDB && Array.isArray(savedInIDB.series) && savedInIDB.series.length > 0) {
         state = savedInIDB;
@@ -4950,7 +5051,6 @@
         await idbSetState(state);
       }
 
-      // 檢查係咪已經有登入過嘅 Supabase Session（重新整理或手機再開網頁會自動保持登入）
       if (supabaseClient) {
         const { data } = await supabaseClient.auth.getSession();
         if (data?.session?.user) {
