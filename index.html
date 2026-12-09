@@ -641,12 +641,50 @@
       position: relative;
       background: rgba(128, 128, 128, 0.12);
       border-bottom: 1px solid var(--border);
+      user-select: none;
+    }
+    .char-card-banner.has-image {
+      cursor: grab;
+    }
+    .char-card-banner.dragging-banner {
+      cursor: grabbing;
     }
     .char-card-banner img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+    .char-banner-empty {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.07), rgba(180, 140, 80, 0.11));
+    }
+    .char-banner-drag-hint {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      background: rgba(20, 18, 16, 0.62);
+      color: #fff;
+      font-size: 0.66rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity 0.15s;
+      pointer-events: none;
+    }
+    .char-card-banner.has-image:hover .char-banner-drag-hint,
+    .char-card-banner.dragging-banner .char-banner-drag-hint {
+      opacity: 1;
     }
 
     .char-card-body {
@@ -715,8 +753,8 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      font-size: 0.72rem;
-      padding: 1px 8px;
+      font-size: 0.7rem;
+      padding: 1px 7px;
       border-radius: 999px;
       font-weight: 700;
     }
@@ -1521,7 +1559,7 @@
               <div class="panel-header">
                 <div>
                   <h2 style="font-size: 1.24rem;">👤 系列角色卡</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">瀏覽角色卡庫與 Banner 圖；上載圖片會自動壓縮並同步至雲端 Storage</p>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">瀏覽角色卡庫與 Banner 圖；有圖片時可直接喺 Banner 拖曳調整顯示位置</p>
                 </div>
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineCharEditor(null, 'characters')">＋ 新增角色卡</button>
               </div>
@@ -2378,6 +2416,8 @@
               bookIds: ['b_default'],
               color: '#d97706',
               avatar: '',
+              bannerPosX: 50,
+              bannerPosY: 50,
               fields: [
                 { label: '背景', value: '持有半塊殘缺密鑰' }
               ],
@@ -2397,6 +2437,8 @@
               bookIds: ['b_default'],
               color: '#db2777',
               avatar: '',
+              bannerPosX: 50,
+              bannerPosY: 50,
               fields: [
                 { label: '背景', value: '查明舊案真相' }
               ],
@@ -2703,6 +2745,13 @@
     let pinDragTotalDist = 0;
     let pinDragMoved = false;
 
+    let draggingCharBanner = null;
+    let bannerDragStartMouseX = 0;
+    let bannerDragStartMouseY = 0;
+    let bannerDragStartPosX = 50;
+    let bannerDragStartPosY = 50;
+    let bannerDragMoved = false;
+
     let resizingLeftSidebar = false;
     let leftSidebarStartMouseX = 0;
     let leftSidebarStartWidth = 0;
@@ -2983,6 +3032,12 @@
         }
         if (!['alive', 'injured', 'dead', 'unknown'].includes(c.status)) {
           c.status = 'alive';
+        }
+        if (typeof c.bannerPosX !== 'number' || Number.isNaN(c.bannerPosX)) {
+          c.bannerPosX = 50;
+        }
+        if (typeof c.bannerPosY !== 'number' || Number.isNaN(c.bannerPosY)) {
+          c.bannerPosY = 50;
         }
       });
       return s;
@@ -3518,13 +3573,15 @@
           const stanceMeta = getStanceMeta(c.stance);
           const effColor = faction ? faction.color : (c.color || '#7c3aed');
           const bookText = formatBookListText(c.bookIds, s);
+          const posX = typeof c.bannerPosX === 'number' ? c.bannerPosX : 50;
+          const posY = typeof c.bannerPosY === 'number' ? c.bannerPosY : 50;
 
           const avatarHtml = c.avatar
             ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
             : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
           const bannerHtml = c.avatar
-            ? `<div style="width:100%; height:105px; border-radius:6px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover;" /></div>`
+            ? `<div style="width:100%; height:105px; border-radius:6px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover; object-position:${posX}% ${posY}%;" /></div>`
             : '';
 
           const metaLines = [
@@ -3718,6 +3775,35 @@
       renderEditorRightPanel();
     }
 
+    function startCharBannerDrag(e, charId) {
+      if (e.button !== 0) return;
+      const s = getCurrentSeries();
+      const c = s.characters.find(item => item.id === charId);
+      if (!c || !c.avatar) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const bannerEl = e.currentTarget;
+      const imgEl = bannerEl.querySelector('img');
+      if (!imgEl) return;
+
+      draggingCharBanner = {
+        charObj: c,
+        bannerEl,
+        imgEl,
+        rect: bannerEl.getBoundingClientRect()
+      };
+      bannerDragStartMouseX = e.clientX;
+      bannerDragStartMouseY = e.clientY;
+      bannerDragStartPosX = typeof c.bannerPosX === 'number' ? c.bannerPosX : 50;
+      bannerDragStartPosY = typeof c.bannerPosY === 'number' ? c.bannerPosY : 50;
+      bannerDragMoved = false;
+
+      bannerEl.classList.add('dragging-banner');
+      document.body.style.cursor = 'grabbing';
+      document.body.style.userSelect = 'none';
+    }
+
     function renderCharactersGrid() {
       const s = getCurrentSeries();
       const facFilter = document.getElementById('filter-char-faction').value || 'ALL';
@@ -3749,10 +3835,20 @@
         const isDead = (c.status || 'alive') === 'dead';
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
         const bookText = formatBookListText(c.bookIds, s);
+        const posX = typeof c.bannerPosX === 'number' ? c.bannerPosX : 50;
+        const posY = typeof c.bannerPosY === 'number' ? c.bannerPosY : 50;
 
         const bannerBlock = c.avatar
-          ? `<div class="char-card-banner"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" /></div>`
-          : '';
+          ? `<div class="char-card-banner has-image" title="按住拖曳調整圖片顯示位置" onmousedown="startCharBannerDrag(event, '${c.id}')">
+              <img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="object-position: ${posX}% ${posY}%;" />
+              <span class="char-banner-drag-hint">✥ 拖曳調位</span>
+            </div>`
+          : `<div class="char-card-banner">
+              <div class="char-banner-empty" style="border-top: 3px solid ${effColor};">
+                <span style="font-size:1.2rem; opacity:0.65;">🖼️</span>
+                <span>暫無角色圖片</span>
+              </div>
+            </div>`;
 
         const avatarInner = c.avatar
           ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
@@ -3769,6 +3865,7 @@
         const metaLinesHtml = [
           c.gender ? `<div class="compact-field-line"><span class="compact-field-label">性別:</span><span>${escapeHtml(c.gender)}</span></div>` : '',
           c.age ? `<div class="compact-field-line"><span class="compact-field-label">年齡:</span><span>${escapeHtml(c.age)}</span></div>` : '',
+          `<div class="compact-field-line"><span class="compact-field-label">身份:</span><span>${escapeHtml(c.role || '未設定定位')}</span></div>`,
           c.personality ? `<div class="compact-field-line"><span class="compact-field-label">性格:</span><span>${escapeHtml(c.personality)}</span></div>` : ''
         ].join('');
 
@@ -3781,13 +3878,12 @@
             <div class="char-card-head">
               <div class="avatar-box" style="background:${effColor}">${avatarInner}</div>
               <div style="flex:1; min-width:0;">
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-weight:700; font-size:1rem; line-height:1.25; word-break:break-word;">
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; font-weight:700; font-size:1rem; line-height:1.25; word-break:break-word;">
                   <span>${escapeHtml(c.name)}</span>
                   <span style="font-size:0.7rem; font-weight:700; padding:1px 7px; border-radius:999px; background:${statusMeta.bg}; color:${statusMeta.color};">${statusMeta.label}</span>
+                  <span class="stance-badge ${stanceMeta.key}">${stanceMeta.label}</span>
                 </div>
                 <div class="card-tags">
-                  <span class="stance-badge ${stanceMeta.key}">${stanceMeta.label}</span>
-                  <span class="role-inline-pill">${escapeHtml(c.role || '未設定定位')}</span>
                   ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
                   <span class="book-scope-badge">${escapeHtml(bookText)}</span>
                 </div>
@@ -4258,15 +4354,19 @@
         if (editId) {
           const existing = s.characters.find(item => item.id === editId);
           if (existing) {
+            if (!avatar) {
+              existing.bannerPosX = 50;
+              existing.bannerPosY = 50;
+            }
             Object.assign(existing, payload);
           } else {
-            s.characters.push({ id: editId, ...payload, x: 520, y: 360 });
+            s.characters.push({ id: editId, ...payload, bannerPosX: 50, bannerPosY: 50, x: 520, y: 360 });
           }
         } else {
           const angle = s.characters.length * 1.15;
           const x = Math.round(520 + Math.cos(angle) * 200);
           const y = Math.round(360 + Math.sin(angle) * 160);
-          s.characters.push({ id: 'ch_' + Date.now(), ...payload, x, y });
+          s.characters.push({ id: 'ch_' + Date.now(), ...payload, bannerPosX: 50, bannerPosY: 50, x, y });
         }
 
         saveState();
@@ -4585,9 +4685,11 @@
       const stanceMeta = getStanceMeta(c.stance);
       const effColor = faction ? faction.color : (c.color || '#7c3aed');
       const bookText = formatBookListText(c.bookIds, s);
+      const posX = typeof c.bannerPosX === 'number' ? c.bannerPosX : 50;
+      const posY = typeof c.bannerPosY === 'number' ? c.bannerPosY : 50;
 
       const bannerBlock = c.avatar
-        ? `<div style="width:100%; height:115px; border-radius:7px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover;" /></div>`
+        ? `<div style="width:100%; height:115px; border-radius:7px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover; object-position:${posX}% ${posY}%;" /></div>`
         : '';
 
       const avatarInner = c.avatar
@@ -5378,6 +5480,22 @@
     }
 
     window.addEventListener('mousemove', (e) => {
+      if (draggingCharBanner) {
+        const dx = e.clientX - bannerDragStartMouseX;
+        const dy = e.clientY - bannerDragStartMouseY;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+          bannerDragMoved = true;
+        }
+        const boxW = Math.max(80, draggingCharBanner.rect.width || 240);
+        const boxH = Math.max(60, draggingCharBanner.rect.height || 116);
+        const nextX = clamp(Math.round((bannerDragStartPosX - (dx / boxW) * 100) * 10) / 10, 0, 100);
+        const nextY = clamp(Math.round((bannerDragStartPosY - (dy / boxH) * 100) * 10) / 10, 0, 100);
+        draggingCharBanner.charObj.bannerPosX = nextX;
+        draggingCharBanner.charObj.bannerPosY = nextY;
+        draggingCharBanner.imgEl.style.objectPosition = `${nextX}% ${nextY}%`;
+        return;
+      }
+
       if (resizingLeftSidebar) {
         const sidebarEl = document.getElementById('main-sidebar');
         if (sidebarEl) {
@@ -5464,6 +5582,20 @@
     });
 
     window.addEventListener('mouseup', () => {
+      if (draggingCharBanner) {
+        draggingCharBanner.bannerEl.classList.remove('dragging-banner');
+        const didMove = bannerDragMoved;
+        draggingCharBanner = null;
+        bannerDragMoved = false;
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        if (didMove) {
+          saveState();
+          renderEditorRightPanel();
+        }
+        return;
+      }
+
       if (resizingLeftSidebar) {
         resizingLeftSidebar = false;
         document.querySelectorAll('.sidebar-resizer-handle').forEach(h => h.classList.remove('resizing'));
