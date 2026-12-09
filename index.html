@@ -1082,7 +1082,7 @@
       <div>
         <h1 class="landing-title">世界觀小說創作台</h1>
         <p class="landing-sub">
-          支援大容量本機 IndexedDB（突破 5MB 限制）、多用戶雲端帳號跨手機／電腦即時同步、圖片自動壓縮上傳 Supabase 雲端儲存（支援 Private Bucket Signed URL）。
+          支援大容量本機 IndexedDB（突破 5MB 限制）、多用戶雲端帳號跨手機／電腦即時同步、圖片自動壓縮上傳 Supabase 雲端儲存。
         </p>
       </div>
 
@@ -1119,7 +1119,7 @@
       <div class="landing-stats-grid" id="landing-stats-grid"></div>
 
       <div class="landing-actions">
-        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB • 登入後手機與電腦自動同步</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB · 登入後手機與電腦自動同步</span>
         <button class="btn-primary-lg" onclick="enterWorkspace()">🚀 進入創作工作台</button>
       </div>
     </div>
@@ -1176,7 +1176,7 @@
       <div class="series-box">
         <div class="series-label">
           <span>當前小說系列</span>
-          <span id="series-stats">1 本書 • 2 角色</span>
+          <span id="series-stats">1 本書 · 2 角色</span>
         </div>
         <div class="series-row">
           <select id="series-select" class="series-select" onchange="switchSeries(this.value)"></select>
@@ -1470,7 +1470,7 @@
             </div>
 
             <div style="padding: 5px 16px; font-size: 0.74rem; color: var(--text-muted);">
-              💡 上下左右四面八方無限制延伸 • 拖曳角色 1:1 跟實鼠標 • 滾輪以游標縮放 • 撳節點睇角色卡 • 要刪關係請用上方「🗑️ 刪除關係」掣
+              💡 上下左右四面八方無限制延伸 · 拖曳角色 1:1 跟實鼠標 · 滾輪以游標縮放 · 撳節點睇角色卡 · 要刪關係請用上方「🗑️ 刪除關係」掣
             </div>
 
             <div class="graph-stage" id="graph-stage" onwheel="onGraphWheelFocus(event)" onmousedown="onGraphStageMouseDown(event)">
@@ -1679,7 +1679,6 @@
     const SUPABASE_URL = 'https://ccxhgehqsxudfehkporm.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_IHfZXsC9hi6GX3yfj3RqiQ_YMCPcoMU';
     const STORAGE_BUCKET = 'studio-media';
-    const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 天有效 Signed URL
 
     const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -1688,8 +1687,6 @@
     let currentCloudUser = null;
     let cloudSyncTimer = null;
     let isSyncingCloud = false;
-    const signedUrlCache = new Map(); // storagePath -> { url, expiresAt }
-    const pendingSignPromises = new Map(); // storagePath -> Promise<string>
 
     const IDB_NAME = 'world_novel_studio_idb_v16';
     const IDB_STORE = 'studio_state';
@@ -1808,161 +1805,16 @@
       });
     }
 
-    // 從 Supabase Storage 網址或自訂標記解析出 bucket 內相對路徑
-    function extractStorageObjectPath(src) {
-      const raw = String(src || '').trim();
-      if (!raw) return '';
-
-      if (raw.startsWith('supabase-storage://')) {
-        return raw.slice('supabase-storage://'.length).replace(/^\/+/, '');
-      }
-
-      const clean = raw.split('?')[0].split('#')[0];
-      const markers = [
-        `/storage/v1/object/public/${STORAGE_BUCKET}/`,
-        `/storage/v1/object/sign/${STORAGE_BUCKET}/`,
-        `/storage/v1/object/authenticated/${STORAGE_BUCKET}/`,
-        `/storage/v1/object/${STORAGE_BUCKET}/`
-      ];
-
-      for (const marker of markers) {
-        const idx = clean.indexOf(marker);
-        if (idx !== -1) {
-          return decodeURIComponent(clean.slice(idx + marker.length));
-        }
-      }
-      return '';
-    }
-
-    async function getSignedStorageUrl(storagePath) {
-      const cleanPath = String(storagePath || '').trim().replace(/^\/+/, '');
-      if (!cleanPath || !supabaseClient || !currentCloudUser) return '';
-
-      const now = Date.now();
-      const cached = signedUrlCache.get(cleanPath);
-      if (cached && cached.expiresAt > now + 60 * 1000) {
-        return cached.url;
-      }
-
-      if (pendingSignPromises.has(cleanPath)) {
-        return await pendingSignPromises.get(cleanPath);
-      }
-
-      const task = (async () => {
-        try {
-          const { data, error } = await supabaseClient.storage
-            .from(STORAGE_BUCKET)
-            .createSignedUrl(cleanPath, SIGNED_URL_TTL_SECONDS);
-
-          if (error || !data?.signedUrl) {
-            return '';
-          }
-
-          signedUrlCache.set(cleanPath, {
-            url: data.signedUrl,
-            expiresAt: now + (SIGNED_URL_TTL_SECONDS * 1000)
-          });
-          return data.signedUrl;
-        } catch (err) {
-          console.warn('建立 Signed URL 失敗：', err);
-          return '';
-        } finally {
-          pendingSignPromises.delete(cleanPath);
-        }
-      })();
-
-      pendingSignPromises.set(cleanPath, task);
-      return await task;
-    }
-
-    function sanitizeMediaSrc(src) {
-      const raw = String(src || '').trim();
-      if (!raw) return '';
-
-      const storagePath = extractStorageObjectPath(raw);
-      if (storagePath) {
-        const cached = signedUrlCache.get(storagePath);
-        if (cached && cached.expiresAt > Date.now() + 30 * 1000) {
-          return cached.url;
-        }
-        // 觸發非同步簽署並在完成後重新渲染對應視圖
-        if (supabaseClient && currentCloudUser) {
-          getSignedStorageUrl(storagePath).then((signedUrl) => {
-            if (signedUrl) {
-              scheduleMediaReRender();
-            }
-          });
-        }
-        // 若本身係有效完整網址，先作候選，否則等簽署後顯示
-        if (/^https?:\/\//i.test(raw)) return raw;
-        return '';
-      }
-
-      if (raw.startsWith('data:image/')) return raw;
-      if (raw.startsWith('blob:')) return raw;
-      if (/^https?:\/\//i.test(raw)) return raw;
-      return '';
-    }
-
-    let mediaReRenderTimer = null;
-    function scheduleMediaReRender() {
-      clearTimeout(mediaReRenderTimer);
-      mediaReRenderTimer = setTimeout(() => {
-        if (state.onLanding) return;
-        if (document.getElementById('view-characters')?.classList.contains('active')) {
-          renderCharactersSection();
-        }
-        if (document.getElementById('view-editor')?.classList.contains('active')) {
-          renderEditorRightPanel();
-        }
-        if (document.getElementById('view-graph')?.classList.contains('active')) {
-          renderRelationGraph();
-        }
-        if (document.getElementById('view-map')?.classList.contains('active')) {
-          renderMap();
-        }
-      }, 60);
-    }
-
-    async function hydratePrivateMediaUrls() {
-      if (!supabaseClient || !currentCloudUser) return;
-      const pathsToSign = new Set();
-
-      (state.series || []).forEach(s => {
-        (s.characters || []).forEach(c => {
-          const p = extractStorageObjectPath(c.avatar);
-          if (p) pathsToSign.add(p);
-        });
-        const mapImgPath = extractStorageObjectPath(s.map?.imageUrl);
-        if (mapImgPath) pathsToSign.add(mapImgPath);
-      });
-
-      if (pathsToSign.size === 0) return;
-
-      await Promise.all(
-        Array.from(pathsToSign).map(p => getSignedStorageUrl(p))
-      );
-      scheduleMediaReRender();
-    }
-
-    // 上載圖片：已登入時上傳 Supabase Storage 並回傳可用網址（支援 Private Bucket Signed URL + 儲存路徑）
+    // 上載圖片：已登入時上傳 Supabase Storage 並回傳公開 URL；未登入時轉壓縮 DataURL 存 IndexedDB
     async function uploadCompressedMedia(file, folderTag = 'misc', maxWidth = 1200) {
-      let compressedBlob = null;
-      try {
-        compressedBlob = await compressImageToBlob(file, maxWidth, 0.82);
-      } catch (compressErr) {
-        console.warn('WebP 壓縮失敗，改用原檔：', compressErr);
-        compressedBlob = file;
-      }
+      const compressedBlob = await compressImageToBlob(file, maxWidth, 0.82);
 
       if (supabaseClient && currentCloudUser) {
-        const isWebp = compressedBlob.type === 'image/webp';
-        const ext = isWebp ? 'webp' : ((file.name && file.name.split('.').pop()) || 'jpg').toLowerCase();
-        const filePath = `${currentCloudUser.id}/${folderTag}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const filePath = `${currentCloudUser.id}/${folderTag}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.webp`;
         const { error: uploadError } = await supabaseClient.storage
           .from(STORAGE_BUCKET)
           .upload(filePath, compressedBlob, {
-            contentType: compressedBlob.type || 'image/jpeg',
+            contentType: 'image/webp',
             upsert: true
           });
 
@@ -1970,21 +1822,11 @@
           throw uploadError;
         }
 
-        // 優先嘗試建立 Signed URL（Private Bucket 亦可直接載入）
-        const signedUrl = await getSignedStorageUrl(filePath);
-        if (signedUrl) {
-          return signedUrl;
-        }
-
         const { data: pubData } = supabaseClient.storage
           .from(STORAGE_BUCKET)
           .getPublicUrl(filePath);
 
-        if (pubData?.publicUrl) {
-          return `${pubData.publicUrl}?t=${Date.now()}`;
-        }
-
-        return `supabase-storage://${filePath}`;
+        return pubData.publicUrl;
       }
 
       return await blobToDataURL(compressedBlob);
@@ -2254,7 +2096,6 @@
     async function handleCloudLogout() {
       if (!supabaseClient) return;
       clearTimeout(cloudSyncTimer);
-      signedUrlCache.clear();
       await supabaseClient.auth.signOut();
       currentCloudUser = null;
       updateCloudAuthUI();
@@ -2262,7 +2103,7 @@
       showNotice('已登出雲端帳號');
     }
 
-    // 登入後自動比對雲端與本機資料，並為 Private Bucket 圖片產生 Signed URL
+    // 登入後自動比對雲端與本機資料
     async function syncOnLogin() {
       if (!supabaseClient || !currentCloudUser) return;
       updateSaveBadge('雲端同步中...', '#d97706');
@@ -2286,12 +2127,10 @@
           await idbSetState(state);
           applyTheme();
           refreshAll();
-          await hydratePrivateMediaUrls();
           updateSaveBadge('雲端已同步', '#059669');
           showLandingAuthMsg(`已從雲端載入最新進度（${new Date(data.updated_at).toLocaleString()}）`);
           showNotice('已從雲端同步最新作品資料');
         } else {
-          await hydratePrivateMediaUrls();
           await pushStateToCloud();
           showLandingAuthMsg('首次連線成功，已將本機進度備份至雲端！');
           showNotice('已將本機資料初始化至雲端');
@@ -2889,7 +2728,7 @@
           <div class="mini-avatar" style="background:${f.color}">${escapeHtml(getDisplayGlyph(f.name))}</div>
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(f.name)}</div>
-            <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 • ${(f.fields || []).length} 個自訂欄位</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 · ${(f.fields || []).length} 個自訂欄位</div>
           </div>
         `;
         pickerWrap.appendChild(pickCard);
@@ -2908,7 +2747,7 @@
         sel.appendChild(opt);
       });
       const cur = getCurrentSeries();
-      document.getElementById('series-stats').textContent = `${cur.books.length} 本書 • ${cur.characters.length} 角色`;
+      document.getElementById('series-stats').textContent = `${cur.books.length} 本書 · ${cur.characters.length} 角色`;
       renderLanding();
     }
 
@@ -3171,14 +3010,13 @@
           const faction = getFactionById(c.factionId);
           const effColor = faction ? faction.color : (c.color || '#7c3aed');
           const bookText = formatBookListText(c.bookIds, s);
-          const safeAvatar = sanitizeMediaSrc(c.avatar);
 
-          const avatarHtml = safeAvatar
-            ? `<img src="${escapeAttr(safeAvatar)}" alt="${escapeAttr(c.name)}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';" /><span style="display:none;">${escapeHtml(getDisplayGlyph(c.name))}</span>`
+          const avatarHtml = c.avatar
+            ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
             : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
-          const bannerHtml = safeAvatar
-            ? `<div style="width:100%; height:105px; border-radius:6px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(safeAvatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover;" onerror="this.parentElement.style.display='none';" /></div>`
+          const bannerHtml = c.avatar
+            ? `<div style="width:100%; height:105px; border-radius:6px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover;" /></div>`
             : '';
 
           const fieldsHtml = (c.fields || []).map(f => `
@@ -3234,9 +3072,8 @@
       listChars.forEach(c => {
         const faction = getFactionById(c.factionId);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
-        const safeAvatar = sanitizeMediaSrc(c.avatar);
-        const avatarHtml = safeAvatar
-          ? `<img src="${escapeAttr(safeAvatar)}" alt="${escapeAttr(c.name)}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';" /><span style="display:none;">${escapeHtml(getDisplayGlyph(c.name))}</span>`
+        const avatarHtml = c.avatar
+          ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
         const card = document.createElement('div');
@@ -3248,7 +3085,7 @@
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3296,9 +3133,8 @@
       s.characters.forEach(c => {
         const faction = getFactionById(c.factionId);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
-        const safeAvatar = sanitizeMediaSrc(c.avatar);
-        const avatarHtml = safeAvatar
-          ? `<img src="${escapeAttr(safeAvatar)}" alt="${escapeAttr(c.name)}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';" /><span style="display:none;">${escapeHtml(getDisplayGlyph(c.name))}</span>`
+        const avatarHtml = c.avatar
+          ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
         const item = document.createElement('div');
@@ -3310,7 +3146,7 @@
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3355,14 +3191,13 @@
         const faction = getFactionById(c.factionId);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
         const bookText = formatBookListText(c.bookIds, s);
-        const safeAvatar = sanitizeMediaSrc(c.avatar);
 
-        const bannerBlock = safeAvatar
-          ? `<div class="char-card-banner"><img src="${escapeAttr(safeAvatar)}" alt="${escapeAttr(c.name)}" onerror="this.parentElement.style.display='none';" /></div>`
+        const bannerBlock = c.avatar
+          ? `<div class="char-card-banner"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" /></div>`
           : '';
 
-        const avatarInner = safeAvatar
-          ? `<img src="${escapeAttr(safeAvatar)}" alt="${escapeAttr(c.name)}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';" /><span style="display:none;">${escapeHtml(getDisplayGlyph(c.name))}</span>`
+        const avatarInner = c.avatar
+          ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
         const fieldsHtml = (c.fields || [])
@@ -3448,7 +3283,7 @@
       try {
         const resultUrl = await uploadCompressedMedia(file, 'char', 900);
         document.getElementById('char-avatar-url').value = resultUrl;
-        showNotice(currentCloudUser ? '已壓縮並上傳至雲端 Storage（支援 Private Bucket）！記得按「儲存」' : '已壓縮圖片（本機模式）');
+        showNotice(currentCloudUser ? '已壓縮並上傳至雲端 Storage！記得按「儲存」' : '已壓縮圖片（本機模式）');
       } catch (err) {
         console.error('角色圖片上載失敗：', err);
         showNotice(`圖片上載失敗：${err.message || '請稍後再試'}`);
@@ -3827,7 +3662,6 @@
       s.characters.forEach(c => {
         const faction = getFactionById(c.factionId);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
-        const safeAvatar = sanitizeMediaSrc(c.avatar);
         const clipId = `avatar-clip-${c.id}`;
 
         const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
@@ -3847,9 +3681,9 @@
         circle.setAttribute('class', 'node-circle');
         g.appendChild(circle);
 
-        if (safeAvatar) {
+        if (c.avatar) {
           const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-          imgEl.setAttribute('href', safeAvatar);
+          imgEl.setAttribute('href', c.avatar);
           imgEl.setAttribute('x', '-26');
           imgEl.setAttribute('y', '-26');
           imgEl.setAttribute('width', '52');
@@ -3911,14 +3745,13 @@
       const faction = getFactionById(c.factionId);
       const effColor = faction ? faction.color : (c.color || '#7c3aed');
       const bookText = formatBookListText(c.bookIds, s);
-      const safeAvatar = sanitizeMediaSrc(c.avatar);
 
-      const bannerBlock = safeAvatar
-        ? `<div style="width:100%; height:115px; border-radius:7px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(safeAvatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover;" onerror="this.parentElement.style.display='none';" /></div>`
+      const bannerBlock = c.avatar
+        ? `<div style="width:100%; height:115px; border-radius:7px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover;" /></div>`
         : '';
 
-      const avatarInner = safeAvatar
-        ? `<img src="${escapeAttr(safeAvatar)}" alt="${escapeAttr(c.name)}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';" /><span style="display:none;">${escapeHtml(getDisplayGlyph(c.name))}</span>`
+      const avatarInner = c.avatar
+        ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
         : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
       const fieldsBlock = (c.fields || []).map(f => `
@@ -5053,9 +4886,8 @@
       noteToggle.checked = s.map.showNotes !== false;
       artToggle.checked = showGrid;
 
-      const safeMapImg = sanitizeMediaSrc(s.map.imageUrl);
-      if (safeMapImg) {
-        img.src = safeMapImg;
+      if (s.map.imageUrl) {
+        img.src = s.map.imageUrl;
         img.style.display = 'block';
         baseSvg.style.display = 'none';
       } else {
@@ -5188,7 +5020,7 @@
         s.map.imageUrl = resultUrl;
         saveState();
         renderMap();
-        showNotice(currentCloudUser ? '地圖底圖已壓縮並上傳至雲端 Storage（支援 Private Bucket）！' : '地圖底圖已壓縮並套用（本機模式）');
+        showNotice(currentCloudUser ? '地圖底圖已壓縮並上傳至雲端 Storage！' : '地圖底圖已壓縮並套用（本機模式）');
       } catch (err) {
         console.error('地圖底圖上載失敗：', err);
         showNotice(`底圖上載失敗：${err.message || '請稍後再試'}`);
@@ -5293,7 +5125,6 @@
           applyTheme();
           syncScreenVisibility();
           refreshAll();
-          hydratePrivateMediaUrls();
 
           showNotice(currentCloudUser ? '全系列資料還原成功，正在同步至雲端...' : '全系列資料已還原至本機 IndexedDB');
         } catch (err) {
