@@ -256,7 +256,6 @@
       border-radius: 6px;
       cursor: pointer;
       font-size: 0.78rem;
-      white-space: nowrap;
     }
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
     .icon-btn.active-tool { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -290,7 +289,6 @@
       font-size: 0.78rem;
       cursor: pointer;
       font-weight: 600;
-      white-space: nowrap;
     }
     .btn-small-accent:hover { background: var(--accent-hover); }
 
@@ -577,7 +575,7 @@
     }
     .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
 
-    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 
     .faction-badge {
       display: inline-flex;
@@ -592,6 +590,7 @@
     .gender-badge {
       display: inline-flex;
       align-items: center;
+      gap: 3px;
       font-size: 0.72rem;
       padding: 1px 7px;
       border-radius: 999px;
@@ -987,7 +986,6 @@
     }
 
     .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .modal-grid-3 { display: grid; grid-template-columns: 1.4fr 0.8fr 1fr; gap: 10px; }
     .field-group { display: flex; flex-direction: column; gap: 4px; }
     .field-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
 
@@ -1020,7 +1018,7 @@
       <div>
         <h1 class="landing-title">世界觀小說創作台</h1>
         <p class="landing-sub">
-          支援大容量本機 IndexedDB（突破 5MB 限制）、多用戶雲端帳號跨手機／電腦即時同步、圖片自動壓縮上傳 Supabase 雲端儲存。
+          支援大容量本機 IndexedDB（突破 5MB 限制）、多用戶雲端帳號跨手機／電腦即時同步、圖片自動壓縮上傳 Supabase 雲端儲存，並內建書目風格連動隨機姓名引擎。
         </p>
       </div>
 
@@ -1069,7 +1067,7 @@
     <!-- 左側導航欄 -->
     <aside class="sidebar">
       <div class="brand">
-        <span>世界觀創作台 <small style="font-size:0.72rem; color:var(--accent);">v0.0.1</small></span>
+        <span>世界觀創作台 <small style="font-size:0.7rem; color:var(--accent); font-weight:700;">v0.0.1</small></span>
         <div class="brand-controls">
           <button class="icon-btn" title="返回首頁" onclick="backToLanding()">🏠</button>
           <button class="icon-btn" id="theme-toggle-sidebar" title="切換淺米色／夜間模式" onclick="toggleDarkMode()">🌙</button>
@@ -1154,6 +1152,15 @@
 
       <div class="inline-drawer-form" id="book-form">
         <input type="text" id="new-book-title" placeholder="新書名..." style="font-size:0.82rem;" />
+        <div style="display:flex; flex-direction:column; gap:3px;">
+          <label style="font-size:0.74rem; color:var(--text-muted); font-weight:600;">本書命名風格（隨機姓名自動跟隨）：</label>
+          <select id="new-book-style" style="font-size:0.8rem;">
+            <option value="ancient">🏮 古風／仙俠</option>
+            <option value="modern">🏙️ 現代華語</option>
+            <option value="western">🏰 歐美／西幻</option>
+            <option value="japanese">⛩️ 日系／和風</option>
+          </select>
+        </div>
         <div style="display:flex; gap:6px; justify-content:flex-end;">
           <button class="icon-btn" onclick="closeInlineForm('book-form')">取消</button>
           <button class="btn-small-accent" onclick="confirmAddBook()">建立書本</button>
@@ -1189,7 +1196,7 @@
               <div class="panel-header">
                 <div>
                   <h2 style="font-size: 1.24rem;">👤 系列角色卡</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">瀏覽角色卡庫、性別與 Banner 圖；支援古風／現代／歐美／日系姓名一鍵隨機生成</p>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">瀏覽角色卡庫與 Banner 圖；編輯時可按「🎲 隨機」依本書風格與性別自動組合姓名</p>
                 </div>
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineCharEditor(null, 'characters')">＋ 新增角色卡</button>
               </div>
@@ -1203,37 +1210,29 @@
 
                 <input type="hidden" id="edit-char-id" />
 
-                <div class="modal-grid-3">
+                <div class="modal-grid-2">
                   <div class="field-group">
                     <label class="field-label">角色姓名 *</label>
-                    <input type="text" id="char-name" placeholder="例如：角色 A" />
+                    <div style="display:flex; gap:6px; align-items:center;">
+                      <input type="text" id="char-name" placeholder="例如：角色 A" style="flex:1; min-width:0;" />
+                      <button type="button" class="icon-btn" title="依本書風格與性別隨機生成姓名" onclick="generateRandomCharacterName()" style="white-space:nowrap; font-weight:700;">🎲 隨機</button>
+                    </div>
                   </div>
                   <div class="field-group">
                     <label class="field-label">角色性別</label>
                     <select id="char-gender">
                       <option value="">未設定</option>
-                      <option value="男">男</option>
-                      <option value="女">女</option>
-                      <option value="非二元／中性">非二元／中性</option>
-                      <option value="未知／無性別">未知／無性別</option>
+                      <option value="男">♂ 男</option>
+                      <option value="女">♀ 女</option>
+                      <option value="非二元／中性">⚧ 非二元／中性</option>
+                      <option value="未知／無性別">❓ 未知／無性別</option>
                     </select>
-                  </div>
-                  <div class="field-group">
-                    <label class="field-label">身份 / 定位</label>
-                    <input type="text" id="char-role" placeholder="例如：核心主角" />
                   </div>
                 </div>
 
-                <!-- 隨機姓名生成器列 -->
-                <div style="background:var(--bg-sidebar); padding:7px 10px; border-radius:7px; border:1px solid var(--border); display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                  <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">🎲 姓名隨機生成：</span>
-                  <select id="char-name-style" style="font-size:0.8rem;">
-                    <option value="ancient">🏮 古風／仙俠</option>
-                    <option value="modern">🏙️ 現代華語</option>
-                    <option value="western">🏰 歐美／西幻</option>
-                    <option value="japanese">⛩️ 日系／和風</option>
-                  </select>
-                  <button type="button" class="btn-small-accent" onclick="generateRandomCharacterName()">🎲 隨機生成姓名（會配合已選性別）</button>
+                <div class="field-group">
+                  <label class="field-label">身份 / 定位</label>
+                  <input type="text" id="char-role" placeholder="例如：核心主角" />
                 </div>
 
                 <div class="modal-grid-2">
@@ -1251,7 +1250,7 @@
                 </div>
 
                 <div class="field-group">
-                  <label class="field-label">所屬系列書目（可多選，寫故事時只會顯示對應書目嘅角色）</label>
+                  <label class="field-label">所屬系列書目（可多選，寫故事時只會顯示對應書目嘅角色，隨機命名亦會跟隨所勾選書目風格）</label>
                   <div class="book-checkbox-list" id="char-books-checkboxes"></div>
                 </div>
 
@@ -1788,32 +1787,128 @@
     }
 
     // =========================================================================
-    // 2. 角色隨機姓名生成器詞庫（支援古風／現代／歐美／日系 ＋ 性別適配）
+    // 2. 高自由度單字／音節組合姓名引擎（跟隨書目風格 ＋ 性別適配）
     // =========================================================================
+    const BOOK_STYLE_LABELS = {
+      ancient: '🏮 古風／仙俠',
+      modern: '🏙️ 現代華語',
+      western: '🏰 歐美／西幻',
+      japanese: '⛩️ 日系／和風'
+    };
+
     const NAME_GENERATOR_POOLS = {
       ancient: {
-        surnames: ['沈', '謝', '顧', '陸', '蕭', '蘇', '林', '葉', '楚', '雲', '燕', '慕容', '上官', '南宮', '司徒', '宇文', '裴', '溫', '謝', '白', '洛', '秦', '容', '傅', '江', '柳', '晏', '墨', '凌', '姬'],
-        maleGiven: ['景行', '承澤', '無咎', '子衿', '玄夜', '青崖', '長風', '臨淵', '懷瑾', '宴清', '辭鏡', '疏狂', '問津', '雲深', '朔風', '知節', '明軒', '修遠', '扶蘇', '少商', '驚鴻', '千帆'],
-        femaleGiven: ['清歡', '晚晴', '若水', '昭華', '月白', '疏影', '知夏', '明月', '念卿', '青黛', '婉清', '凝霜', '落霞', '如夢', '雲舒', '南笙', '初見', '微涼', '錦瑟', '朝露', '星河', '扶搖'],
-        neutralGiven: ['無塵', '清風', '明鏡', '聽雪', '忘憂', '歸雲', '逐月', '觀瀾', '問道', '浮生', '半夏', '九歌', '蒼梧', '雪霽', '千山', '星落']
+        surnames: [
+          '沈', '謝', '顧', '陸', '蕭', '蘇', '林', '葉', '楚', '雲', '燕', '裴', '溫', '白', '洛', '秦', '容', '傅', '江', '柳',
+          '晏', '墨', '凌', '姬', '唐', '宋', '韓', '許', '周', '吳', '趙', '孫', '李', '陳', '楊', '徐', '何', '高', '羅', '梁',
+          '程', '袁', '鄧', '薛', '閻', '潘', '杜', '戴', '夏', '鍾', '汪', '田', '任', '姜', '范', '方', '石', '姚', '譚', '廖',
+          '魏', '崔', '盧', '殷', '孟', '賀', '龍', '段', '雷', '侯', '史', '陶', '黎', '湯', '尹', '武', '喬', '文', '蘭', '關',
+          '花', '鳳', '夜', '寒', '慕', '南', '北', '西', '東', '風', '雪', '月', '星', '辰', '商', '宮', '徵', '羽', '角', '寧',
+          '慕容', '上官', '南宮', '司徒', '宇文', '歐陽', '獨孤', '百里', '東方', '西門', '皇甫', '令狐', '諸葛', '軒轅', '長孫', '端木', '公孫', '聞人', '尉遲', '澹台'
+        ],
+        maleChars: [
+          '景', '行', '承', '澤', '無', '咎', '子', '衿', '玄', '夜', '青', '崖', '長', '風', '臨', '淵', '懷', '瑾', '宴', '清',
+          '辭', '鏡', '疏', '狂', '問', '津', '雲', '深', '朔', '知', '節', '明', '軒', '修', '遠', '扶', '蘇', '少', '商', '驚',
+          '鴻', '千', '帆', '逸', '塵', '凌', '霄', '君', '陌', '寒', '星', '河', '洛', '川', '墨', '痕', '蕭', '然', '鶴', '歸',
+          '瑾', '瑜', '珩', '琛', '琰', '瑞', '熙', '哲', '瀚', '宇', '文', '武', '策', '謀', '昭', '烈', '曜', '辰', '朗', '乾',
+          '坤', '岳', '峰', '嵐', '霆', '霜', '雪', '竹', '松', '柏', '楓', '滄', '海', '瀾', '舟', '羽', '弦', '歌', '淵', '衍',
+          '衡', '翊', '晏', '燼', '止', '安', '寧', '淮', '南', '北', '望', '舒', '忱', '硯', '牧', '野', '崇', '光', '旭', '陽',
+          '澈', '澄', '浩', '渺', '森', '焱', '珏', '琦', '瑋', '璟', '璋', '璜', '琮', '琨', '巍', '峻', '朗', '逸', '超', '凡',
+          '卓', '越', '英', '傑', '俊', '彥', '博', '雅', '謙', '禮', '信', '義', '忠', '良', '恭', '敬', '肅', '穆', '莊', '嚴',
+          '威', '儀', '赫', '奕', '熠', '燁', '燦', '輝', '煌', '耀', '世', '冠', '冕', '麟', '麒'
+        ],
+        femaleChars: [
+          '清', '歡', '晚', '晴', '若', '水', '昭', '華', '月', '白', '疏', '影', '知', '夏', '明', '念', '卿', '青', '黛', '婉',
+          '凝', '霜', '落', '霞', '如', '夢', '雲', '舒', '南', '笙', '初', '見', '微', '涼', '錦', '瑟', '朝', '露', '星', '河',
+          '扶', '搖', '語', '嫣', '芷', '蘭', '佩', '環', '瓊', '瑤', '琳', '琅', '璃', '璇', '璣', '璐', '瑾', '瑜', '蝶', '舞',
+          '鶯', '啼', '燕', '語', '花', '間', '柳', '絮', '桃', '夭', '梨', '落', '梅', '香', '竹', '韻', '菊', '傲', '蓮', '心',
+          '荷', '風', '蘅', '蕪', '蘇', '茉', '莉', '薇', '薔', '茜', '茵', '芊', '芸', '苓', '菲', '芳', '盈', '棠', '汐', '璃',
+          '梔', '眠', '吟', '絳', '霽', '畫', '屏', '紗', '袖', '簪', '辭', '挽', '音', '弦', '思', '柔', '嘉', '惠', '淑', '嫻',
+          '雅', '靜', '慧', '敏', '靈', '秀', '妍', '姿', '容', '儀', '態', '嬌', '嬈', '嫵', '媚', '娉', '婷', '嫋', '娜', '翩',
+          '躚', '婉', '約', '溫', '順', '賢', '良', '端', '莊', '典', '雅', '高', '貴', '華', '麗', '璀', '璨', '晶', '瑩', '冰',
+          '潔', '蘭', '質', '蕙', '心', '巧', '笑', '倩', '兮'
+        ],
+        neutralChars: [
+          '無', '塵', '清', '風', '明', '鏡', '聽', '雪', '忘', '憂', '歸', '雲', '逐', '月', '觀', '瀾', '問', '道', '浮', '生',
+          '半', '夏', '九', '歌', '蒼', '梧', '霽', '千', '山', '星', '落', '白', '夜', '寒', '秋', '水', '長', '天', '一', '葉',
+          '知', '微', '見', '素', '抱', '朴', '守', '拙', '懷', '真', '含', '光', '若', '谷', '虛', '竹', '溪', '松', '鶴', '影',
+          '梅', '魂', '蘭', '心', '菊', '意', '琴', '劍', '膽', '止', '水', '流', '光', '朝', '暮', '煙', '雨', '舟', '逍', '遙',
+          '自', '在', '隨', '緣', '安', '然', '泰', '若', '淡', '泊', '寧', '靜', '致', '遠', '超', '然', '物', '外', '閒', '野',
+          '孤', '蓑', '笠', '獨', '釣', '江', '空', '新'
+        ]
       },
       modern: {
-        surnames: ['陳', '林', '黃', '張', '李', '王', '吳', '劉', '蔡', '楊', '許', '鄭', '謝', '郭', '洪', '曾', '邱', '廖', '賴', '周', '徐', '蘇', '葉', '莊', '呂', '江', '何', '羅', '高', '梁'],
-        maleGiven: ['宇軒', '子豪', '柏宇', '承翰', '冠廷', '宥廷', '俊傑', '家豪', '梓軒', '彥廷', '睿哲', '梓睿', '皓宇', '博宇', '澤宇', '景翔', '逸凡', '嘉誠', '子謙', '峻熙', '哲瀚', '明哲'],
-        femaleGiven: ['詩涵', '思妤', '雅婷', '怡君', '欣怡', '詠晴', '子晴', '梓涵', '語彤', '可欣', '沛珊', '佳穎', '心怡', '雨桐', '若曦', '嘉欣', '芷晴', '曉晴', '心語', '樂兒', '千尋', '映彤'],
-        neutralGiven: ['子晴', '亦辰', '安然', '知行', '晨曦', '星宇', '沐陽', '羽希', '景行', '嘉言', '思齊', '初夏', '一諾', '予安', '書宇', '清然']
+        surnames: [
+          '陳', '林', '黃', '張', '李', '王', '吳', '劉', '蔡', '楊', '許', '鄭', '謝', '郭', '洪', '曾', '邱', '廖', '賴', '周',
+          '徐', '蘇', '葉', '莊', '呂', '江', '何', '羅', '高', '梁', '潘', '朱', '簡', '鍾', '彭', '游', '詹', '胡', '施', '沈',
+          '余', '趙', '盧', '顏', '柯', '翁', '魏', '孫', '戴', '范', '方', '宋', '鄧', '杜', '侯', '曹', '薛', '傅', '丁', '溫',
+          '紀', '蔣', '歐', '藍', '連', '唐', '馬', '董', '石', '卓', '程', '湯', '康', '姜', '白', '汪', '田', '黎', '尤', '陸',
+          '嚴', '韓', '龍', '萬', '段', '雷', '錢', '尹', '武', '喬', '賀', '龔', '文', '龐', '樊', '蘭', '殷', '陶'
+        ],
+        maleChars: [
+          '宇', '軒', '子', '豪', '柏', '承', '翰', '冠', '廷', '宥', '俊', '傑', '家', '梓', '彥', '睿', '哲', '皓', '博', '澤',
+          '景', '翔', '逸', '凡', '嘉', '誠', '謙', '峻', '熙', '瀚', '明', '志', '偉', '強', '華', '建', '國', '文', '斌', '凱',
+          '瑞', '陽', '晨', '曦', '星', '辰', '航', '天', '佑', '銘', '鋒', '銳', '朗', '清', '源', '遠', '流', '長', '安', '康',
+          '寧', '泰', '和', '平', '順', '達', '成', '功', '立', '業', '宏', '圖', '展', '翔', '飛', '騰', '躍', '諾', '言', '彬',
+          '維', '新', '智', '勇', '信', '義', '禮', '仁', '愛', '忠', '孝', '節', '正', '直', '光', '明', '磊', '落', '毅', '然',
+          '決', '斷', '果', '敢', '堅', '強', '厚', '德'
+        ],
+        femaleChars: [
+          '詩', '涵', '思', '妤', '雅', '婷', '怡', '君', '欣', '詠', '晴', '子', '梓', '語', '彤', '可', '沛', '珊', '佳', '穎',
+          '心', '雨', '桐', '若', '曦', '嘉', '芷', '曉', '樂', '兒', '千', '尋', '映', '柔', '美', '麗', '惠', '芳', '萍', '敏',
+          '靜', '淑', '芬', '蘭', '英', '華', '珍', '珠', '玉', '玲', '琳', '琪', '瑤', '瑾', '瑜', '璐', '璇', '雪', '梅', '蓮',
+          '荷', '菲', '薇', '莉', '茉', '茜', '茵', '芊', '芸', '盈', '巧', '慧', '智', '靈', '秀', '妍', '希', '悅', '寧', '安',
+          '夢', '想', '望', '來', '幸', '福', '快', '溫', '暖', '甜', '蜜', '浪', '漫', '優', '高', '貴', '純', '真', '善', '良',
+          '愛', '活', '潑', '開', '朗', '陽', '光', '燦', '爛', '迷', '人', '弦'
+        ],
+        neutralChars: [
+          '子', '晴', '亦', '辰', '安', '然', '知', '行', '晨', '曦', '星', '宇', '沐', '陽', '羽', '希', '景', '嘉', '言', '思',
+          '齊', '初', '夏', '一', '諾', '予', '書', '清', '禾', '木', '林', '森', '水', '淼', '炎', '垚', '鑫', '光', '明', '亮',
+          '晶', '瑩', '澈', '澄', '淨', '純', '真', '善', '美', '好', '樂', '歡', '喜', '悅', '欣', '怡', '寧', '安', '平', '和',
+          '自', '由', '在', '隨', '心', '海', '闊', '天', '空', '雲', '淡', '風', '輕'
+        ]
       },
       western: {
-        surnames: ['Vance', 'Sterling', 'Blackwood', 'Mercer', 'Hawthorne', 'Ashford', 'Pendleton', 'Sinclair', 'Kensington', 'Winterbourne', 'Ravenscroft', 'Thorne', 'Cromwell', 'Arundel', 'Caldwell', 'Beaumont', 'Devereaux', 'Holloway', 'Lancaster', 'Montgomery'],
-        maleGiven: ['Arthur', 'Julian', 'Sebastian', 'Lucian', 'Caspian', 'Adrian', 'Gideon', 'Oliver', 'Theodore', 'Alistair', 'Damian', 'Nathaniel', 'Cedric', 'Dorian', 'Benedict', 'Victor', 'Edmund', 'Gabriel', 'Marcus', 'Tristan'],
-        femaleGiven: ['Evelyn', 'Genevieve', 'Seraphina', 'Clara', 'Vivian', 'Isolde', 'Celeste', 'Eleanor', 'Rosalind', 'Cordelia', 'Aurora', 'Beatrice', 'Lillian', 'Ophelia', 'Margot', 'Sylvia', 'Evangeline', 'Camille', 'Aurelia', 'Helena'],
-        neutralGiven: ['Rowan', 'Quinn', 'Avery', 'Morgan', 'Sage', 'Eden', 'River', 'Jordan', 'Blair', 'Ellis', 'Wren', 'Phoenix', 'Noel', 'Harper', 'Finley', 'Skylar']
+        surnames: [
+          'Vance', 'Sterling', 'Blackwood', 'Mercer', 'Hawthorne', 'Ashford', 'Pendleton', 'Sinclair', 'Kensington', 'Winterbourne',
+          'Ravenscroft', 'Thorne', 'Cromwell', 'Arundel', 'Caldwell', 'Beaumont', 'Devereaux', 'Holloway', 'Lancaster', 'Montgomery',
+          'Fairfax', 'Hastings', 'Kingsley', 'Lockwood', 'Prescott', 'Remington', 'Sheffield', 'Whitaker', 'Aldridge', 'Bellingham',
+          'Carrington', 'Ellington', 'Fletcher', 'Garrison', 'Harrington', 'Livingston', 'Maddox', 'Northcott', 'Pembroke', 'Waverly',
+          'Bramwell', 'Carver', 'Draven', 'Everett', 'Grayson', 'Hartwell', 'Kestrel', 'Loxley', 'Nightingale', 'Valkyrie',
+          'Abernathy', 'Balfour', 'Callahan', 'Dalton', 'Eastwood', 'Falconer', 'Gallagher', 'Halcyon', 'Ironside', 'Jameson',
+          'Kavanagh', 'Langley', 'MacLeod', 'Northrup', 'Oakhaven', 'Paxton', 'Quincy', 'Redwood', 'Silverton', 'Trelawney'
+        ],
+        malePrefixes: ['Ar', 'Ju', 'Se', 'Lu', 'Cas', 'Ad', 'Gi', 'Ol', 'The', 'Al', 'Da', 'Na', 'Ce', 'Do', 'Be', 'Vic', 'Ed', 'Ga', 'Mar', 'Tris', 'Val', 'Cor', 'Le', 'Max', 'Ro', 'Syl', 'Xan', 'Zeph', 'Au', 'Mal', 'Ka', 'Dra', 'Fen', 'Lor', 'Thal', 'Aethel', 'Bael', 'Cael', 'Dael', 'Ery', 'Fael', 'Gael', 'Hael', 'Jael', 'Kael', 'Mael', 'Nael', 'Rael', 'Sael', 'Tael', 'Vael'],
+        maleSuffixes: ['thur', 'lian', 'bastian', 'cian', 'pian', 'rian', 'deon', 'iver', 'odore', 'istair', 'mian', 'thaniel', 'dric', 'nedict', 'tor', 'mund', 'briel', 'cus', 'tan', 'entin', 'vus', 'on', 'imus', 'lan', 'vester', 'der', 'yr', 'rel', 'achi', 'len', 'ven', 'rik', 'dos', 'mon', 'amir', 'andir', 'athor', 'endil', 'ion', 'oril', 'undir', 'ynor', 'aric', 'edan', 'orin', 'ulan', 'yric'],
+        femalePrefixes: ['Ev', 'Ge', 'Se', 'Cla', 'Vi', 'I', 'Ce', 'El', 'Ro', 'Cor', 'Au', 'Bea', 'Lil', 'O', 'Mar', 'Syl', 'E', 'Ca', 'He', 'Ly', 'Mi', 'Ser', 'Val', 'Ar', 'Cel', 'Frey', 'Iris', 'Lu', 'Nyx', 'Aure', 'Isol', 'Thal', 'Vesper', 'Aria', 'Ael', 'Bael', 'Cael', 'Dael', 'Elen', 'Fael', 'Gwen', 'Hael', 'Isil', 'Jael', 'Kael', 'Lira', 'Mael', 'Nael', 'Rael', 'Sael'],
+        femaleSuffixes: ['elyn', 'nevieve', 'raphina', 'ra', 'vian', 'solde', 'leste', 'eanor', 'salind', 'delia', 'rora', 'trice', 'lian', 'phelia', 'got', 'via', 'vangeline', 'mille', 'relia', 'lena', 'ena', 'eria', 'abella', 'estia', 'a', 'is', 'na', 'ia', 'ette', 'wyn', 'elle', 'ora', 'ina', 'iel', 'wen', 'ith', 'ys', 'ara', 'ela', 'ila', 'ola', 'ula', 'yra', 'asha', 'esha', 'isha', 'osha', 'usha'],
+        neutralPrefixes: ['Ro', 'Quinn', 'A', 'Mor', 'Sage', 'E', 'Ri', 'Jor', 'Blair', 'El', 'Wren', 'Phoe', 'No', 'Har', 'Fin', 'Sky', 'Ash', 'Dar', 'Em', 'Grey', 'Ha', 'Kai', 'Lo', 'Re', 'Sha', 'Ta', 'Val', 'Zane', 'Ae', 'Cae', 'Dae', 'Fae', 'Gae', 'Kae', 'Lae', 'Mae', 'Nae', 'Rae', 'Sae', 'Tae', 'Vae'],
+        neutralSuffixes: ['wan', 'very', 'gan', 'den', 'ver', 'dan', 'lis', 'nix', 'el', 'per', 'ley', 'lar', 'ton', 'cy', 'ber', 'son', 'ven', 'ren', 'yan', 'len', 'drin', 'ris', 'lin', 'min', 'nin', 'pin', 'rin', 'sin', 'tin', 'vin', 'win', 'zin', 'ar', 'er', 'ir', 'or', 'ur', 'yr']
       },
       japanese: {
-        surnames: ['佐藤', '鈴木', '高橋', '伊藤', '渡邊', '山本', '中村', '小林', '加藤', '吉田', '山口', '松本', '井上', '木村', '林', '齋藤', '清水', '山崎', '森', '池田', '橋本', '阿部', '石川', '山下', '中島', '藤原', '神崎', '九條', '白石', '黑川'],
-        maleGiven: ['蓮', '湊', '大翔', '悠真', '陽翔', '朝陽', '樹', '律', '蒼空', '海斗', '颯太', '陸', '伊織', '司', '千秋', '修平', '涼介', '真司', '拓海', '隼人', '晴明', '夜斗'],
-        femaleGiven: ['陽葵', '凛', '詩織', '結衣', '美咲', '花音', '櫻', '琴音', '七海', '千尋', '真琴', '雪乃', '美月', '彩葉', '葵', '心春', '日向', '遥', '沙織', '瑠衣', '千代', '楓'],
-        neutralGiven: ['葵', '凪', '渚', '蒼', 'Hikari', '奏', '千歳', '伊織', '楓', '遙', '日向', '玲', '律', '空', '晶', '藍']
+        surnames: [
+          '佐藤', '鈴木', '高橋', '伊藤', '渡邊', '山本', '中村', '小林', '加藤', '吉田', '山口', '松本', '井上', '木村', '林', '齋藤',
+          '清水', '山崎', '森', '池田', '橋本', '阿部', '石川', '山下', '中島', '藤原', '神崎', '九條', '白石', '黑川', '天野', '星野',
+          '月島', '風間', '水無月', '五十嵐', '長谷川', '小鳥遊', '御堂', '西園寺', '桐生', '如月', '結城', '桜井', '朝霧', '東雲', '雨宮', '橘',
+          '一条', '二階堂', '三条', '四宮', '五条', '六道', '七瀬', '八雲', '九十九', '十文字', '百鬼', '千歳', '万城目', '皇', '神楽', '鬼灯'
+        ],
+        maleChars: [
+          '蓮', '湊', '大', '翔', '悠', '真', '陽', '朝', '樹', '律', '蒼', '空', '海', '斗', '颯', '太', '陸', '伊', '織', '司',
+          '千', '秋', '修', '平', '涼', '介', '拓', '隼', '人', '晴', '明', '夜', '龍', '一', '輝', '光', '影', '風', '雷', '炎',
+          '水', '木', '金', '土', '星', '月', '日', '雪', '霜', '霧', '雲', '雨', '嵐', '凪', '朔', '望', '暁', '宵', '煌', '雅',
+          '仁', '義', '礼', '智', '信', '忠', '孝', '悌', '勇', '猛', '剛', '毅', '壮', '健', '康', '寧', '安', '平', '和', '誠'
+        ],
+        femaleChars: [
+          '陽', '葵', '凛', '詩', '織', '結', '衣', '美', '咲', '花', '音', '櫻', '琴', '七', '海', '千', '尋', '真', '雪', '乃',
+          '月', '彩', '葉', '心', '春', '日', '向', '遥', '沙', '瑠', '代', '楓', '愛', '姫', '華', '夢', '星', '光', '風', '雪',
+          '雨', '虹', '空', '雲', '霞', '霧', '露', '霜', '氷', '雫', '波', '凪', '渚', '澪', '泉', '川', '沢', '森', '林', '鈴',
+          '恋', '愛', '慈', '優', '柔', '和', '穏', '静', '寂', '清', '浄', '純', '粋', '美', '麗', '華', '艶', '雅', '趣'
+        ],
+        neutralChars: [
+          '葵', '凪', '渚', '蒼', '光', '奏', '千', '歳', '伊', '織', '楓', '遙', '日', '向', '玲', '律', '空', '晶', '藍', '雪',
+          '月', '星', '風', '雲', '雨', '霧', '霞', '露', '霜', '氷', '雫', '波', '澪', '泉', '川', '沢', '森', '林', '山', '谷',
+          '天', '地', '玄', '黄', '宇', '宙', '洪', '荒', '日', '月', '盈', '昃', '辰', '宿', '列', '張', '寒', '来', '暑', '往'
+        ]
       }
     };
 
@@ -1821,30 +1916,94 @@
       return arr[Math.floor(Math.random() * arr.length)];
     }
 
-    function generateRandomCharacterName() {
-      const style = document.getElementById('char-name-style')?.value || 'ancient';
-      const gender = document.getElementById('char-gender')?.value || '';
-      const pool = NAME_GENERATOR_POOLS[style] || NAME_GENERATOR_POOLS.ancient;
+    function pickTwoDistinctChars(poolArr) {
+      const c1 = pickRandomItem(poolArr);
+      let c2 = pickRandomItem(poolArr);
+      let guard = 0;
+      while (c2 === c1 && guard < 15) {
+        c2 = pickRandomItem(poolArr);
+        guard++;
+      }
+      return c1 + c2;
+    }
 
-      let givenList = pool.neutralGiven;
-      if (gender === '男') {
-        givenList = pool.maleGiven;
-      } else if (gender === '女') {
-        givenList = pool.femaleGiven;
-      } else {
-        givenList = [...pool.neutralGiven, ...pool.maleGiven.slice(0, 6), ...pool.femaleGiven.slice(0, 6)];
+    function getActiveCharacterNameStyle() {
+      const s = getCurrentSeries();
+      const checkedBookIds = Array.from(document.querySelectorAll('.char-book-checkbox:checked')).map(cb => cb.value);
+      let targetBook = null;
+
+      if (checkedBookIds.length > 0) {
+        if (state.activeBookId && checkedBookIds.includes(state.activeBookId)) {
+          targetBook = s.books.find(b => b.id === state.activeBookId);
+        }
+        if (!targetBook) {
+          targetBook = s.books.find(b => b.id === checkedBookIds[0]);
+        }
+      }
+      if (!targetBook) {
+        targetBook = getCurrentBook() || s.books[0];
       }
 
+      return targetBook?.nameStyle || 'ancient';
+    }
+
+    function generateRandomCharacterName() {
+      const style = getActiveCharacterNameStyle();
+      const gender = document.getElementById('char-gender')?.value || '';
+      const pool = NAME_GENERATOR_POOLS[style] || NAME_GENERATOR_POOLS.ancient;
       const surname = pickRandomItem(pool.surnames);
-      const given = pickRandomItem(givenList);
-      const fullName = style === 'western' ? `${given} ${surname}` : `${surname}${given}`;
+
+      let fullName = '';
+
+      if (style === 'western') {
+        let prefixes = pool.neutralPrefixes;
+        let suffixes = pool.neutralSuffixes;
+        if (gender === '男') {
+          prefixes = pool.malePrefixes;
+          suffixes = pool.maleSuffixes;
+        } else if (gender === '女') {
+          prefixes = pool.femalePrefixes;
+          suffixes = pool.femaleSuffixes;
+        } else {
+          prefixes = [...pool.neutralPrefixes, ...pool.malePrefixes, ...pool.femalePrefixes];
+          suffixes = [...pool.neutralSuffixes, ...pool.maleSuffixes, ...pool.femaleSuffixes];
+        }
+        const rawFirst = pickRandomItem(prefixes) + pickRandomItem(suffixes);
+        const firstName = rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1).toLowerCase();
+        fullName = `${firstName} ${surname}`;
+      } else {
+        let charPool = pool.neutralChars;
+        if (gender === '男') {
+          charPool = pool.maleChars;
+        } else if (gender === '女') {
+          charPool = pool.femaleChars;
+        } else {
+          charPool = [...pool.neutralChars, ...pool.maleChars, ...pool.femaleChars];
+        }
+
+        // 約 25% 機率生成單字名，75% 機率動態拼合兩個不同漢字
+        const isSingleChar = Math.random() < 0.25;
+        const given = isSingleChar ? pickRandomItem(charPool) : pickTwoDistinctChars(charPool);
+        fullName = `${surname}${given}`;
+      }
 
       const nameInput = document.getElementById('char-name');
       if (nameInput) {
         nameInput.value = fullName;
         nameInput.focus();
       }
-      showNotice(`已隨機生成姓名：${fullName}`);
+      const styleLabel = BOOK_STYLE_LABELS[style] || style;
+      showNotice(`已依「${styleLabel}」風格生成姓名：${fullName}`);
+    }
+
+    function changeBookNameStyle(bookId, newStyle) {
+      const s = getCurrentSeries();
+      const book = s.books.find(b => b.id === bookId);
+      if (!book) return;
+      book.nameStyle = newStyle;
+      saveState();
+      renderBooksTree();
+      showNotice(`已將《${book.title}》命名風格設為「${BOOK_STYLE_LABELS[newStyle] || newStyle}」`);
     }
 
     // =========================================================================
@@ -1937,6 +2096,7 @@
             {
               id: 'b_default',
               title: '第一卷：初章',
+              nameStyle: 'ancient',
               chapters: [
                 { id: 'c_default', title: '第一章：啟程', content: '喺呢度開始寫你嘅小說正文...' }
               ]
@@ -2119,6 +2279,7 @@
       showNotice('已登出雲端帳號');
     }
 
+    // 登入後自動比對雲端與本機資料
     async function syncOnLogin() {
       if (!supabaseClient || !currentCloudUser) return;
       updateSaveBadge('雲端同步中...', '#d97706');
@@ -2224,7 +2385,7 @@
     }
 
     // =========================================================================
-    // 5. 介面狀態與原有互動邏輯
+    // 5. 介面狀態與互動邏輯
     // =========================================================================
     let editorSelectedCharId = null;
     let editingTimelineId = null;
@@ -2392,6 +2553,9 @@
       if (!s.factions) s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', background: '', fields: [] }];
       s.factions.forEach(f => {
         if (!Array.isArray(f.fields)) f.fields = [];
+      });
+      s.books.forEach(b => {
+        if (!b.nameStyle) b.nameStyle = 'ancient';
       });
       if (!s.timelineSelectedBooks) s.timelineSelectedBooks = ['ALL'];
       if (!s.map) s.map = buildShanHaiPresetMap();
@@ -2698,6 +2862,7 @@
           books: [{
             id: 'b_' + Date.now(),
             title: '第一本',
+            nameStyle: 'ancient',
             chapters: [{ id: 'c_' + Date.now(), title: '第一章', content: '' }]
           }],
           characters: [],
@@ -2733,13 +2898,24 @@
       const s = getCurrentSeries();
 
       s.books.forEach(book => {
+        if (!book.nameStyle) book.nameStyle = 'ancient';
         const group = document.createElement('div');
         group.className = 'book-group';
 
         const header = document.createElement('div');
         header.className = 'book-header';
         header.innerHTML = `
-          <span>📘 ${escapeHtml(book.title)}（${book.chapters.length}章）</span>
+          <div style="min-width:0; flex:1;">
+            <div>📘 ${escapeHtml(book.title)}（${book.chapters.length}章）</div>
+            <div style="margin-top:3px;">
+              <select title="切換本書命名風格" onchange="changeBookNameStyle('${book.id}', this.value)" style="font-size:0.7rem; padding:1px 4px; border-radius:4px;">
+                <option value="ancient" ${book.nameStyle === 'ancient' ? 'selected' : ''}>🏮 古風／仙俠</option>
+                <option value="modern" ${book.nameStyle === 'modern' ? 'selected' : ''}>🏙️ 現代華語</option>
+                <option value="western" ${book.nameStyle === 'western' ? 'selected' : ''}>🏰 歐美／西幻</option>
+                <option value="japanese" ${book.nameStyle === 'japanese' ? 'selected' : ''}>⛩️ 日系／和風</option>
+              </select>
+            </div>
+          </div>
           <div style="flex-shrink:0;">
             <button class="icon-btn" title="新增章節" onclick="createChapter('${book.id}')">＋章</button>
             <button class="icon-btn danger" title="刪除書本" onclick="askSidebarConfirm('book', '${book.id}', '刪除書本「${escapeJs(book.title)}」？')">✕</button>
@@ -2774,11 +2950,13 @@
 
     function confirmAddBook() {
       const title = document.getElementById('new-book-title').value.trim();
+      const nameStyle = document.getElementById('new-book-style')?.value || 'ancient';
       if (!title) { showNotice('請輸入書名'); return; }
       const s = getCurrentSeries();
       const newBook = {
         id: 'b_' + Date.now(),
         title,
+        nameStyle,
         chapters: [{ id: 'c_' + Date.now(), title: '第一章', content: '' }]
       };
       s.books.push(newBook);
@@ -2787,7 +2965,7 @@
       closeInlineForm('book-form');
       saveState();
       refreshAll();
-      showNotice(`已新增書本「${title}」`);
+      showNotice(`已新增書本「${title}」（${BOOK_STYLE_LABELS[nameStyle] || ''}）`);
     }
 
     function createChapter(bookId) {
@@ -2887,6 +3065,14 @@
       return names.length ? names.map(n => `📘 ${n}`).join('、') : '未指定書目';
     }
 
+    function formatGenderLabel(gender) {
+      if (!gender) return '';
+      if (gender === '男') return '♂ 男';
+      if (gender === '女') return '♀ 女';
+      if (gender === '非二元／中性') return '⚧ 非二元／中性';
+      return `❓ ${gender}`;
+    }
+
     function getBookSpecificCharacters(s) {
       const curBook = getCurrentBook();
       if (!curBook) return [];
@@ -2910,6 +3096,7 @@
           const faction = getFactionById(c.factionId);
           const effColor = faction ? faction.color : (c.color || '#7c3aed');
           const bookText = formatBookListText(c.bookIds, s);
+          const genderText = formatGenderLabel(c.gender);
 
           const avatarHtml = c.avatar
             ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
@@ -2943,7 +3130,7 @@
                   <div style="font-weight:800; font-size:0.95rem; word-break:break-word;">${escapeHtml(c.name)}</div>
                   <div style="font-size:0.74rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
                   <div class="card-tags">
-                    ${c.gender ? `<span class="gender-badge">⚧ ${escapeHtml(c.gender)}</span>` : ''}
+                    ${genderText ? `<span class="gender-badge">${escapeHtml(genderText)}</span>` : ''}
                     ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
                     <span class="book-scope-badge">${escapeHtml(bookText)}</span>
                   </div>
@@ -2973,6 +3160,7 @@
       listChars.forEach(c => {
         const faction = getFactionById(c.factionId);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
+        const genderText = formatGenderLabel(c.gender);
         const avatarHtml = c.avatar
           ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
@@ -2984,9 +3172,9 @@
         card.innerHTML = `
           <div class="mini-avatar" style="background:${effColor}">${avatarHtml}</div>
           <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}${c.gender ? ` <span style="font-size:0.72rem; color:var(--success);">(${escapeHtml(c.gender)})</span>` : ''}</div>
+            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
+              ${genderText ? escapeHtml(genderText) + ' · ' : ''}${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3034,6 +3222,7 @@
       s.characters.forEach(c => {
         const faction = getFactionById(c.factionId);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
+        const genderText = formatGenderLabel(c.gender);
         const avatarHtml = c.avatar
           ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
@@ -3045,9 +3234,9 @@
         item.innerHTML = `
           <div class="mini-avatar" style="background:${effColor}">${avatarHtml}</div>
           <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}${c.gender ? ` <span style="font-size:0.72rem; color:var(--success);">(${escapeHtml(c.gender)})</span>` : ''}</div>
+            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
+              ${genderText ? escapeHtml(genderText) + ' · ' : ''}${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -3092,6 +3281,7 @@
         const faction = getFactionById(c.factionId);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
         const bookText = formatBookListText(c.bookIds, s);
+        const genderText = formatGenderLabel(c.gender);
 
         const bannerBlock = c.avatar
           ? `<div class="char-card-banner"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" /></div>`
@@ -3121,7 +3311,7 @@
                 <div style="font-weight:700; font-size:0.96rem; word-break:break-word;">${escapeHtml(c.name)}</div>
                 <div style="font-size:0.75rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
                 <div class="card-tags">
-                  ${c.gender ? `<span class="gender-badge">⚧ ${escapeHtml(c.gender)}</span>` : ''}
+                  ${genderText ? `<span class="gender-badge">${escapeHtml(genderText)}</span>` : ''}
                   ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
                   <span class="book-scope-badge">${escapeHtml(bookText)}</span>
                 </div>
@@ -3154,11 +3344,12 @@
 
       s.books.forEach(b => {
         const checked = activeSet.has(b.id);
+        const styleTag = BOOK_STYLE_LABELS[b.nameStyle || 'ancient'] || '';
         const lbl = document.createElement('label');
         lbl.className = 'book-check-label';
         lbl.innerHTML = `
           <input type="checkbox" class="char-book-checkbox" value="${escapeAttr(b.id)}" ${checked ? 'checked' : ''} />
-          <span>📘 ${escapeHtml(b.title)}</span>
+          <span>📘 ${escapeHtml(b.title)} <small style="color:var(--text-muted);">(${escapeHtml(styleTag)})</small></span>
         `;
         boxWrap.appendChild(lbl);
       });
@@ -3653,6 +3844,7 @@
       const faction = getFactionById(c.factionId);
       const effColor = faction ? faction.color : (c.color || '#7c3aed');
       const bookText = formatBookListText(c.bookIds, s);
+      const genderText = formatGenderLabel(c.gender);
 
       const bannerBlock = c.avatar
         ? `<div style="width:100%; height:115px; border-radius:7px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover;" /></div>`
@@ -3686,7 +3878,7 @@
             <div style="font-size:1.1rem; font-weight:700; word-break:break-word;">${escapeHtml(c.name)}</div>
             <div style="font-size:0.78rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
             <div class="card-tags">
-              ${c.gender ? `<span class="gender-badge">⚧ ${escapeHtml(c.gender)}</span>` : ''}
+              ${genderText ? `<span class="gender-badge">${escapeHtml(genderText)}</span>` : ''}
               ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
               <span class="book-scope-badge">${escapeHtml(bookText)}</span>
             </div>
@@ -4723,6 +4915,10 @@
 
       const bounds = getMapBounds(s);
       const wrapper = document.getElementById('map-wrapper');
+      const img = document.getElementById('map-img');
+      const baseSvg = document.getElementById('base-world-svg');
+      const compassSvg = document.getElementById('fixed-compass-svg');
+
       wrapper.dataset.minX = bounds.minX;
       wrapper.dataset.minY = bounds.minY;
       wrapper.style.left = bounds.minX + 'px';
@@ -4730,88 +4926,178 @@
       wrapper.style.width = bounds.w + 'px';
       wrapper.style.height = bounds.h + 'px';
 
-      applyMapTransform();
-      renderTerrainSelect(s);
-      renderMapPinFactionOptions();
+      const styleSel = document.getElementById('map-style-select');
+      styleSel.value = s.map.style || 'shan-hai-map';
+
+      const baseArtCheck = document.getElementById('toggle-base-art');
+      const showBaseArt = s.map.showBaseArt !== false;
+      baseArtCheck.checked = showBaseArt;
+
+      const notesCheck = document.getElementById('toggle-pin-notes');
+      notesCheck.checked = s.map.showNotes !== false;
+
       updatePinLockButton();
       updatePaintBrushButton();
-
-      const img = document.getElementById('map-img');
-      const baseSvg = document.getElementById('base-world-svg');
-      const styleSel = document.getElementById('map-style-select');
-      const noteToggle = document.getElementById('toggle-pin-notes');
-      const artToggle = document.getElementById('toggle-base-art');
-
-      const mapStyle = s.map.style || 'shan-hai-map';
-      const terrainSeed = s.map.terrainSeed || 202612;
-      const showGrid = s.map.showBaseArt !== false;
-
-      styleSel.value = mapStyle;
-      noteToggle.checked = s.map.showNotes !== false;
-      artToggle.checked = showGrid;
+      renderMapPinFactionOptions();
+      renderTerrainSelect(s);
 
       if (s.map.imageUrl) {
         img.src = s.map.imageUrl;
         img.style.display = 'block';
         baseSvg.style.display = 'none';
+        compassSvg.style.display = 'none';
       } else {
-        img.src = '';
         img.style.display = 'none';
         baseSvg.style.display = 'block';
-        renderProceduralTerrainSvg(mapStyle, terrainSeed, s.map.terrainOptions, s.map.paintedTiles, showGrid, bounds, s.map.customBrushColorByKey);
+        compassSvg.style.display = 'block';
+        compassSvg.style.left = (70 - bounds.minX) + 'px';
+        compassSvg.style.bottom = (70 - (bounds.minY + bounds.h - 1800)) + 'px';
+        renderProceduralTerrainSvg(
+          s.map.style || 'shan-hai-map',
+          s.map.terrainSeed || 202612,
+          s.map.terrainOptions || createDefaultTerrainOptions(),
+          s.map.paintedTiles || {},
+          showBaseArt,
+          bounds,
+          s.map.customBrushColorByKey || {}
+        );
       }
 
+      applyMapTransform();
       renderMapBlocks();
       renderMapPins();
     }
 
-    function openInlinePinEditorForCreate(x, y) {
-      const editor = document.getElementById('inline-pin-editor');
-      document.getElementById('pin-editor-mode-label').textContent = `新增地標（${x}, ${y}）：`;
+    function changeMapStyle(styleValue) {
+      const s = getCurrentSeries();
+      s.map.style = styleValue;
+      s.map.imageUrl = '';
+      saveState();
+      renderMap();
+    }
+
+    function toggleBaseArt(checked) {
+      const s = getCurrentSeries();
+      s.map.showBaseArt = checked;
+      saveState();
+      renderMap();
+    }
+
+    function togglePinNotes(checked) {
+      const s = getCurrentSeries();
+      s.map.showNotes = checked;
+      saveState();
+      renderMapPins();
+    }
+
+    function clearCustomMapImage() {
+      const s = getCurrentSeries();
+      s.map.imageUrl = '';
+      saveState();
+      renderMap();
+      showNotice('已還原為程序化方格地形底圖');
+    }
+
+    async function uploadMapImage(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const btn = document.getElementById('btn-upload-map-img');
+      const oldText = btn ? btn.textContent : '📁 自訂底圖';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 壓縮上傳中...';
+      }
+
+      try {
+        const resultUrl = await uploadCompressedMedia(file, 'map', 1600);
+        const s = getCurrentSeries();
+        s.map.imageUrl = resultUrl;
+        saveState();
+        renderMap();
+        showNotice(currentCloudUser ? '已將自訂底圖壓縮並上傳至雲端 Storage！' : '已載入壓縮自訂底圖（本機模式）');
+      } catch (err) {
+        console.error('底圖上載失敗：', err);
+        showNotice(`底圖上載失敗：${err.message || '請稍後再試'}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+        e.target.value = '';
+      }
+    }
+
+    function confirmMapUrl() {
+      const url = document.getElementById('map-url-input').value.trim();
+      if (!url) { showNotice('請輸入圖片網址'); return; }
+      const s = getCurrentSeries();
+      s.map.imageUrl = url;
+      closeInlineForm('map-url-form');
+      saveState();
+      renderMap();
+    }
+
+    function onMapCanvasClick(e) {
+      if (paintStrokeMoved) return;
+      if (e.target.closest('.map-pin')) return;
+      if (!document.getElementById('toggle-pin-mode').checked) return;
+      const pt = clientToWorldCoord(e.clientX, e.clientY);
+
+      document.getElementById('pin-editor-mode-label').textContent = '新增地標：';
       document.getElementById('edit-pin-id').value = '';
-      document.getElementById('pending-pin-x').value = x;
-      document.getElementById('pending-pin-y').value = y;
+      document.getElementById('pending-pin-x').value = pt.x;
+      document.getElementById('pending-pin-y').value = pt.y;
       document.getElementById('inline-pin-name').value = '';
       document.getElementById('inline-pin-desc').value = '';
       document.getElementById('inline-pin-del-btn').style.display = 'none';
-      editor.classList.add('open');
+      document.getElementById('inline-pin-editor').classList.add('open');
       document.getElementById('inline-pin-name').focus();
     }
 
     function openInlinePinEditorForEdit(pin) {
-      const editor = document.getElementById('inline-pin-editor');
-      document.getElementById('pin-editor-mode-label').textContent = `編輯地標「${pin.name}」：`;
+      document.getElementById('pin-editor-mode-label').textContent = '編輯地標：';
       document.getElementById('edit-pin-id').value = pin.id;
       document.getElementById('pending-pin-x').value = pin.x;
       document.getElementById('pending-pin-y').value = pin.y;
       document.getElementById('inline-pin-name').value = pin.name;
       document.getElementById('inline-pin-desc').value = pin.desc || '';
+      document.getElementById('new-pin-icon').value = pin.icon || '🚩';
+      document.getElementById('new-pin-faction').value = pin.factionId || 'f_none';
+      const faction = getFactionById(pin.factionId);
+      document.getElementById('new-pin-color').value = faction ? faction.color : (pin.color || '#ef4444');
       document.getElementById('inline-pin-del-btn').style.display = 'inline-block';
-      editor.classList.add('open');
-    }
-
-    function closeInlinePinEditor() {
-      document.getElementById('inline-pin-editor').classList.remove('open');
+      document.getElementById('inline-pin-editor').classList.add('open');
+      document.getElementById('inline-pin-name').focus();
     }
 
     function saveInlinePin() {
       const name = document.getElementById('inline-pin-name').value.trim();
-      if (!name) { showNotice('請輸入地點名稱'); return; }
       const desc = document.getElementById('inline-pin-desc').value.trim();
+      const icon = document.getElementById('new-pin-icon').value || '🚩';
+      const factionId = document.getElementById('new-pin-faction').value || 'f_none';
+      const faction = getFactionById(factionId);
+      const color = faction ? faction.color : (document.getElementById('new-pin-color').value || '#ef4444');
       const editId = document.getElementById('edit-pin-id').value;
+      const x = Number(document.getElementById('pending-pin-x').value);
+      const y = Number(document.getElementById('pending-pin-y').value);
+      if (!name) { showNotice('請輸入地點名稱'); return; }
+
       const s = getCurrentSeries();
+      if (!s.map.pins) s.map.pins = [];
 
       if (editId) {
-        const pin = (s.map.pins || []).find(p => p.id === editId);
-        if (pin) { pin.name = name; pin.desc = desc; }
+        const pin = s.map.pins.find(p => p.id === editId);
+        if (pin) {
+          pin.name = name;
+          pin.desc = desc;
+          pin.icon = icon;
+          pin.factionId = factionId;
+          pin.color = color;
+        }
+        showNotice('已更新地標');
       } else {
-        const x = Number(document.getElementById('pending-pin-x').value);
-        const y = Number(document.getElementById('pending-pin-y').value);
-        const icon = document.getElementById('new-pin-icon').value || '🚩';
-        const factionId = document.getElementById('new-pin-faction').value || 'f_none';
-        const faction = getFactionById(factionId);
-        const color = faction ? faction.color : document.getElementById('new-pin-color').value;
         s.map.pins.push({ id: 'pin_' + Date.now(), x, y, icon, factionId, color, name, desc });
+        showNotice('已加入地標');
       }
 
       closeInlinePinEditor();
@@ -4827,183 +5113,67 @@
       closeInlinePinEditor();
       saveState();
       renderMap();
-      showNotice('已移除地標');
+      showNotice('已刪除此地標');
     }
 
-    function changeMapStyle(styleName) {
-      const s = getCurrentSeries();
-      s.map.style = styleName;
-      s.map.imageUrl = '';
-      saveState();
-      renderMap();
-    }
-
-    function toggleBaseArt(checked) {
-      const s = getCurrentSeries();
-      s.map.showBaseArt = checked;
-      saveState();
-      renderMap();
-    }
-
-    function clearCustomMapImage() {
-      const s = getCurrentSeries();
-      s.map.imageUrl = '';
-      saveState();
-      renderMap();
-    }
-
-    function togglePinNotes(checked) {
-      const s = getCurrentSeries();
-      s.map.showNotes = checked;
-      saveState();
-      renderMap();
-    }
-
-    function onMapCanvasClick(e) {
-      if (isPanningMap || blockDragMoved || pinDragMoved || paintStrokeMoved) return;
-      if (!document.getElementById('toggle-pin-mode').checked) return;
-      if (e.target.closest('.map-pin') || e.target.closest('.map-block') || e.target.closest('.block-resize-handle')) return;
-
-      const pt = clientToWorldCoord(e.clientX, e.clientY);
-      openInlinePinEditorForCreate(pt.x, pt.y);
-    }
-
-    async function uploadMapImage(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const btn = document.getElementById('btn-upload-map-img');
-      const oldText = btn ? btn.textContent : '📁 自訂底圖';
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = '⏳ 壓縮上傳中...';
-      }
-
-      try {
-        const resultUrl = await uploadCompressedMedia(file, 'map', 2000);
-        const s = getCurrentSeries();
-        s.map.imageUrl = resultUrl;
-        saveState();
-        renderMap();
-        showNotice(currentCloudUser ? '地圖底圖已壓縮並上傳至雲端 Storage！' : '地圖底圖已壓縮並套用（本機模式）');
-      } catch (err) {
-        console.error('地圖底圖上載失敗：', err);
-        showNotice(`底圖上載失敗：${err.message || '請稍後再試'}`);
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = oldText;
-        }
-        e.target.value = '';
-      }
-    }
-
-    function confirmMapUrl() {
-      const url = document.getElementById('map-url-input').value.trim();
-      if (!url) { showNotice('請貼上圖片網址'); return; }
-      const s = getCurrentSeries();
-      s.map.imageUrl = url;
-      closeInlineForm('map-url-form');
-      saveState();
-      renderMap();
+    function closeInlinePinEditor() {
+      document.getElementById('inline-pin-editor').classList.remove('open');
     }
 
     // --- 匯出與備份 ---
     function exportCurrentBookTxt() {
+      const s = getCurrentSeries();
       const b = getCurrentBook();
       if (!b) return;
-      let txt = `《${b.title}》\n\n`;
-      b.chapters.forEach(c => { txt += `=== ${c.title} ===\n\n${c.content}\n\n\n`; });
-      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${b.title}.txt`;
-      a.click();
+      let text = `【系列】${s.name}\n【書名】${b.title}\n====================================\n\n`;
+      b.chapters.forEach(ch => {
+        text += `### ${ch.title}\n\n${ch.content}\n\n------------------------------------\n\n`;
+      });
+      downloadFile(`${s.name}_${b.title}.txt`, text, 'text/plain;charset=utf-8');
     }
 
     function exportFullBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `全系列創作備份_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
+      const json = JSON.stringify(state, null, 2);
+      downloadFile(`世界觀創作台備份_${new Date().toISOString().slice(0, 10)}.json`, json, 'application/json');
     }
 
     function importFullBackup(e) {
-      const inputEl = e?.target;
-      const file = inputEl?.files?.[0];
+      const file = e.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onerror = (err) => {
-        console.error('FileReader 讀取檔案錯誤：', err);
-        showNotice('讀取檔案失敗：瀏覽器未能讀取此檔案');
-        if (inputEl) inputEl.value = '';
-      };
-
-      reader.onload = (evt) => {
+      reader.onload = ev => {
         try {
-          let rawText = String(evt.target?.result ?? '');
-          rawText = rawText.replace(/^\uFEFF/, '').trim();
-
-          if (!rawText) {
-            showNotice('讀取檔案失敗：檔案內容為空');
-            return;
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.series)) {
+            state = parsed;
+            saveState();
+            applyTheme();
+            syncScreenVisibility();
+            refreshAll();
+            showNotice('備份還原成功');
+          } else {
+            showNotice('備份格式不正確');
           }
-
-          let parsed;
-          try {
-            parsed = JSON.parse(rawText);
-          } catch (jsonErr) {
-            console.error('JSON 解析錯誤：', jsonErr);
-            showNotice(`讀取檔案失敗：JSON 格式無效（${jsonErr.message}）`);
-            return;
-          }
-
-          const candidate = (parsed && !Array.isArray(parsed.series) && parsed.data && Array.isArray(parsed.data.series))
-            ? parsed.data
-            : parsed;
-
-          if (!candidate || !Array.isArray(candidate.series) || candidate.series.length === 0) {
-            console.error('備份結構不符：', parsed);
-            showNotice('備份檔案格式不符：找不到有效的 series 系列陣列');
-            return;
-          }
-
-          const firstSeries = candidate.series[0];
-          const matchedSeries = candidate.series.find(s => s && s.id === candidate.activeSeriesId) || firstSeries;
-          const seriesList = Array.isArray(matchedSeries.books) ? matchedSeries.books : [];
-          const matchedBook = seriesList.find(b => b && b.id === candidate.activeBookId) || seriesList[0] || null;
-          const chapterList = (matchedBook && Array.isArray(matchedBook.chapters)) ? matchedBook.chapters : [];
-          const matchedChapter = chapterList.find(c => c && c.id === candidate.activeChapterId) || chapterList[0] || null;
-
-          state = {
-            ...defaultData,
-            ...candidate,
-            series: candidate.series,
-            activeSeriesId: matchedSeries.id,
-            activeBookId: matchedBook ? matchedBook.id : null,
-            activeChapterId: matchedChapter ? matchedChapter.id : null
-          };
-
-          saveState();
-          applyTheme();
-          syncScreenVisibility();
-          refreshAll();
-
-          showNotice(currentCloudUser ? '全系列資料還原成功，正在同步至雲端...' : '全系列資料已還原至本機 IndexedDB');
-        } catch (err) {
-          console.error('還原資料時發生例外錯誤：', err);
-          showNotice(`還原失敗：${err?.message || '未知錯誤'}`);
-        } finally {
-          if (inputEl) inputEl.value = '';
+        } catch {
+          showNotice('讀取 JSON 檔案失敗');
         }
       };
-
-      reader.readAsText(file, 'utf-8');
+      reader.readAsText(file);
+      e.target.value = '';
     }
 
-    function clamp(num, min, max) {
-      return Math.min(max, Math.max(min, num));
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
     }
 
     function escapeHtml(str) {
@@ -5019,51 +5189,56 @@
     }
 
     function escapeJs(str) {
-      return String(str || '').replace(/'/g, "\\'");
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
     function refreshAll() {
       renderSeriesSelector();
-      renderFactionsPage();
       renderBooksTree();
       loadChapterEditor();
       renderCharactersSection();
+      renderFactionsPage();
       renderRelationGraph();
       renderTimeline();
       renderMap();
     }
 
     // =========================================================================
-    // 6. 啟動初始化：先載入 IndexedDB 大容量紀錄，再恢復 Supabase 登入狀態
+    // 6. 啟動流程：先從本機 IndexedDB 載入大容量資料，再檢查 Supabase 登入狀態
     // =========================================================================
-    async function bootstrapApp() {
-      applyTheme();
-      syncScreenVisibility();
-      refreshAll();
-
-      const savedInIDB = await idbGetState();
-      if (savedInIDB && Array.isArray(savedInIDB.series) && savedInIDB.series.length > 0) {
-        state = savedInIDB;
-        applyTheme();
-        syncScreenVisibility();
-        refreshAll();
+    async function bootstrapStudio() {
+      const idbSaved = await idbGetState();
+      if (idbSaved && Array.isArray(idbSaved.series) && idbSaved.series.length > 0) {
+        state = { ...defaultData, ...idbSaved };
       } else {
         await idbSetState(state);
       }
 
+      applyTheme();
+      syncScreenVisibility();
+      refreshAll();
+
       if (supabaseClient) {
-        const { data } = await supabaseClient.auth.getSession();
-        if (data?.session?.user) {
-          currentCloudUser = data.session.user;
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session && session.user) {
+          currentCloudUser = session.user;
           updateCloudAuthUI();
           await syncOnLogin();
         } else {
           updateCloudAuthUI();
         }
+
+        supabaseClient.auth.onAuthStateChange(async (event, session) => {
+          currentCloudUser = session?.user || null;
+          updateCloudAuthUI();
+          if (event === 'SIGNED_IN' && currentCloudUser) {
+            await syncOnLogin();
+          }
+        });
       }
     }
 
-    bootstrapApp();
+    bootstrapStudio();
   </script>
 </body>
 </html>
