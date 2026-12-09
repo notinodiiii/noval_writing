@@ -649,29 +649,35 @@
     /* 角色編輯器整齊排版（左照片框 + 右對齊欄位 + 下方自定欄位） */
     .char-editor-top-grid {
       display: grid;
-      grid-template-columns: 230px minmax(0, 1fr);
-      gap: 18px;
+      grid-template-columns: 236px minmax(0, 1fr);
+      gap: 20px;
       align-items: start;
     }
 
     .char-photo-box {
-      background: var(--bg-sidebar);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: #ece3cf;
+      border: 1px solid #d5c7ac;
+      border-radius: 14px;
       padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      box-shadow: 0 2px 8px rgba(41, 36, 30, 0.06);
+    }
+
+    body.dark-mode .char-photo-box {
+      background: var(--bg-sidebar);
+      border-color: var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
 
     .char-photo-preview {
       width: 100%;
       aspect-ratio: 3 / 4;
-      min-height: 220px;
-      max-height: 290px;
-      border-radius: 8px;
-      border: 1.5px dashed var(--border);
-      background: var(--bg-main);
+      min-height: 235px;
+      max-height: 315px;
+      border-radius: 10px;
+      background: #f5efe2;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -684,21 +690,69 @@
       gap: 4px;
     }
 
+    body.dark-mode .char-photo-preview {
+      background: var(--bg-main);
+    }
+
     .char-photo-preview img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      border-radius: 10px;
+    }
+
+    .char-photo-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+    }
+
+    .char-photo-btn {
+      background: #fbf7ee;
+      border: 1px solid #d5c7ac;
+      color: #29241e;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .char-photo-btn:hover {
+      background: #f3ecdc;
+      border-color: #bfa986;
+    }
+
+    body.dark-mode .char-photo-btn {
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .char-photo-url-input {
+      width: 100%;
+      background: #f7f2e7 !important;
+      border: 1px solid #d5c7ac !important;
+      border-radius: 8px !important;
+      padding: 6px 9px !important;
+      font-size: 0.78rem !important;
+      color: var(--text-muted) !important;
+    }
+
+    body.dark-mode .char-photo-url-input {
+      background: var(--bg-main) !important;
+      border-color: var(--border) !important;
+      color: var(--text-muted) !important;
     }
 
     .char-form-rows {
       display: flex;
       flex-direction: column;
       gap: 9px;
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
+      padding: 4px 0;
     }
 
     .char-aligned-row {
@@ -725,10 +779,7 @@
     }
 
     .char-custom-section {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
+      padding: 6px 0 2px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1376,26 +1427,40 @@
                 <input type="hidden" id="edit-char-id" />
 
                 <div class="char-editor-top-grid">
-                  <!-- 左側：角色照片框 -->
+                  <!-- 左側：角色照片框（柔和外框 + 圓角圖 + 橫排按鈕 + 網址列） -->
                   <div class="char-photo-box">
                     <div class="char-photo-preview" id="char-photo-preview">
                       <span>🖼️</span>
                       <span>角色照片</span>
                     </div>
                     <input type="file" id="char-avatar-file" accept="image/*" style="display:none" onchange="uploadCharAvatar(event)" />
-                    <div style="display:flex; gap:6px;">
-                      <button type="button" class="icon-btn" style="flex:1;" id="btn-upload-char-avatar" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
-                      <button type="button" class="icon-btn" onclick="clearCharAvatar()">清除</button>
+                    <div class="char-photo-actions">
+                      <button type="button" class="char-photo-btn" id="btn-upload-char-avatar" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
+                      <button type="button" class="char-photo-btn" onclick="clearCharAvatar()">清除</button>
                     </div>
-                    <input type="text" id="char-avatar-url" placeholder="圖片網址或自動壓縮連結..." oninput="syncCharPhotoPreview()" style="width:100%; font-size:0.78rem;" />
+                    <input type="text" id="char-avatar-url" class="char-photo-url-input" placeholder="圖片網址或自動壓縮連結..." oninput="syncCharPhotoPreview()" />
                   </div>
 
-                  <!-- 右側：整齊對齊基本欄位 -->
+                  <!-- 右側：按指定順序排列欄位 -->
                   <div class="char-form-rows">
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-name">姓名：</label>
+                      <label class="char-aligned-label" for="char-name">角色姓名：</label>
                       <div class="char-aligned-control">
                         <input type="text" id="char-name" placeholder="例如：角色 A" style="flex:1;" />
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="char-gender">性別：</label>
+                      <div class="char-aligned-control">
+                        <input type="text" id="char-gender" placeholder="例如：男／女／未知" style="flex:1;" />
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="char-age">年齡：</label>
+                      <div class="char-aligned-control">
+                        <input type="text" id="char-age" placeholder="例如：18 歲／不詳" style="flex:1;" />
                       </div>
                     </div>
 
@@ -1407,9 +1472,9 @@
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-gender">性別：</label>
+                      <label class="char-aligned-label" for="char-personality">性格：</label>
                       <div class="char-aligned-control">
-                        <input type="text" id="char-gender" placeholder="例如：男／女／未知" style="flex:1;" />
+                        <input type="text" id="char-personality" placeholder="例如：冷靜克制，行動前先算後果" style="flex:1;" />
                       </div>
                     </div>
 
@@ -1437,7 +1502,7 @@
                   </div>
                 </div>
 
-                <!-- 下方：自定欄位區塊 -->
+                <!-- 下方：自定欄位區塊（無外框） -->
                 <div class="char-custom-section">
                   <div style="display:flex; justify-content:space-between; align-items:center;">
                     <label style="font-size:0.88rem; font-weight:700; color:var(--accent);">自定欄位（可拖曳左側 ⋮⋮ 排序）</label>
@@ -1892,7 +1957,6 @@
       }
     }
 
-    // 圖片壓縮 helper（將大圖壓縮成輕量 WebP Blob，避免塞爆 Storage 或 IndexedDB）
     function compressImageToBlob(file, maxWidth = 1200, quality = 0.82) {
       return new Promise((resolve, reject) => {
         const img = new Image();
@@ -1936,7 +2000,6 @@
       });
     }
 
-    // 上載圖片：已登入時上傳 Supabase Storage 並回傳公開 URL；未登入時轉壓縮 DataURL 存 IndexedDB
     async function uploadCompressedMedia(file, folderTag = 'misc', maxWidth = 1200) {
       const compressedBlob = await compressImageToBlob(file, maxWidth, 0.82);
 
@@ -2044,7 +2107,7 @@
         {
           id: 's_default',
           name: '預設奇幻系列',
-          defaultFieldLabels: ['性格', '背景'],
+          defaultFieldLabels: ['背景'],
           factions: [
             { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', background: '不受宗門或國度約束嘅散修、旅人與自由佣兵。', fields: [] },
             { id: 'f_dawn', name: '晨曦教團', color: '#d97706', background: '信奉日耀秩序嘅古老組織，駐守中州與各大城邦。', fields: [{ label: '駐地', value: '青陽聖殿' }] },
@@ -2063,13 +2126,15 @@
             {
               id: 'ch1',
               name: '角色 A',
+              gender: '男',
+              age: '19 歲',
               role: '核心主角',
+              personality: '冷靜克制，行動前先算後果',
               factionId: 'f_dawn',
               bookIds: ['b_default'],
               color: '#d97706',
               avatar: '',
               fields: [
-                { label: '性格', value: '冷靜克制，行動前先算後果' },
                 { label: '背景', value: '持有半塊殘缺密鑰' }
               ],
               x: 420,
@@ -2078,13 +2143,15 @@
             {
               id: 'ch2',
               name: '角色 B',
+              gender: '女',
+              age: '21 歲',
               role: '關鍵對手／盟友',
+              personality: '鋒芒畢露，重承諾',
               factionId: 'f_shadow',
               bookIds: ['b_default'],
               color: '#db2777',
               avatar: '',
               fields: [
-                { label: '性格', value: '鋒芒畢露，重承諾' },
                 { label: '背景', value: '查明舊案真相' }
               ],
               x: 780,
@@ -2234,7 +2301,6 @@
       showNotice('已登出雲端帳號');
     }
 
-    // 登入後自動比對雲端與本機資料
     async function syncOnLogin() {
       if (!supabaseClient || !currentCloudUser) return;
       updateSaveBadge('雲端同步中...', '#d97706');
@@ -2623,7 +2689,7 @@
 
     function getCurrentSeries() {
       const s = state.series.find(item => item.id === state.activeSeriesId) || state.series[0];
-      if (!s.defaultFieldLabels) s.defaultFieldLabels = ['性格', '背景'];
+      if (!s.defaultFieldLabels) s.defaultFieldLabels = ['背景'];
       if (!s.factions) s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', background: '', fields: [] }];
       s.factions.forEach(f => {
         if (!Array.isArray(f.fields)) f.fields = [];
@@ -2929,7 +2995,7 @@
         const newS = {
           id: 's_' + Date.now(),
           name,
-          defaultFieldLabels: ['性格', '背景'],
+          defaultFieldLabels: ['背景'],
           factions: [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', background: '', fields: [] }],
           books: [{
             id: 'b_' + Date.now(),
@@ -3155,6 +3221,12 @@
             ? `<div style="width:100%; height:105px; border-radius:6px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover;" /></div>`
             : '';
 
+          const metaLines = [
+            c.gender ? `<div class="compact-field-line"><span class="compact-field-label">性別:</span><span>${escapeHtml(c.gender)}</span></div>` : '',
+            c.age ? `<div class="compact-field-line"><span class="compact-field-label">年齡:</span><span>${escapeHtml(c.age)}</span></div>` : '',
+            c.personality ? `<div class="compact-field-line"><span class="compact-field-label">性格:</span><span>${escapeHtml(c.personality)}</span></div>` : ''
+          ].join('');
+
           const fieldsHtml = (c.fields || []).map(f => `
             <div class="compact-field-line">
               <span class="compact-field-label">${escapeHtml(f.label || '欄位')}:</span><span>${escapeHtml(f.value || '無')}</span>
@@ -3184,6 +3256,7 @@
                   </div>
                 </div>
               </div>
+              ${metaLines}
               ${fieldsHtml}
               <div style="background:var(--bg-sidebar); padding:6px 8px; border-radius:5px; font-size:0.75rem; line-height:1.45; word-break:break-word;">
                 <strong>關係：</strong><br>${related}
@@ -3344,9 +3417,11 @@
             </div>
           `).join('');
 
-        const genderLineHtml = c.gender
-          ? `<div class="compact-field-line"><span class="compact-field-label">性別:</span><span>${escapeHtml(c.gender)}</span></div>`
-          : '';
+        const metaLinesHtml = [
+          c.gender ? `<div class="compact-field-line"><span class="compact-field-label">性別:</span><span>${escapeHtml(c.gender)}</span></div>` : '',
+          c.age ? `<div class="compact-field-line"><span class="compact-field-label">年齡:</span><span>${escapeHtml(c.age)}</span></div>` : '',
+          c.personality ? `<div class="compact-field-line"><span class="compact-field-label">性格:</span><span>${escapeHtml(c.personality)}</span></div>` : ''
+        ].join('');
 
         const card = document.createElement('div');
         card.className = 'char-card';
@@ -3367,7 +3442,7 @@
               <button class="icon-btn" title="編輯角色" onclick="openInlineCharEditor('${c.id}', 'characters')">✎</button>
               <button class="icon-btn danger" title="刪除角色" onclick="deleteCharacter('${c.id}')">✕</button>
             </div>
-            ${genderLineHtml}
+            ${metaLinesHtml}
             ${fieldsHtml}
           </div>
         `;
@@ -3488,7 +3563,7 @@
       const container = document.getElementById('dynamic-fields-container');
       const row = document.createElement('div');
       row.className = 'dynamic-field-editor';
-      bindDraggableFieldRow(row, 'dyn-label', 'dyn-value', '欄位名（如：性格/背景）', 135);
+      bindDraggableFieldRow(row, 'dyn-label', 'dyn-value', '欄位名（如：背景）', 135);
       row.querySelector('.dyn-label').value = label;
       const ta = row.querySelector('.dyn-value');
       ta.value = value;
@@ -3516,8 +3591,10 @@
         document.getElementById('inline-char-editor-title').textContent = `編輯角色卡：${c.name}`;
         document.getElementById('edit-char-id').value = c.id;
         document.getElementById('char-name').value = c.name;
-        document.getElementById('char-role').value = c.role || '';
         document.getElementById('char-gender').value = c.gender || '';
+        document.getElementById('char-age').value = c.age || '';
+        document.getElementById('char-role').value = c.role || '';
+        document.getElementById('char-personality').value = c.personality || '';
         populateCharEditorControls(c.factionId || 'f_none', normalizeCharacterBooks(c, s));
         colorInput.value = faction ? faction.color : (c.color || '#7c3aed');
         document.getElementById('char-avatar-url').value = c.avatar || '';
@@ -3527,15 +3604,17 @@
         document.getElementById('inline-char-editor-title').textContent = '新增角色卡';
         document.getElementById('edit-char-id').value = '';
         document.getElementById('char-name').value = '';
-        document.getElementById('char-role').value = '';
         document.getElementById('char-gender').value = '';
+        document.getElementById('char-age').value = '';
+        document.getElementById('char-role').value = '';
+        document.getElementById('char-personality').value = '';
         const defaultBooks = state.activeBookId ? [state.activeBookId] : (s.books[0] ? [s.books[0].id] : []);
         populateCharEditorControls('f_none', defaultBooks);
         const defF = getFactionById('f_none');
         colorInput.value = defF ? defF.color : '#7c3aed';
         document.getElementById('char-avatar-url').value = '';
         syncCharPhotoPreview();
-        (s.defaultFieldLabels || ['性格', '背景']).forEach(lbl => addDynamicFieldRow(lbl, ''));
+        (s.defaultFieldLabels || ['背景']).forEach(lbl => addDynamicFieldRow(lbl, ''));
       }
 
       panel.classList.add('open');
@@ -3586,14 +3665,18 @@
         const fallbackColor = document.getElementById('char-color')?.value || '#7c3aed';
         const color = faction ? faction.color : fallbackColor;
         const avatar = (document.getElementById('char-avatar-url')?.value || '').trim();
-        const role = (document.getElementById('char-role')?.value || '').trim();
         const gender = (document.getElementById('char-gender')?.value || '').trim();
+        const age = (document.getElementById('char-age')?.value || '').trim();
+        const role = (document.getElementById('char-role')?.value || '').trim();
+        const personality = (document.getElementById('char-personality')?.value || '').trim();
         const editId = (document.getElementById('edit-char-id')?.value || '').trim();
 
         const payload = {
           name,
-          role,
           gender,
+          age,
+          role,
+          personality,
           factionId,
           bookIds,
           color,
@@ -3939,6 +4022,12 @@
         ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
         : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
+      const metaBlock = [
+        c.gender ? `<div class="compact-field-line" style="background:var(--bg-card); padding:7px 9px; border-radius:6px;"><span class="compact-field-label">性別:</span><span>${escapeHtml(c.gender)}</span></div>` : '',
+        c.age ? `<div class="compact-field-line" style="background:var(--bg-card); padding:7px 9px; border-radius:6px;"><span class="compact-field-label">年齡:</span><span>${escapeHtml(c.age)}</span></div>` : '',
+        c.personality ? `<div class="compact-field-line" style="background:var(--bg-card); padding:7px 9px; border-radius:6px;"><span class="compact-field-label">性格:</span><span>${escapeHtml(c.personality)}</span></div>` : ''
+      ].join('');
+
       const fieldsBlock = (c.fields || []).map(f => `
         <div class="compact-field-line" style="background:var(--bg-card); padding:7px 9px; border-radius:6px;">
           <span class="compact-field-label">${escapeHtml(f.label || '欄位')}:</span><span>${escapeHtml(f.value || '無')}</span>
@@ -3968,6 +4057,7 @@
             </div>
           </div>
         </div>
+        ${metaBlock}
         ${fieldsBlock}
         <div style="background:var(--bg-card); padding:8px 10px; border-radius:6px; font-size:0.82rem; line-height:1.5; word-break:break-word;">
           <strong>人際關係網：</strong><br>${related}
