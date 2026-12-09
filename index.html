@@ -1597,7 +1597,12 @@
                     <div class="char-aligned-row">
                       <label class="char-aligned-label" for="char-gender">性別：</label>
                       <div class="char-aligned-control">
-                        <input type="text" id="char-gender" placeholder="例如：男／女／未知" style="flex:1;" />
+                        <select id="char-gender" style="flex:1;">
+                          <option value="">未設定</option>
+                          <option value="男">♂️ 男</option>
+                          <option value="女">♀️ 女</option>
+                          <option value="未知／其他">⚧️ 未知／其他</option>
+                        </select>
                       </div>
                     </div>
 
@@ -2761,6 +2766,15 @@
       if (status === 'injured') return { key: 'injured', label: '🩹 受傷', bg: 'rgba(234, 88, 12, 0.16)', color: '#ea580c' };
       if (status === 'unknown') return { key: 'unknown', label: '❓ 失蹤／未知', bg: 'rgba(107, 114, 128, 0.16)', color: 'var(--text-muted)' };
       return { key: 'alive', label: '🟢 存活', bg: 'rgba(5, 150, 105, 0.15)', color: '#059669' };
+    }
+
+    function normalizeCharacterGenderValue(rawGender) {
+      const g = String(rawGender || '').trim();
+      if (!g) return '';
+      if (g === '男' || g === '女' || g === '未知／其他') return g;
+      if (/女|雌|female|woman|girl/i.test(g)) return '女';
+      if (/男|雄|male|man|boy/i.test(g)) return '男';
+      return '未知／其他';
     }
 
     function applySavedColumnWidths() {
@@ -4236,7 +4250,7 @@
         document.getElementById('char-name').value = c.name;
         document.getElementById('char-stance').value = ['ally', 'enemy', 'neutral'].includes(c.stance) ? c.stance : 'neutral';
         document.getElementById('char-status').value = ['alive', 'injured', 'dead', 'unknown'].includes(c.status) ? c.status : 'alive';
-        document.getElementById('char-gender').value = c.gender || '';
+        document.getElementById('char-gender').value = normalizeCharacterGenderValue(c.gender);
         document.getElementById('char-age').value = c.age || '';
         document.getElementById('char-role').value = c.role || '';
         document.getElementById('char-personality').value = c.personality || '';
