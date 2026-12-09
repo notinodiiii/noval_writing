@@ -1063,6 +1063,13 @@
       height: 34px;
       flex-shrink: 0;
     }
+    .dynamic-field-editor textarea.dyn-value,
+    .dynamic-field-editor textarea.fac-dyn-value {
+      min-height: 34px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
     .dynamic-field-editor button.icon-btn.danger {
       height: 34px;
       flex-shrink: 0;
@@ -1385,7 +1392,7 @@
 
                 <div class="field-group">
                   <label class="field-label" for="faction-bg-input">背景：</label>
-                  <textarea id="faction-bg-input" rows="3" placeholder="填寫組織背景、理念、勢力範圍或歷史..." style="font-size:0.85rem; line-height:1.45; resize:none;"></textarea>
+                  <textarea id="faction-bg-input" rows="2" oninput="autoGrowTextarea(this)" placeholder="填寫組織背景、理念、勢力範圍或歷史..." style="font-size:0.85rem; line-height:1.45; resize:none; overflow:hidden; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;"></textarea>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -2331,7 +2338,7 @@
       row.innerHTML = `
         <span class="field-drag-handle" title="拖曳調整欄位順序">⋮⋮</span>
         <input type="text" class="${labelClass}" placeholder="${escapeAttr(labelPlaceholder)}" style="width: ${labelWidth}px; font-size: 0.85rem;" />
-        <textarea class="${valueClass}" rows="1" placeholder="內容..." oninput="autoGrowTextarea(this)" style="flex: 1; font-size: 0.85rem; line-height: 1.4; resize: none; overflow: hidden;"></textarea>
+        <textarea class="${valueClass}" rows="1" placeholder="內容..." oninput="autoGrowTextarea(this)" style="flex: 1; font-size: 0.85rem; line-height: 1.45; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;"></textarea>
         <button type="button" class="icon-btn danger" onclick="this.parentElement.remove()">✕</button>
       `;
 
@@ -2376,6 +2383,7 @@
           });
         }
         draggedFieldRow = null;
+        autoGrowAllEditors();
       });
     }
 
@@ -2574,11 +2582,39 @@
       document.getElementById('edit-faction-id').value = '';
       document.getElementById('faction-name-input').value = '';
       document.getElementById('faction-color-input').value = '#6366f1';
-      document.getElementById('faction-bg-input').value = '';
+      const bgEl = document.getElementById('faction-bg-input');
+      bgEl.value = '';
       document.getElementById('faction-dynamic-fields').innerHTML = '';
       addFactionFieldRow('', '');
       renderFactionsPage();
+      expandEditorTextareasAfterRender(['faction-form', 'faction-bg-input', 'faction-dynamic-fields']);
       document.getElementById('faction-name-input').focus();
+    }
+
+    function openFactionFormForEdit(factionId) {
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === 'factions'));
+      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === 'view-factions'));
+
+      const f = getFactionById(factionId);
+      if (!f) return;
+      isFactionEditorOpen = true;
+      activeFactionEditId = f.id;
+      document.getElementById('faction-editor-heading').textContent = `編輯組織：${f.name}`;
+      document.getElementById('edit-faction-id').value = f.id;
+      document.getElementById('faction-name-input').value = f.name;
+      document.getElementById('faction-color-input').value = f.color || '#6366f1';
+      const bgEl = document.getElementById('faction-bg-input');
+      bgEl.value = f.background || '';
+
+      const dynWrap = document.getElementById('faction-dynamic-fields');
+      dynWrap.innerHTML = '';
+      if (Array.isArray(f.fields) && f.fields.length) {
+        f.fields.forEach(item => addFactionFieldRow(item.label, item.value));
+      } else {
+        addFactionFieldRow('', '');
+      }
+      renderFactionsPage();
+      expandEditorTextareasAfterRender(['faction-form', 'faction-bg-input', 'faction-dynamic-fields']);
     }
 
     function openFactionFormForEdit(factionId) {
@@ -3302,8 +3338,26 @@
     }
 
     function autoGrowTextarea(el) {
+      if (!el) return;
       el.style.height = 'auto';
-      el.style.height = Math.max(34, el.scrollHeight) + 'px';
+      const minH = el.id === 'faction-bg-input' ? 56 : 34;
+      el.style.height = Math.max(minH, el.scrollHeight) + 2 + 'px';
+    }
+
+    function autoGrowAllEditors(scopeIds = ['inline-char-editor', 'faction-form']) {
+      scopeIds.forEach(id => {
+        const root = document.getElementById(id);
+        if (!root) return;
+        root.querySelectorAll('textarea').forEach(ta => autoGrowTextarea(ta));
+      });
+    }
+
+    function expandEditorTextareasAfterRender(scopeIds = ['inline-char-editor', 'faction-form']) {
+      autoGrowAllEditors(scopeIds);
+      requestAnimationFrame(() => {
+        autoGrowAllEditors(scopeIds);
+        setTimeout(() => autoGrowAllEditors(scopeIds), 0);
+      });
     }
 
     function addDynamicFieldRow(label = '', value = '') {
@@ -3359,6 +3413,7 @@
       panel.classList.add('open');
       syncCharacterEditorLayoutState();
       renderCharacterRightPickerList(s);
+      expandEditorTextareasAfterRender(['inline-char-editor', 'dynamic-fields-container']);
       document.getElementById('char-name').focus();
     }
 
@@ -4552,6 +4607,7 @@
         resizingRightCol.el.style.width = `${nextW}px`;
         if (!state.columnWidths) state.columnWidths = {};
         state.columnWidths[resizingRightCol.stateKey] = nextW;
+        autoGrowAllEditors();
         return;
       }
 
