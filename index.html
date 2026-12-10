@@ -1020,6 +1020,34 @@
       box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.05) !important;
       padding: 4px;
     }
+    .faction-emblem-circle.has-uploaded-square {
+      flex: 1 !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 4px !important;
+      border-radius: 10px;
+      border: 1px solid rgba(128, 128, 128, 0.22) !important;
+      background: rgba(128, 128, 128, 0.06) !important;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.05) !important;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+    }
+    .faction-emblem-circle.has-uploaded-square.dragging-emblem {
+      cursor: grabbing;
+    }
+    .faction-emblem-circle.has-uploaded-square img {
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 7px;
+      object-fit: cover !important;
+      filter: none !important;
+      pointer-events: none;
+      user-select: none;
+    }
     .faction-emblem-circle img,
     .faction-emblem-circle svg {
       width: 100%;
@@ -1048,12 +1076,13 @@
     /* 勢力檔案主頁新卡片版面（對齊參考截圖） */
     .orgs-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      align-items: stretch;
     }
     @media (min-width: 1200px) {
       .orgs-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
 
@@ -1061,10 +1090,12 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 14px 14px;
+      padding: 12px 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      position: relative;
+      height: 100%;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
       transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
     }
@@ -1072,39 +1103,64 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
     }
 
-    .org-card-top-actions {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .org-card-emblem-frame {
-      background: var(--bg-sidebar);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 12px 10px;
+    .org-card-top-wrap {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      padding-top: 6px;
     }
 
-    .org-card-emblem-stage {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      max-height: 185px;
-      border-radius: 10px;
-      background: var(--bg-main);
+    .org-card-floating-actions {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .org-card-floating-actions .icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-sidebar);
       border: 1px solid var(--border);
+      border-radius: 5px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .org-card-floating-actions .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .org-card-floating-actions .icon-btn.danger:hover {
+      background: rgba(220, 38, 38, 0.12);
+      border-color: var(--danger);
+    }
+
+    .org-card-emblem-visual {
+      width: 148px;
+      height: 148px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
-      overflow: hidden;
+      overflow: visible;
+      position: relative;
     }
 
-    .org-card-emblem-stage img {
+    .org-card-emblem-visual img {
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -1112,9 +1168,39 @@
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18));
     }
 
+    .org-card-emblem-visual.has-uploaded-square {
+      width: 148px;
+      height: 148px;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: rgba(128, 128, 128, 0.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      cursor: grab;
+      user-select: none;
+    }
+    .org-card-emblem-visual.has-uploaded-square.dragging-emblem {
+      cursor: grabbing;
+    }
+    .org-card-emblem-visual.has-uploaded-square img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: none;
+      pointer-events: none;
+      user-select: none;
+    }
+    .org-card-emblem-visual.has-uploaded-square:hover .char-banner-drag-hint,
+    .org-card-emblem-visual.has-uploaded-square.dragging-emblem .char-banner-drag-hint,
+    .faction-emblem-circle.has-uploaded-square:hover .char-banner-drag-hint,
+    .faction-emblem-circle.has-uploaded-square.dragging-emblem .char-banner-drag-hint {
+      opacity: 1;
+    }
+
     .org-card-glyph-circle {
-      width: 112px;
-      height: 112px;
+      width: 116px;
+      height: 116px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -1127,29 +1213,41 @@
     }
 
     .org-card-name-plate {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 14px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 2px 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       font-weight: 800;
       font-size: 0.96rem;
       max-width: 100%;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      box-shadow: none;
     }
 
     .org-card-details-box {
-      background: var(--bg-sidebar);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 2px 4px 0;
       display: flex;
       flex-direction: column;
       gap: 5px;
       flex: 1;
+    }
+
+    .org-card-members-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      align-content: flex-start;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+      min-height: 34px;
+      border-top: 1px dashed var(--border);
     }
 
     .member-link-btn {
@@ -1583,7 +1681,7 @@
       <div class="landing-stats-grid" id="landing-stats-grid"></div>
 
       <div class="landing-actions">
-        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB · 登入後手機與電腦自動同步</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB • 登入後手機與電腦自動同步</span>
         <button class="btn-primary-lg" onclick="enterWorkspace()">🚀 進入創作工作台</button>
       </div>
     </div>
@@ -1640,7 +1738,7 @@
       <div class="series-box">
         <div class="series-label">
           <span>當前小說系列</span>
-          <span id="series-stats">1 本書 · 2 角色</span>
+          <span id="series-stats">1 本書 • 2 角色</span>
         </div>
         <div class="series-row">
           <select id="series-select" class="series-select" onchange="switchSeries(this.value)"></select>
@@ -1840,6 +1938,7 @@
 
                 <!-- 下方：自定欄位區塊 -->
                 <div class="char-custom-section" id="char-custom-section" style="display:none;">
+                  <div style="font-size:0.9rem; font-weight:700; color:var(--accent);">其他資料</div>
                   <div id="dynamic-fields-container" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
 
@@ -1897,7 +1996,7 @@
               <div class="panel-header">
                 <div>
                   <h2 style="font-size: 1.24rem;">🏷️ 勢力檔案與背景設定</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">檢視現有勢力圖徽、理念與成員；撳勢力嘅「✎」或「＋ 新增勢力」進入編輯視圖</p>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">檢視現有勢力圖徽、理念與成員；自訂上傳圖片自動裁為正方形並可直接拖曳調整位置</p>
                 </div>
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openFactionFormForCreate()">＋ 新增勢力</button>
               </div>
@@ -1925,13 +2024,15 @@
                           <line x1="14" y1="11" x2="14" y2="17"></line>
                         </svg>
                       </button>
-                      <div class="faction-emblem-circle" id="faction-emblem-circle" style="background:#6366f1;">勢</div>
+                      <div class="faction-emblem-circle" id="faction-emblem-circle" style="background:#6366f1;" onmousedown="startFactionEditorEmblemDrag(event)">勢</div>
                       <div id="faction-preview-name" style="font-weight:800; font-size:0.95rem; word-break:break-word; color:var(--text-main);">未命名勢力</div>
                     </div>
                     <input type="file" id="faction-emblem-file" accept="image/*" style="display:none" onchange="uploadFactionEmblem(event)" />
                     <input type="hidden" id="faction-emblem-url" value="" />
                     <input type="hidden" id="faction-emblem-preset" value="-1" />
                     <input type="hidden" id="faction-emblem-style" value="ancient" />
+                    <input type="hidden" id="faction-emblem-pos-x" value="50" />
+                    <input type="hidden" id="faction-emblem-pos-y" value="50" />
                     <div id="faction-preset-switcher-row" style="display:grid; grid-template-columns: 34px 1fr 34px; gap:5px; align-items:center;">
                       <button type="button" id="btn-faction-emblem-prev" class="char-photo-btn" style="padding:5px 0; font-size:0.8rem;" title="上一款風格預設圖徽" onclick="cycleFactionEmblemPreset(-1)">◀</button>
                       <button type="button" class="char-photo-btn" id="btn-upload-faction-emblem" style="width:100%; padding:5px 8px; font-size:0.78rem;" title="上傳自訂勢力圖徽圖片" onclick="document.getElementById('faction-emblem-file').click()">📁 上傳圖片</button>
@@ -1988,9 +2089,16 @@
                     </div>
 
                     <div class="char-aligned-row" style="align-items:flex-start;">
+                      <label class="char-aligned-label" style="padding-top:6px;">所屬書目：</label>
+                      <div class="char-aligned-control" style="flex:1;">
+                        <div id="faction-books-checkboxes" class="book-checkbox-list" style="width:100%;"></div>
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row" style="align-items:flex-start;">
                       <label class="char-aligned-label" for="faction-bg-input" style="padding-top:6px;">背景簡介：</label>
                       <div class="char-aligned-control" style="flex:1;">
-                        <textarea id="faction-bg-input" rows="2" placeholder="輸入勢力起源、歷史沿革與現況..." style="width:100%; resize:vertical; line-height:1.45;" oninput="autoGrowTextarea(this)"></textarea>
+                        <textarea id="faction-bg-input" rows="3" placeholder="輸入勢力起源、歷史沿革與現況..." style="width:100%; height:78px; resize:none; line-height:1.45;"></textarea>
                       </div>
                     </div>
                   </div>
@@ -2014,6 +2122,7 @@
 
                 <!-- 下方：自定欄位區塊 -->
                 <div class="char-custom-section" id="faction-custom-section" style="display:none;">
+                  <div style="font-size:0.9rem; font-weight:700; color:var(--accent);">其他資料</div>
                   <div id="faction-dynamic-fields" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
 
@@ -2687,9 +2796,9 @@
           name: '預設奇幻系列',
           defaultFieldLabels: ['背景', '能力／武學'],
           factions: [
-            { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', leaderCharId: '', headquarters: '', territory: '', creed: '', background: '不隸屬於任何大型勢力的獨行者或自由冒險者。', emblemStyle: 'ancient', emblemPreset: -1, emblem: '', x: 320, y: 260, positions: [], fields: [] },
-            { id: 'f_dawn', name: '青陽劍宗', color: '#d97706', leader: '林清風', leaderCharId: 'ch_1', headquarters: '中州青陽山', territory: '中州三郡', creed: '以劍護道，匡扶蒼生', background: '傳承千年的正道劍修大派，鎮守中州靈脈。', emblemStyle: 'ancient', emblemPreset: 1, emblem: '', x: 560, y: 380, positions: [{ title: '首領', charId: 'ch_1', fallbackName: '' }], fields: [] },
-            { id: 'f_shadow', name: '歸墟暗閣', color: '#db2777', leader: '夜無痕', leaderCharId: 'ch_2', headquarters: '東海歸墟海眼', territory: '沿海暗市與情報網', creed: '萬物皆有價，情報即權柄', background: '游走於黑白兩道之間的神秘情報與刺客組織。', emblemStyle: 'ancient', emblemPreset: 2, emblem: '', x: 840, y: 340, positions: [{ title: '首領', charId: 'ch_2', fallbackName: '' }], fields: [] }
+            { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', leaderCharId: '', headquarters: '', territory: '', creed: '', background: '不隸屬於任何大型勢力的獨行者或自由冒險者。', emblemStyle: 'ancient', emblemPreset: -1, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 320, y: 260, positions: [], fields: [] },
+            { id: 'f_dawn', name: '青陽劍宗', color: '#d97706', leader: '林清風', leaderCharId: 'ch_1', headquarters: '中州青陽山', territory: '中州三郡', creed: '以劍護道，匡扶蒼生', background: '傳承千年的正道劍修大派，鎮守中州靈脈。', emblemStyle: 'ancient', emblemPreset: 1, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 560, y: 380, positions: [{ title: '首領', charId: 'ch_1', fallbackName: '' }], fields: [] },
+            { id: 'f_shadow', name: '歸墟暗閣', color: '#db2777', leader: '夜無痕', leaderCharId: 'ch_2', headquarters: '東海歸墟海眼', territory: '沿海暗市與情報網', creed: '萬物皆有價，情報即權柄', background: '游走於黑白兩道之間的神秘情報與刺客組織。', emblemStyle: 'ancient', emblemPreset: 2, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 840, y: 340, positions: [{ title: '首領', charId: 'ch_2', fallbackName: '' }], fields: [] }
           ],
           factionRelations: [
             { id: 'frel_1', from: 'f_dawn', to: 'f_shadow', dir: 'both', label: '明爭暗鬥' }
@@ -2849,7 +2958,7 @@
     let pinDragTotalDist = 0;
     let pinDragMoved = false;
 
-    // 欄寬拉伸與 Banner 拖曳狀態
+    // 欄寬拉伸與圖片拖曳狀態
     let resizingLeftSidebar = false;
     let leftSidebarStartMouseX = 0;
     let leftSidebarStartWidth = 300;
@@ -2863,6 +2972,502 @@
     let bannerDragStartPosY = 50;
     let bannerDragMoved = false;
 
+    let draggingFactionEmblem = null;
+    let emblemDragStartMouseX = 0;
+    let emblemDragStartMouseY = 0;
+    let emblemDragStartPosX = 50;
+    let emblemDragStartPosY = 50;
+    let emblemDragMoved = false;
+
+    // =========================================================================
+    // 3.1 基礎 UI 切換、儲存、雲端同步與通用輔助函式（修復啟動與互動）
+    // =========================================================================
+    let noticeTimer = null;
+    function showNotice(msg) {
+      const el = document.getElementById('inline-notice');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (noticeTimer) clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 3600);
+    }
+
+    function applyTheme() {
+      const isDark = Boolean(state.darkMode);
+      document.body.classList.toggle('dark-mode', isDark);
+      const btnLanding = document.getElementById('theme-toggle-landing');
+      const btnSidebar = document.getElementById('theme-toggle-sidebar');
+      if (btnLanding) btnLanding.textContent = isDark ? '☀️ 切換淺米色模式' : '🌙 切換夜間模式';
+      if (btnSidebar) btnSidebar.textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
+    }
+
+    function syncScreenVisibility() {
+      const landing = document.getElementById('landing-screen');
+      const shell = document.getElementById('app-shell');
+      const onLanding = Boolean(state.onLanding);
+      if (landing) landing.classList.toggle('hidden', !onLanding);
+      if (shell) shell.classList.toggle('active', onLanding === false);
+    }
+
+    function enterWorkspace() {
+      state.onLanding = false;
+      syncScreenVisibility();
+      saveState();
+      refreshAll();
+    }
+
+    function backToLanding() {
+      state.onLanding = true;
+      syncScreenVisibility();
+      saveState();
+      renderLanding();
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+      document.querySelectorAll('.view-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'view-' + viewName);
+      });
+
+      if (viewName === 'characters') renderCharactersSection();
+      else if (viewName === 'factions') renderFactionsPage();
+      else if (viewName === 'editor') loadChapterEditor();
+      else if (viewName === 'graph') renderRelationGraph();
+      else if (viewName === 'faction-graph') renderFactionRelationGraph();
+      else if (viewName === 'timeline') renderTimeline();
+      else if (viewName === 'map') renderMap();
+    }
+
+    function renderLanding() {
+      const s = getCurrentSeries();
+      const sel = document.getElementById('landing-series-select');
+      if (sel) {
+        sel.innerHTML = '';
+        state.series.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = item.name;
+          if (item.id === state.activeSeriesId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+
+      const statsGrid = document.getElementById('landing-stats-grid');
+      if (statsGrid) {
+        const totalChapters = (s.books || []).reduce((acc, b) => acc + (b.chapters?.length || 0), 0);
+        const totalWords = (s.books || []).reduce((acc, b) => {
+          return acc + (b.chapters || []).reduce((cAcc, ch) => cAcc + String(ch.content || '').replace(/\s+/g, '').length, 0);
+        }, 0);
+        const realFactions = (s.factions || []).filter(f => f.id !== 'f_none').length;
+
+        statsGrid.innerHTML = `
+          <div class="stat-box"><div class="stat-num">${(s.books || []).length}</div><div class="stat-lbl">系列書目（共 ${totalChapters} 章）</div></div>
+          <div class="stat-box"><div class="stat-num">${totalWords.toLocaleString()}</div><div class="stat-lbl">累計小說字數</div></div>
+          <div class="stat-box"><div class="stat-num">${(s.characters || []).length}</div><div class="stat-lbl">系列角色卡</div></div>
+          <div class="stat-box"><div class="stat-num">${realFactions}</div><div class="stat-lbl">勢力與組織檔案</div></div>
+        `;
+      }
+    }
+
+    function toggleInlineForm(formId, focusInputId = '') {
+      const el = document.getElementById(formId);
+      if (!el) return;
+      const willOpen = !el.classList.contains('open');
+      document.querySelectorAll('.inline-drawer-form').forEach(f => f.classList.remove('open'));
+      if (formId === 'series-form') {
+        seriesFormMode = 'create';
+        const inp = document.getElementById('new-series-name');
+        if (inp) inp.value = '';
+      }
+      if (willOpen) {
+        el.classList.add('open');
+        if (focusInputId) {
+          const focusEl = document.getElementById(focusInputId);
+          if (focusEl) focusEl.focus();
+        }
+      }
+    }
+
+    function closeInlineForm(formId) {
+      const el = document.getElementById(formId);
+      if (el) el.classList.remove('open');
+    }
+
+    function closeConfirmBar(barId) {
+      const el = document.getElementById(barId);
+      if (el) el.classList.remove('open');
+    }
+
+    function getDisplayGlyph(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return '無';
+      return Array.from(clean)[0] || '無';
+    }
+
+    function getStanceMeta(stance) {
+      const map = {
+        ally: { key: 'ally', label: '🤝 同伴' },
+        enemy: { key: 'enemy', label: '⚔️ 敵人' },
+        neutral: { key: 'neutral', label: '⚖️ 中立' }
+      };
+      return map[stance] || map.neutral;
+    }
+
+    function getStatusMeta(status) {
+      const map = {
+        alive: { key: 'alive', label: '🟢 存活', bg: 'rgba(5, 150, 105, 0.15)', color: '#059669' },
+        injured: { key: 'injured', label: '🩹 受傷', bg: 'rgba(234, 88, 12, 0.16)', color: '#ea580c' },
+        dead: { key: 'dead', label: '💀 死亡', bg: 'rgba(120, 120, 120, 0.22)', color: 'var(--text-muted)' },
+        unknown: { key: 'unknown', label: '❓ 未知', bg: 'rgba(107, 114, 128, 0.16)', color: 'var(--text-muted)' }
+      };
+      return map[status] || map.alive;
+    }
+
+    function normalizeCharacterGenderValue(g) {
+      const raw = String(g || '').trim();
+      if (!raw) return '';
+      if (raw === '男' || raw === '男性') return '男';
+      if (raw === '女' || raw === '女性') return '女';
+      return '未知／其他';
+    }
+
+    function normalizeCharacterBooks(c, s) {
+      if (Array.isArray(c.bookIds) && c.bookIds.length > 0) return c.bookIds;
+      if (c.bookId) return [c.bookId];
+      return s.books[0] ? [s.books[0].id] : [];
+    }
+
+    function syncCustomFieldsSectionVisibility(containerId, sectionId) {
+      const container = document.getElementById(containerId);
+      const section = document.getElementById(sectionId);
+      if (!container || !section) return;
+      const hasRows = container.querySelectorAll('.dynamic-field-editor').length > 0;
+      section.style.display = hasRows ? 'flex' : 'none';
+    }
+
+    let draggedFieldRow = null;
+    function bindDraggableFieldRow(row, labelClass, valueClass, placeholderText, labelWidth = 145, sectionId = '') {
+      row.draggable = true;
+      row.innerHTML = `
+        <span class="field-drag-handle" title="拖曳調整欄位先後順序" style="cursor:grab; user-select:none; color:var(--text-muted); padding:6px 4px; font-weight:700;">⋮⋮</span>
+        <input type="text" class="${labelClass}" placeholder="${escapeAttr(placeholderText)}" style="width:${labelWidth}px; font-size:0.83rem; font-weight:700;" />
+        <textarea class="${valueClass}" rows="1" placeholder="輸入內容..." style="flex:1; font-size:0.84rem; resize:none; line-height:1.45;"></textarea>
+        <button type="button" class="icon-btn danger" title="刪除此欄位">✕</button>
+      `;
+
+      const ta = row.querySelector(`.${valueClass}`);
+      if (ta) {
+        ta.addEventListener('input', () => autoGrowTextarea(ta));
+      }
+
+      const delBtn = row.querySelector('button.icon-btn.danger');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          const parent = row.parentElement;
+          row.remove();
+          if (parent && sectionId) {
+            syncCustomFieldsSectionVisibility(parent.id, sectionId);
+          }
+        });
+      }
+
+      row.addEventListener('dragstart', (e) => {
+        if (document.activeElement && (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT')) {
+          e.preventDefault();
+          return;
+        }
+        draggedFieldRow = row;
+        row.classList.add('dragging-field');
+        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+      });
+
+      row.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (!draggedFieldRow || draggedFieldRow === row || draggedFieldRow.parentElement !== row.parentElement) return;
+        const rect = row.getBoundingClientRect();
+        const isAfter = (e.clientY - rect.top) > rect.height / 2;
+        row.classList.toggle('drag-over-bottom', isAfter);
+        row.classList.toggle('drag-over-top', !isAfter);
+      });
+
+      row.addEventListener('dragleave', () => {
+        row.classList.remove('drag-over-top', 'drag-over-bottom');
+      });
+
+      row.addEventListener('drop', (e) => {
+        e.preventDefault();
+        row.classList.remove('drag-over-top', 'drag-over-bottom');
+        if (!draggedFieldRow || draggedFieldRow === row || draggedFieldRow.parentElement !== row.parentElement) return;
+        const rect = row.getBoundingClientRect();
+        const isAfter = (e.clientY - rect.top) > rect.height / 2;
+        if (isAfter) {
+          row.parentElement.insertBefore(draggedFieldRow, row.nextSibling);
+        } else {
+          row.parentElement.insertBefore(draggedFieldRow, row);
+        }
+      });
+
+      row.addEventListener('dragend', () => {
+        row.classList.remove('dragging-field', 'drag-over-top', 'drag-over-bottom');
+        draggedFieldRow = null;
+      });
+    }
+
+    function applySavedColumnWidths() {
+      const widths = state.columnWidths || {};
+      const sidebar = document.getElementById('main-sidebar');
+      if (sidebar && widths.leftSidebarWidth) {
+        sidebar.style.width = `${clamp(widths.leftSidebarWidth, 220, 520)}px`;
+      }
+      const rightCols = [
+        { id: 'char-right-picker-col', key: 'charPickerWidth', min: 220, max: 560 },
+        { id: 'faction-right-picker-col', key: 'factionPickerWidth', min: 220, max: 560 },
+        { id: 'editor-char-sidebar', key: 'editorCharWidth', min: 220, max: 560 },
+        { id: 'char-drawer', key: 'graphDrawerWidth', min: 250, max: 620 },
+        { id: 'faction-drawer', key: 'factionGraphDrawerWidth', min: 250, max: 620 }
+      ];
+      rightCols.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (el && widths[item.key]) {
+          el.style.width = `${clamp(widths[item.key], item.min, item.max)}px`;
+        }
+      });
+    }
+
+    function startLeftSidebarResize(e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const sidebar = document.getElementById('main-sidebar');
+      if (!sidebar) return;
+      resizingLeftSidebar = true;
+      leftSidebarStartMouseX = e.clientX;
+      leftSidebarStartWidth = sidebar.getBoundingClientRect().width;
+      e.currentTarget.classList.add('resizing');
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    }
+
+    function startRightColResize(e, colId, stateKey, minW, maxW) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const el = document.getElementById(colId);
+      if (!el) return;
+      resizingRightCol = { el, stateKey, minW, maxW, handle: e.currentTarget };
+      colResizeStartMouseX = e.clientX;
+      colResizeStartWidth = el.getBoundingClientRect().width;
+      e.currentTarget.classList.add('resizing');
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    }
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      idbSetState(state);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage 寫入略過（已存於 IndexedDB）：', e);
+      }
+
+      const badge = document.getElementById('save-badge');
+      if (badge) {
+        badge.textContent = currentCloudUser ? '同步中...' : '已儲存';
+      }
+
+      if (supabaseClient && currentCloudUser) {
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => {
+          pushStateToCloud(true);
+        }, 1200);
+      }
+    }
+
+    function updateCloudAuthUI() {
+      const isOnline = Boolean(currentCloudUser);
+      const email = currentCloudUser?.email || '';
+
+      const landingPill = document.getElementById('landing-cloud-pill');
+      const sidebarPill = document.getElementById('sidebar-cloud-pill');
+      if (landingPill) {
+        landingPill.textContent = isOnline ? '🟢 雲端即時同步中' : '本機大容量模式';
+        landingPill.classList.toggle('online', isOnline);
+      }
+      if (sidebarPill) {
+        sidebarPill.textContent = isOnline ? '🟢 已連線' : '本機模式';
+        sidebarPill.classList.toggle('online', isOnline);
+      }
+
+      const lOut = document.getElementById('landing-auth-logged-out');
+      const lIn = document.getElementById('landing-auth-logged-in');
+      const lUser = document.getElementById('landing-user-email');
+      if (lOut) lOut.style.display = isOnline ? 'none' : 'flex';
+      if (lIn) lIn.style.display = isOnline ? 'flex' : 'none';
+      if (lUser) lUser.textContent = email;
+
+      const sOut = document.getElementById('sidebar-auth-logged-out');
+      const sIn = document.getElementById('sidebar-auth-logged-in');
+      const sUser = document.getElementById('sidebar-user-email');
+      if (sOut) sOut.style.display = isOnline ? 'none' : 'flex';
+      if (sIn) sIn.style.display = isOnline ? 'flex' : 'none';
+      if (sUser) sUser.textContent = email;
+    }
+
+    function showAuthMsg(source, msg) {
+      if (source === 'landing') {
+        const el = document.getElementById('landing-auth-msg');
+        if (el) {
+          el.textContent = msg;
+          el.style.display = 'block';
+        }
+      }
+      showNotice(msg);
+    }
+
+    async function handleCloudLogin(source) {
+      if (!supabaseClient) {
+        showAuthMsg(source, '尚未載入 Supabase SDK');
+        return;
+      }
+      const email = document.getElementById(`${source}-auth-email`)?.value.trim() || '';
+      const password = document.getElementById(`${source}-auth-pass`)?.value || '';
+      if (!email || !password) {
+        showAuthMsg(source, '請輸入 Email 同密碼');
+        return;
+      }
+      showAuthMsg(source, '⏳ 正在登入雲端帳號...');
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        showAuthMsg(source, `登入失敗：${error.message}`);
+        return;
+      }
+      currentCloudUser = data.user;
+      updateCloudAuthUI();
+      showAuthMsg(source, '✅ 登入成功，正在同步雲端資料...');
+      await syncOnLogin();
+    }
+
+    async function handleCloudSignUp(source) {
+      if (!supabaseClient) {
+        showAuthMsg(source, '尚未載入 Supabase SDK');
+        return;
+      }
+      const email = document.getElementById(`${source}-auth-email`)?.value.trim() || '';
+      const password = document.getElementById(`${source}-auth-pass`)?.value || '';
+      if (!email || password.length < 6) {
+        showAuthMsg(source, '請輸入有效 Email 同至少 6 位數密碼');
+        return;
+      }
+      showAuthMsg(source, '⏳ 正在註冊帳號...');
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) {
+        showAuthMsg(source, `註冊失敗：${error.message}`);
+        return;
+      }
+      if (data?.user) {
+        currentCloudUser = data.user;
+        updateCloudAuthUI();
+        await pushStateToCloud(false);
+        showAuthMsg(source, '✅ 註冊並同步完成！');
+      } else {
+        showAuthMsg(source, '✅ 註冊成功，請檢查信箱驗證後登入');
+      }
+    }
+
+    async function handleCloudLogout() {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      currentCloudUser = null;
+      updateCloudAuthUI();
+      const badge = document.getElementById('save-badge');
+      if (badge) badge.textContent = '已儲存';
+      showNotice('已登出雲端帳號，切換為本機 IndexedDB 模式');
+    }
+
+    async function pushStateToCloud(silent = false) {
+      if (!supabaseClient || !currentCloudUser || isSyncingCloud) return;
+      isSyncingCloud = true;
+      const badge = document.getElementById('save-badge');
+      try {
+        const { error } = await supabaseClient
+          .from('user_studios')
+          .upsert({
+            user_id: currentCloudUser.id,
+            studio_data: state,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+
+        if (error) throw error;
+        if (badge) badge.textContent = '☁️ 已同步';
+        if (!silent) showNotice('☁️ 已成功將最新進度上傳至雲端！');
+      } catch (err) {
+        console.warn('雲端上傳失敗：', err);
+        if (badge) badge.textContent = '⚠️ 僅存本機';
+        if (!silent) showNotice(`雲端同步失敗：${err.message || '請檢查網絡或資料表權限'}`);
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    async function pullStateFromCloud(silent = false) {
+      if (!supabaseClient || !currentCloudUser) return false;
+      try {
+        const { data, error } = await supabaseClient
+          .from('user_studios')
+          .select('studio_data, updated_at')
+          .eq('user_id', currentCloudUser.id)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (data?.studio_data && Array.isArray(data.studio_data.series) && data.studio_data.series.length > 0) {
+          state = data.studio_data;
+          await idbSetState(state);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          await refreshAllPrivateMediaUrls(false);
+          applyTheme();
+          syncScreenVisibility();
+          refreshAll();
+          const badge = document.getElementById('save-badge');
+          if (badge) badge.textContent = '☁️ 已同步';
+          if (!silent) showNotice('⬇️ 已從雲端載入最新進度！');
+          return true;
+        }
+        return false;
+      } catch (err) {
+        console.warn('雲端拉取失敗：', err);
+        if (!silent) showNotice(`雲端拉取失敗：${err.message || '請稍後再試'}`);
+        return false;
+      }
+    }
+
+    async function syncOnLogin() {
+      const pulled = await pullStateFromCloud(true);
+      if (!pulled) {
+        await pushStateToCloud(true);
+      }
+    }
+
+    async function manualCloudPull() {
+      await pullStateFromCloud(false);
+    }
+
+    async function manualCloudPush() {
+      await pushStateToCloud(false);
+    }
+    // =========================================================================
+
     function getCurrentSeries() {
       if (!Array.isArray(state.series) || state.series.length === 0) {
         state.series = JSON.parse(JSON.stringify(defaultData.series));
@@ -2873,7 +3478,7 @@
         state.activeSeriesId = s.id;
       }
       if (!Array.isArray(s.factions) || s.factions.length === 0) {
-        s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', x: 360, y: 280, positions: [], fields: [] }];
+        s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', emblemPosX: 50, emblemPosY: 50, x: 360, y: 280, positions: [], fields: [] }];
       }
       if (!Array.isArray(s.factionRelations)) s.factionRelations = [];
       if (!Array.isArray(s.books) || s.books.length === 0) {
@@ -2915,6 +3520,12 @@
     }
 
     function getActiveBookStyleForFactionEditor() {
+      const s = getCurrentSeries();
+      const checkedBookIds = Array.from(document.querySelectorAll('.faction-book-checkbox:checked')).map(cb => cb.value);
+      for (const bid of checkedBookIds) {
+        const b = (s.books || []).find(item => item.id === bid);
+        if (b && b.style) return b.style;
+      }
       const curBook = getCurrentBook();
       if (curBook && ['ancient', 'modern', 'western', 'japanese'].includes(curBook.style)) {
         return curBook.style;
@@ -2922,467 +3533,120 @@
       return 'ancient';
     }
 
-    function getDisplayGlyph(name) {
-      const str = String(name || '').trim();
-      if (!str) return '角';
-      return Array.from(str)[0];
-    }
-
-    function getStanceMeta(stance) {
-      if (stance === 'ally') return { key: 'ally', label: '🤝 同伴' };
-      if (stance === 'enemy') return { key: 'enemy', label: '⚔️ 敵人' };
-      return { key: 'neutral', label: '⚖️ 中立' };
-    }
-
-    function getStatusMeta(status) {
-      if (status === 'injured') return { label: '🩹 受傷', bg: 'rgba(234, 88, 12, 0.15)', color: '#ea580c' };
-      if (status === 'dead') return { label: '💀 死亡', bg: 'rgba(120, 120, 120, 0.2)', color: 'var(--text-muted)' };
-      if (status === 'unknown') return { label: '❓ 未知', bg: 'rgba(107, 114, 128, 0.15)', color: 'var(--text-muted)' };
-      return { label: '🟢 存活', bg: 'rgba(5, 150, 105, 0.14)', color: '#059669' };
-    }
-
-    function normalizeCharacterBooks(c, s) {
-      if (Array.isArray(c.bookIds) && c.bookIds.length > 0) return c.bookIds;
-      if (c.bookId) return [c.bookId];
-      return s.books[0] ? [s.books[0].id] : [];
-    }
-
-    function normalizeCharacterGenderValue(g) {
-      const val = String(g || '').trim();
-      if (!val) return '';
-      if (val === '男' || val === '女' || val === '未知／其他') return val;
-      if (/女/.test(val)) return '女';
-      if (/男/.test(val)) return '男';
-      return '未知／其他';
-    }
-
-    let noticeTimer = null;
-    function showNotice(msg) {
-      const el = document.getElementById('inline-notice');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(noticeTimer);
-      noticeTimer = setTimeout(() => el.classList.remove('show'), 3200);
-    }
-
-    function saveState() {
-      const badge = document.getElementById('save-badge');
-      if (badge) badge.textContent = '儲存中...';
-      idbSetState(state);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('localStorage 容量已滿，已改用 IndexedDB 儲存');
-      }
-      if (badge) badge.textContent = '已儲存';
-
-      if (supabaseClient && currentCloudUser) {
-        clearTimeout(cloudSyncTimer);
-        cloudSyncTimer = setTimeout(() => {
-          pushStateToCloud(true);
-        }, 1200);
-      }
-    }
-
-    // --- 雲端同步與登入 ---
-    function setAuthMessage(msg, isError = false) {
-      const el = document.getElementById('landing-auth-msg');
-      if (!el) return;
-      el.style.display = msg ? 'block' : 'none';
-      el.style.color = isError ? 'var(--danger)' : 'var(--accent)';
-      el.textContent = msg;
-    }
-
-    function updateCloudAuthUI() {
-      const isOnline = Boolean(currentCloudUser);
-      const email = currentCloudUser?.email || '';
-
-      const lPill = document.getElementById('landing-cloud-pill');
-      const sPill = document.getElementById('sidebar-cloud-pill');
-      if (lPill) {
-        lPill.textContent = isOnline ? '☁️ 已連線雲端同步' : '本機大容量模式';
-        lPill.classList.toggle('online', isOnline);
-      }
-      if (sPill) {
-        sPill.textContent = isOnline ? '已同步' : '本機模式';
-        sPill.classList.toggle('online', isOnline);
-      }
-
-      const lOut = document.getElementById('landing-auth-logged-out');
-      const lIn = document.getElementById('landing-auth-logged-in');
-      const lEmail = document.getElementById('landing-user-email');
-      if (lOut) lOut.style.display = isOnline ? 'none' : 'flex';
-      if (lIn) lIn.style.display = isOnline ? 'flex' : 'none';
-      if (lEmail) lEmail.textContent = email;
-
-      const sOut = document.getElementById('sidebar-auth-logged-out');
-      const sIn = document.getElementById('sidebar-auth-logged-in');
-      const sEmail = document.getElementById('sidebar-user-email');
-      if (sOut) sOut.style.display = isOnline ? 'none' : 'flex';
-      if (sIn) sIn.style.display = isOnline ? 'flex' : 'none';
-      if (sEmail) sEmail.textContent = email;
-    }
-
-    async function handleCloudLogin(source) {
-      if (!supabaseClient) { showNotice('雲端服務未初始化'); return; }
-      const email = document.getElementById(`${source}-auth-email`)?.value.trim();
-      const password = document.getElementById(`${source}-auth-pass`)?.value;
-      if (!email || !password) { showNotice('請輸入 Email 與密碼'); return; }
-
-      setAuthMessage('正在登入雲端帳號...');
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        setAuthMessage(`登入失敗：${error.message}`, true);
-        showNotice(`登入失敗：${error.message}`);
-        return;
-      }
-      currentCloudUser = data.user;
-      updateCloudAuthUI();
-      setAuthMessage('登入成功，正在同步雲端資料...');
-      await syncOnLogin();
-      setAuthMessage('');
-      showNotice('已登入並完成雲端同步');
-    }
-
-    async function handleCloudSignUp(source) {
-      if (!supabaseClient) { showNotice('雲端服務未初始化'); return; }
-      const email = document.getElementById(`${source}-auth-email`)?.value.trim();
-      const password = document.getElementById(`${source}-auth-pass`)?.value;
-      if (!email || !password || password.length < 6) {
-        showNotice('請輸入有效 Email 與至少 6 位密碼');
-        return;
-      }
-
-      setAuthMessage('正在建立雲端帳號...');
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) {
-        setAuthMessage(`註冊失敗：${error.message}`, true);
-        showNotice(`註冊失敗：${error.message}`);
-        return;
-      }
-      if (data?.user) {
-        currentCloudUser = data.user;
-        updateCloudAuthUI();
-        await pushStateToCloud(true);
-        setAuthMessage('註冊成功！已建立你的專屬雲端資料庫');
-        showNotice('註冊成功並已上傳目前作品');
-      }
-    }
-
-    async function handleCloudLogout() {
-      if (!supabaseClient) return;
-      await supabaseClient.auth.signOut();
-      currentCloudUser = null;
-      updateCloudAuthUI();
-      showNotice('已登出雲端帳號（切換回本機模式）');
-    }
-
-    async function pushStateToCloud(silent = false) {
-      if (!supabaseClient || !currentCloudUser || isSyncingCloud) return;
-      isSyncingCloud = true;
-      try {
-        const payload = {
-          user_id: currentCloudUser.id,
-          studio_data: state,
-          updated_at: new Date().toISOString()
-        };
-        const { error } = await supabaseClient
-          .from('user_studios')
-          .upsert(payload, { onConflict: 'user_id' });
-        if (error) throw error;
-        if (!silent) showNotice('⬆️ 已成功上傳至雲端');
-      } catch (err) {
-        console.warn('雲端上傳失敗：', err);
-        if (!silent) showNotice(`雲端上傳失敗：${err.message || '請檢查網絡'}`);
-      } finally {
-        isSyncingCloud = false;
-      }
-    }
-
-    async function pullStateFromCloud(silent = false) {
-      if (!supabaseClient || !currentCloudUser) return false;
-      try {
-        const { data, error } = await supabaseClient
-          .from('user_studios')
-          .select('studio_data')
-          .eq('user_id', currentCloudUser.id)
-          .maybeSingle();
-        if (error) throw error;
-        if (data?.studio_data && Array.isArray(data.studio_data.series) && data.studio_data.series.length > 0) {
-          state = data.studio_data;
-          await idbSetState(state);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-          await refreshAllPrivateMediaUrls(false);
-          applyTheme();
-          syncScreenVisibility();
-          refreshAll();
-          if (!silent) showNotice('⬇️ 已從雲端載入最新進度');
-          return true;
-        }
-        return false;
-      } catch (err) {
-        console.warn('雲端拉取失敗：', err);
-        if (!silent) showNotice(`雲端拉取失敗：${err.message || '請檢查網絡'}`);
-        return false;
-      }
-    }
-
-    async function syncOnLogin() {
-      const pulled = await pullStateFromCloud(true);
-      if (!pulled) {
-        await pushStateToCloud(true);
-      }
-    }
-
-    async function manualCloudPush() {
-      await pushStateToCloud(false);
-    }
-
-    async function manualCloudPull() {
-      await pullStateFromCloud(false);
-    }
-
-    // --- 主題與畫面切換 ---
-    function applyTheme() {
-      document.body.classList.toggle('dark-mode', Boolean(state.darkMode));
-      const label = state.darkMode ? '☀️ 切換淺米色模式' : '🌙 切換夜間模式';
-      const b1 = document.getElementById('theme-toggle-landing');
-      const b2 = document.getElementById('theme-toggle-sidebar');
-      if (b1) b1.textContent = label;
-      if (b2) b2.textContent = state.darkMode ? '☀️' : '🌙';
-    }
-
-    function toggleDarkMode() {
-      state.darkMode = !state.darkMode;
-      applyTheme();
-      saveState();
-    }
-
-    function syncScreenVisibility() {
-      const landing = document.getElementById('landing-screen');
-      const shell = document.getElementById('app-shell');
-      const onLanding = Boolean(state.onLanding);
-      if (landing) landing.classList.toggle('hidden', !onLanding);
-      if (shell) shell.classList.toggle('active', onLanding === false);
-    }
-
-    function enterWorkspace() {
-      state.onLanding = false;
-      syncScreenVisibility();
-      saveState();
-      refreshAll();
-    }
-
-    function backToLanding() {
-      state.onLanding = true;
-      syncScreenVisibility();
-      saveState();
-      renderLanding();
-    }
-
-    function renderLanding() {
-      const sel = document.getElementById('landing-series-select');
-      const grid = document.getElementById('landing-stats-grid');
-      if (!sel || !grid) return;
-
-      sel.innerHTML = '';
-      state.series.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s.id;
-        opt.textContent = s.name;
-        if (s.id === state.activeSeriesId) opt.selected = true;
-        sel.appendChild(opt);
-      });
-
-      const cur = getCurrentSeries();
-      const totalChapters = cur.books.reduce((acc, b) => acc + (b.chapters?.length || 0), 0);
-      const totalWords = cur.books.reduce((acc, b) =>
-        acc + (b.chapters || []).reduce((sum, ch) => sum + (ch.content || '').replace(/\s+/g, '').length, 0), 0
-      );
-
-      grid.innerHTML = `
-        <div class="stat-box"><div class="stat-num">${cur.books.length}</div><div class="stat-lbl">系列書目（${totalChapters} 章）</div></div>
-        <div class="stat-box"><div class="stat-num">${cur.characters.length}</div><div class="stat-lbl">已建檔角色卡</div></div>
-        <div class="stat-box"><div class="stat-num">${cur.factions.length}</div><div class="stat-lbl">勢力與組織</div></div>
-        <div class="stat-box"><div class="stat-num">${totalWords.toLocaleString()}</div><div class="stat-lbl">累計創作字數</div></div>
-      `;
-    }
-
-    function switchView(viewName) {
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.view === viewName);
-      });
-      document.querySelectorAll('.view-panel').forEach(panel => {
-        panel.classList.toggle('active', panel.id === 'view-' + viewName);
-      });
-
-      if (viewName === 'characters') renderCharactersSection();
-      else if (viewName === 'factions') renderFactionsPage();
-      else if (viewName === 'editor') loadChapterEditor();
-      else if (viewName === 'graph') renderRelationGraph();
-      else if (viewName === 'faction-graph') renderFactionRelationGraph();
-      else if (viewName === 'timeline') renderTimeline();
-      else if (viewName === 'map') renderMap();
-    }
-
-    function toggleInlineForm(formId, focusInputId) {
-      const form = document.getElementById(formId);
-      if (!form) return;
-      const willOpen = !form.classList.contains('open');
-      document.querySelectorAll('.inline-drawer-form').forEach(f => f.classList.remove('open'));
-      if (willOpen) {
-        if (formId === 'series-form') {
-          seriesFormMode = 'create';
-          const inp = document.getElementById('new-series-name');
-          if (inp) inp.value = '';
-        }
-        form.classList.add('open');
-        if (focusInputId) document.getElementById(focusInputId)?.focus();
-      }
-    }
-
-    function closeInlineForm(formId) {
-      document.getElementById(formId)?.classList.remove('open');
-    }
-
-    function closeConfirmBar(barId) {
-      document.getElementById(barId)?.classList.remove('open');
-    }
-
-    function startLeftSidebarResize(e) {
-      e.preventDefault();
-      const sidebarEl = document.getElementById('main-sidebar');
-      if (!sidebarEl) return;
-      resizingLeftSidebar = true;
-      leftSidebarStartMouseX = e.clientX;
-      leftSidebarStartWidth = sidebarEl.getBoundingClientRect().width;
-      e.currentTarget.classList.add('resizing');
-      document.body.style.cursor = 'col-resize';
-      document.body.style.userSelect = 'none';
-    }
-
-    function startRightColResize(e, colId, stateKey, minW = 220, maxW = 560) {
-      e.preventDefault();
-      const colEl = document.getElementById(colId);
-      if (!colEl) return;
-      resizingRightCol = { el: colEl, stateKey, minW, maxW, handle: e.currentTarget };
-      colResizeStartMouseX = e.clientX;
-      colResizeStartWidth = colEl.getBoundingClientRect().width;
-      e.currentTarget.classList.add('resizing');
-      document.body.style.cursor = 'col-resize';
-      document.body.style.userSelect = 'none';
-    }
-
-    function applySavedColumnWidths() {
-      const w = state.columnWidths || {};
-      if (w.leftSidebarWidth) {
-        const el = document.getElementById('main-sidebar');
-        if (el) el.style.width = `${w.leftSidebarWidth}px`;
-      }
-      if (w.charPickerWidth) {
-        const el = document.getElementById('char-right-picker-col');
-        if (el) el.style.width = `${w.charPickerWidth}px`;
-      }
-      if (w.factionPickerWidth) {
-        const el = document.getElementById('faction-right-picker-col');
-        if (el) el.style.width = `${w.factionPickerWidth}px`;
-      }
-      if (w.editorCharWidth) {
-        const el = document.getElementById('editor-char-sidebar');
-        if (el) el.style.width = `${w.editorCharWidth}px`;
-      }
-      if (w.graphDrawerWidth) {
-        const el = document.getElementById('char-drawer');
-        if (el) el.style.width = `${w.graphDrawerWidth}px`;
-      }
-      if (w.factionGraphDrawerWidth) {
-        const el = document.getElementById('faction-drawer');
-        if (el) el.style.width = `${w.factionGraphDrawerWidth}px`;
-      }
-    }
-
-    // --- 自定欄位直接拖曳欄位名排序 ---
-    let draggedFieldRowEl = null;
-
-    function syncCustomFieldsSectionVisibility(containerId, sectionId) {
-      const container = document.getElementById(containerId);
-      const section = document.getElementById(sectionId);
-      if (!container || !section) return;
-      const hasRows = container.querySelectorAll('.dynamic-field-editor').length > 0;
-      section.style.display = hasRows ? 'flex' : 'none';
-    }
-
-    function bindDraggableFieldRow(row, labelClass, valueClass, placeholderText, labelWidth = 145, sectionId = '') {
-      row.innerHTML = `
-        <input type="text" class="${labelClass}" placeholder="${escapeAttr(placeholderText)}" style="width:${labelWidth}px; font-size:0.83rem; font-weight:700;" />
-        <textarea class="${valueClass}" rows="1" placeholder="輸入內容..." style="flex:1; font-size:0.84rem; resize:none; overflow:hidden; line-height:1.45;" oninput="autoGrowTextarea(this)"></textarea>
-        <button type="button" class="icon-btn danger" title="刪除此欄位">✕</button>
-      `;
-
-      const labelInput = row.querySelector(`.${labelClass}`);
-      const delBtn = row.querySelector('button.danger');
-      const parentContainerId = labelClass === 'fac-dyn-label' ? 'faction-dynamic-fields' : 'dynamic-fields-container';
-
-      delBtn.onclick = () => {
-        row.remove();
-        if (sectionId) syncCustomFieldsSectionVisibility(parentContainerId, sectionId);
-      };
-
-      labelInput.addEventListener('mousedown', () => {
-        if (document.activeElement !== labelInput) {
-          row.setAttribute('draggable', 'true');
-        } else {
-          row.removeAttribute('draggable');
-        }
-      });
-
-      labelInput.addEventListener('focus', () => {
-        row.removeAttribute('draggable');
-      });
-
-      row.addEventListener('dragstart', (e) => {
-        draggedFieldRowEl = row;
-        row.classList.add('dragging-field');
-        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-      });
-
-      row.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        if (!draggedFieldRowEl || draggedFieldRowEl === row) return;
-        const rect = row.getBoundingClientRect();
-        const isAfter = e.clientY > rect.top + rect.height / 2;
-        row.classList.toggle('drag-over-bottom', isAfter);
-        row.classList.toggle('drag-over-top', !isAfter);
-      });
-
-      row.addEventListener('dragleave', () => {
-        row.classList.remove('drag-over-top', 'drag-over-bottom');
-      });
-
-      row.addEventListener('drop', (e) => {
-        e.preventDefault();
-        row.classList.remove('drag-over-top', 'drag-over-bottom');
-        if (!draggedFieldRowEl || draggedFieldRowEl === row) return;
-        const rect = row.getBoundingClientRect();
-        const isAfter = e.clientY > rect.top + rect.height / 2;
-        if (isAfter) {
-          row.parentNode.insertBefore(draggedFieldRowEl, row.nextSibling);
-        } else {
-          row.parentNode.insertBefore(draggedFieldRowEl, row);
-        }
-      });
-
-      row.addEventListener('dragend', () => {
-        row.classList.remove('dragging-field', 'drag-over-top', 'drag-over-bottom');
-        row.removeAttribute('draggable');
-        draggedFieldRowEl = null;
+    function populateFactionBooksCheckboxes(selectedBookIds = []) {
+      const s = getCurrentSeries();
+      const bookBox = document.getElementById('faction-books-checkboxes');
+      if (!bookBox) return;
+      bookBox.innerHTML = '';
+      const selectedSet = new Set(Array.isArray(selectedBookIds) ? selectedBookIds : []);
+      (s.books || []).forEach(b => {
+        const lbl = document.createElement('label');
+        lbl.className = 'book-check-label';
+        const checkedAttr = selectedSet.has(b.id) ? 'checked' : '';
+        lbl.innerHTML = `
+          <input type="checkbox" class="faction-book-checkbox" value="${escapeAttr(b.id)}" ${checkedAttr} />
+          <span>${escapeHtml(b.title)}</span>
+        `;
+        bookBox.appendChild(lbl);
       });
     }
 
     // =========================================================================
-    // 4. 勢力名稱隨機生成與 40 款風格圖徽
+    // 4. 勢力名稱隨機生成、不重複代表色、40 款風格圖徽與正方形拖曳調位
     // =========================================================================
+    const FACTION_DISTINCT_COLORS = [
+      '#6366f1', '#d97706', '#db2777', '#059669', '#dc2626',
+      '#2563eb', '#0891b2', '#7c3aed', '#ca8a04', '#e11d48',
+      '#0d9488', '#4f46e5', '#ea580c', '#16a34a', '#9333ea',
+      '#0284c7', '#be123c', '#15803d', '#b45309', '#6d28d9',
+      '#0369a1', '#a21caf', '#4338ca', '#b91c1c', '#047857',
+      '#c2410c', '#1d4ed8', '#86198f', '#3730a3', '#9f1239',
+      '#0f766e', '#a16207', '#5b21b6', '#1e40af', '#881337',
+      '#115e59', '#92400e', '#4c1d95', '#075985', '#701a75'
+    ];
+
+    function normalizeHexColor(hex) {
+      let c = String(hex || '').trim().toLowerCase();
+      if (!c) return '';
+      if (!c.startsWith('#')) c = '#' + c;
+      if (c.length === 4) {
+        c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+      }
+      return c;
+    }
+
+    function hexToRgbTuple(hex) {
+      const norm = normalizeHexColor(hex);
+      if (!/^#[0-9a-f]{6}$/.test(norm)) return null;
+      return [
+        parseInt(norm.slice(1, 3), 16),
+        parseInt(norm.slice(3, 5), 16),
+        parseInt(norm.slice(5, 7), 16)
+      ];
+    }
+
+    function hslToHex(h, s, l) {
+      const sat = s / 100;
+      const lig = l / 100;
+      const k = n => (n + h / 30) % 12;
+      const a = sat * Math.min(lig, 1 - lig);
+      const f = n => lig - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+      const toHex = x => Math.round(x * 255).toString(16).padStart(2, '0');
+      return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+    }
+
+    function isColorTooCloseToUsed(candidateHex, usedHexList) {
+      const cNorm = normalizeHexColor(candidateHex);
+      if (usedHexList.includes(cNorm)) return true;
+      const rgb1 = hexToRgbTuple(cNorm);
+      if (!rgb1) return false;
+      return usedHexList.some(uHex => {
+        const rgb2 = hexToRgbTuple(uHex);
+        if (!rgb2) return false;
+        const dist = Math.hypot(rgb1[0] - rgb2[0], rgb1[1] - rgb2[1], rgb1[2] - rgb2[2]);
+        return dist < 36;
+      });
+    }
+
+    function pickUniqueFactionColor() {
+      const s = getCurrentSeries();
+      const usedColors = (s.factions || [])
+        .map(f => normalizeHexColor(f.color))
+        .filter(Boolean);
+
+      const exactUnused = FACTION_DISTINCT_COLORS.filter(c => !usedColors.includes(normalizeHexColor(c)));
+      const visuallyDistinct = exactUnused.filter(c => !isColorTooCloseToUsed(c, usedColors));
+
+      if (visuallyDistinct.length > 0) {
+        return pickRandom(visuallyDistinct);
+      }
+      if (exactUnused.length > 0) {
+        return pickRandom(exactUnused);
+      }
+
+      for (let attempt = 0; attempt < 120; attempt++) {
+        const hue = Math.floor(Math.random() * 360);
+        const sat = 64 + Math.floor(Math.random() * 24);
+        const lig = 40 + Math.floor(Math.random() * 18);
+        const candidate = hslToHex(hue, sat, lig);
+        if (!isColorTooCloseToUsed(candidate, usedColors)) {
+          return candidate;
+        }
+      }
+
+      for (let attempt = 0; attempt < 120; attempt++) {
+        const hue = Math.floor(Math.random() * 360);
+        const sat = 62 + Math.floor(Math.random() * 26);
+        const lig = 38 + Math.floor(Math.random() * 22);
+        const candidate = hslToHex(hue, sat, lig);
+        if (!usedColors.includes(normalizeHexColor(candidate))) {
+          return candidate;
+        }
+      }
+
+      return '#4f46e5';
+    }
+
     const FACTION_NAME_POOLS = {
       ancient: {
         singleChars: [
@@ -3638,7 +3902,7 @@
     const FACTION_EMBLEMS_BY_STYLE = {
       ancient: [
         {
-          name: '古風·雙魚太極玉璧',
+          name: '古風•雙魚太極玉璧',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
             <circle cx="100" cy="100" r="70" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.2"/>
@@ -3649,7 +3913,7 @@
           `
         },
         {
-          name: '古風·鳳羽祥雲輪',
+          name: '古風•鳳羽祥雲輪',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
             <g transform="translate(100,100)">
@@ -3662,7 +3926,7 @@
           `
         },
         {
-          name: '古風·雲鶴仙宗印',
+          name: '古風•雲鶴仙宗印',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
             <circle cx="100" cy="100" r="71" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2" stroke-dasharray="10 5"/>
@@ -3672,7 +3936,7 @@
           `
         },
         {
-          name: '古風·青蓮結界印',
+          name: '古風•青蓮結界印',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
             <g transform="translate(100,100)">
@@ -3685,7 +3949,7 @@
           `
         },
         {
-          name: '古風·八方羅盤陣盤',
+          name: '古風•八方羅盤陣盤',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
             <circle cx="100" cy="100" r="68" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.2"/>
@@ -3695,7 +3959,7 @@
           `
         },
         {
-          name: '古風·劍氣凌霄紋',
+          name: '古風•劍氣凌霄紋',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
             <circle cx="100" cy="100" r="68" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="12 6"/>
@@ -3705,7 +3969,7 @@
           `
         },
         {
-          name: '古風·日升山海徽',
+          name: '古風•日升山海徽',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
             <circle cx="100" cy="74" r="24" fill="#ffffff"/>
@@ -3714,7 +3978,7 @@
           `
         },
         {
-          name: '古風·玄月流雲佩',
+          name: '古風•玄月流雲佩',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
             <path d="M114,42 A52,52 0 1,0 146,138 A42,42 0 1,1 114,42 Z" fill="#ffffff"/>
@@ -3723,7 +3987,7 @@
           `
         },
         {
-          name: '古風·竹簡文淵印',
+          name: '古風•竹簡文淵印',
           render: (c1, uid) => `
             <rect x="34" y="26" width="132" height="148" rx="22" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
             <line x1="68" y1="34" x2="68" y2="166" stroke="rgba(255,255,255,0.65)" stroke-width="2.4"/>
@@ -3734,7 +3998,7 @@
           `
         },
         {
-          name: '古風·玄鶴祥雲佩',
+          name: '古風•玄鶴祥雲佩',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
             <path d="M44,116 Q72,62 100,88 Q128,62 156,116 Q128,104 100,128 Q72,104 44,116 Z" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>
@@ -3745,7 +4009,7 @@
       ],
       modern: [
         {
-          name: '現代·六邊山岳銘徽',
+          name: '現代•六邊山岳銘徽',
           render: (c1, uid) => `
             <polygon points="100,14 176,57 176,143 100,186 24,143 24,57" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round"/>
             <polygon points="100,29 163,65 163,135 100,171 37,135 37,65" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="2" stroke-linejoin="round"/>
@@ -3755,7 +4019,7 @@
           `
         },
         {
-          name: '現代·量子核心矩陣',
+          name: '現代•量子核心矩陣',
           render: (c1, uid) => `
             <rect x="24" y="24" width="152" height="152" rx="28" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
             <ellipse cx="100" cy="100" rx="64" ry="26" transform="rotate(30 100 100)" fill="none" stroke="#ffffff" stroke-width="3"/>
@@ -3765,7 +4029,7 @@
           `
         },
         {
-          name: '現代·戰術神盾標章',
+          name: '現代•戰術神盾標章',
           render: (c1, uid) => `
             <path d="M32,32 L168,32 L168,108 L100,182 L32,108 Z" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round"/>
             <polyline points="56,92 100,56 144,92" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -3773,7 +4037,7 @@
           `
         },
         {
-          name: '現代·天眼全息棱鏡',
+          name: '現代•天眼全息棱鏡',
           render: (c1, uid) => `
             <polygon points="100,18 182,100 100,182 18,100" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
             <path d="M42,100 Q100,52 158,100 Q100,148 42,100 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="3.5"/>
@@ -3782,7 +4046,7 @@
           `
         },
         {
-          name: '現代·星際軌跡財團',
+          name: '現代•星際軌跡財團',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
             <circle cx="100" cy="100" r="36" fill="${c1}" stroke="#ffffff" stroke-width="3.5"/>
@@ -3791,7 +4055,7 @@
           `
         },
         {
-          name: '現代·雙三角工業重工',
+          name: '現代•雙三角工業重工',
           render: (c1, uid) => `
             <polygon points="100,18 182,158 18,158" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
             <polygon points="100,182 162,74 38,74" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
@@ -3799,7 +4063,7 @@
           `
         },
         {
-          name: '現代·雷霆能源脈衝',
+          name: '現代•雷霆能源脈衝',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
             <circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="14 6"/>
@@ -3807,14 +4071,14 @@
           `
         },
         {
-          name: '現代·銀翼航空徽記',
+          name: '現代•銀翼航空徽記',
           render: (c1, uid) => `
             <path d="M18,74 L84,92 L100,44 L116,92 L182,74 L142,126 L100,166 L58,126 Z" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
             <polygon points="100,72 118,118 100,108 82,118" fill="#ffffff"/>
           `
         },
         {
-          name: '現代·賽博蜂巢網絡',
+          name: '現代•賽博蜂巢網絡',
           render: (c1, uid) => `
             <polygon points="100,16 174,58 174,142 100,184 26,142 26,58" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
             <polygon points="100,54 138,76 138,120 100,142 62,120 62,76" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="3"/>
@@ -3824,7 +4088,7 @@
           `
         },
         {
-          name: '現代·極光方舟指揮部',
+          name: '現代•極光方舟指揮部',
           render: (c1, uid) => `
             <rect x="26" y="34" width="148" height="132" rx="18" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
             <path d="M44,124 Q100,52 156,124" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
@@ -3835,7 +4099,7 @@
       ],
       western: [
         {
-          name: '歐美·皇家王冠盾徽',
+          name: '歐美•皇家王冠盾徽',
           render: (c1, uid) => `
             <path d="M100,16 L132,34 L172,38 L165,110 C159,150 100,184 100,184 C100,184 41,150 35,110 L28,38 L68,34 Z" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round"/>
             <path d="M100,29 L126,44 L157,47 L151,106 C146,138 100,168 100,168 C100,168 54,138 49,106 L43,47 L74,44 Z" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="2.2" stroke-linejoin="round"/>
@@ -3845,7 +4109,7 @@
           `
         },
         {
-          name: '歐美·雙劍騎士鳶盾',
+          name: '歐美•雙劍騎士鳶盾',
           render: (c1, uid) => `
             <line x1="34" y1="26" x2="166" y2="174" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
             <line x1="166" y1="26" x2="34" y2="174" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
@@ -3855,7 +4119,7 @@
           `
         },
         {
-          name: '歐美·聖輝八芒星章',
+          name: '歐美•聖輝八芒星章',
           render: (c1, uid) => `
             <polygon points="100,12 119,66 176,44 145,96 188,126 129,136 143,188 100,151 57,188 71,136 12,126 55,96 24,44 81,66" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
             <circle cx="100" cy="104" r="39" fill="${c1}" stroke="#ffffff" stroke-width="3.8"/>
@@ -3864,7 +4128,7 @@
           `
         },
         {
-          name: '歐美·奧術法師高塔',
+          name: '歐美•奧術法師高塔',
           render: (c1, uid) => `
             <polygon points="100,14 166,64 146,178 54,178 34,64" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
             <polygon points="100,32 132,76 68,76" fill="#ffffff"/>
@@ -3873,7 +4137,7 @@
           `
         },
         {
-          name: '歐美·月桂榮耀紋章',
+          name: '歐美•月桂榮耀紋章',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="82" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
             <path d="M64,152 C36,128 36,72 68,46 M136,152 C164,128 164,72 132,46" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 8"/>
@@ -3881,7 +4145,7 @@
           `
         },
         {
-          name: '歐美·鳶尾花王室徽',
+          name: '歐美•鳶尾花王室徽',
           render: (c1, uid) => `
             <path d="M42,32 L158,32 L158,106 C158,148 100,182 100,182 C100,182 42,148 42,106 Z" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
             <path d="M100,46 C114,72 114,96 100,116 C86,96 86,72 100,46 Z" fill="#ffffff"/>
@@ -3891,7 +4155,7 @@
           `
         },
         {
-          name: '歐美·獅鷲雙翼菱盾',
+          name: '歐美•獅鷲雙翼菱盾',
           render: (c1, uid) => `
             <path d="M16,66 L64,84 L100,24 L136,84 L184,66 L154,132 L100,180 L46,132 Z" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
             <polygon points="100,52 136,104 100,156 64,104" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="3.2"/>
@@ -3899,7 +4163,7 @@
           `
         },
         {
-          name: '歐美·聖杯薔薇秘社',
+          name: '歐美•聖杯薔薇秘社',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
             <path d="M66,52 L134,52 L124,96 C120,114 80,114 76,96 Z" fill="#ffffff"/>
@@ -3908,7 +4172,7 @@
           `
         },
         {
-          name: '歐美·鐵血十字遠征軍',
+          name: '歐美•鐵血十字遠征軍',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
             <path d="M82,34 L118,34 L110,82 L166,82 L166,118 L118,110 L118,166 L82,166 L90,118 L34,118 L34,82 L82,90 Z" fill="#ffffff" stroke-linejoin="round"/>
@@ -3916,7 +4180,7 @@
           `
         },
         {
-          name: '歐美·星界占星羅盤',
+          name: '歐美•星界占星羅盤',
           render: (c1, uid) => `
             <polygon points="100,16 124,76 184,100 124,124 100,184 76,124 16,100 76,76" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
             <circle cx="100" cy="100" r="34" fill="${c1}" stroke="#ffffff" stroke-width="3.5"/>
@@ -3926,7 +4190,7 @@
       ],
       japanese: [
         {
-          name: '日本·丸に三つ巴紋',
+          name: '日本•丸に三つ巴紋',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="86" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="5.5"/>
             <circle cx="100" cy="100" r="72" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3.5"/>
@@ -3945,7 +4209,7 @@
           `
         },
         {
-          name: '日本·五瓣櫻花家紋',
+          name: '日本•五瓣櫻花家紋',
           render: (c1, uid) => `
             <g transform="translate(100,100)">
               ${[0, 72, 144, 216, 288].map(deg =>
@@ -3960,7 +4224,7 @@
           `
         },
         {
-          name: '日本·十六菊花御紋',
+          name: '日本•十六菊花御紋',
           render: (c1, uid) => `
             <g transform="translate(100,100)">
               ${Array.from({ length: 16 }, (_, i) => i * 22.5).map(deg =>
@@ -3971,7 +4235,7 @@
           `
         },
         {
-          name: '日本·武田四つ割菱',
+          name: '日本•武田四つ割菱',
           render: (c1, uid) => `
             <polygon points="100,18 182,100 100,182 18,100" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>
             <polygon points="100,36 134,70 100,104 66,70" fill="#ffffff"/>
@@ -3981,7 +4245,7 @@
           `
         },
         {
-          name: '日本·陰陽桔梗五芒星',
+          name: '日本•陰陽桔梗五芒星',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.5"/>
             <polygon points="100,28 118,82 174,82 128,116 146,170 100,136 54,170 72,116 26,82 82,82" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>
@@ -3989,7 +4253,7 @@
           `
         },
         {
-          name: '日本·神域鳥居守護紋',
+          name: '日本•神域鳥居守護紋',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.5"/>
             <path d="M44,58 Q100,68 156,58 L150,70 Q100,78 50,70 Z" fill="#ffffff"/>
@@ -4000,7 +4264,7 @@
           `
         },
         {
-          name: '日本·丸に違い鷹の羽',
+          name: '日本•丸に違い鷹の羽',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="5"/>
             <circle cx="100" cy="100" r="71" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2.5"/>
@@ -4015,7 +4279,7 @@
           `
         },
         {
-          name: '日本·六角亀甲花菱紋',
+          name: '日本•六角亀甲花菱紋',
           render: (c1, uid) => `
             <polygon points="100,16 174,58 174,142 100,184 26,142 26,58" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="5"/>
             <polygon points="100,34 158,67 158,133 100,166 42,133 42,67" fill="none" stroke="#ffffff" stroke-width="3"/>
@@ -4025,7 +4289,7 @@
           `
         },
         {
-          name: '日本·三階松流派紋',
+          name: '日本•三階松流派紋',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.5"/>
             <path d="M62,74 Q100,44 138,74 Z" fill="#ffffff"/>
@@ -4035,7 +4299,7 @@
           `
         },
         {
-          name: '日本·青海波浪門紋',
+          name: '日本•青海波浪門紋',
           render: (c1, uid) => `
             <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.5"/>
             <path d="M36,112 A36,36 0 0,1 100,112 A36,36 0 0,1 164,112" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
@@ -4072,6 +4336,13 @@
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
     }
 
+    function isFactionUploadedEmblem(f) {
+      if (!f) return false;
+      const presetIdx = typeof f.emblemPreset === 'number' && !Number.isNaN(f.emblemPreset) ? f.emblemPreset : -1;
+      const rawUrl = (f.emblem || '').trim();
+      return presetIdx < 0 && Boolean(rawUrl) && !rawUrl.startsWith('data:image/svg+xml');
+    }
+
     function getResolvedFactionEmblemUrl(f) {
       if (!f) return '';
       const presetIdx = typeof f.emblemPreset === 'number' && !Number.isNaN(f.emblemPreset) ? f.emblemPreset : -1;
@@ -4090,8 +4361,8 @@
       const tipText = (presetIdx >= 0 && presetIdx < pool.length)
         ? `目前圖徽（${presetIdx + 1}/${pool.length}）：${pool[presetIdx].name}`
         : `切換${styleTag}預設圖徽（共 ${pool.length} 款）`;
-      if (prevBtn) prevBtn.title = `上一款 · ${tipText}`;
-      if (nextBtn) nextBtn.title = `下一款 · ${tipText}`;
+      if (prevBtn) prevBtn.title = `上一款 • ${tipText}`;
+      if (nextBtn) nextBtn.title = `下一款 • ${tipText}`;
     }
 
     function syncFactionEmblemControlsVisibility(presetIdx, emblemUrl) {
@@ -4155,10 +4426,14 @@
         const resultUrl = await uploadCompressedMedia(file, 'faction_emblem', 600);
         const emblemInput = document.getElementById('faction-emblem-url');
         const presetInput = document.getElementById('faction-emblem-preset');
+        const posXInput = document.getElementById('faction-emblem-pos-x');
+        const posYInput = document.getElementById('faction-emblem-pos-y');
         if (presetInput) presetInput.value = '-1';
         if (emblemInput) emblemInput.value = resultUrl;
+        if (posXInput) posXInput.value = '50';
+        if (posYInput) posYInput.value = '50';
         syncFactionBadgePreview();
-        showNotice(currentCloudUser ? '勢力圖徽已壓縮並上傳至雲端！記得按「儲存勢力」' : '已上傳勢力圖徽（本機模式）');
+        showNotice(currentCloudUser ? '勢力圖徽已壓縮並上傳至雲端！可拖曳正方形調整位置並按「儲存勢力」' : '已上傳勢力圖徽（可拖曳正方形調整位置）');
       } catch (err) {
         console.error('勢力圖徽上傳失敗：', err);
         showNotice(`圖徽上傳失敗：${err.message || '請稍後再試'}`);
@@ -4174,11 +4449,75 @@
     function clearFactionEmblem() {
       const emblemInput = document.getElementById('faction-emblem-url');
       const presetInput = document.getElementById('faction-emblem-preset');
+      const posXInput = document.getElementById('faction-emblem-pos-x');
+      const posYInput = document.getElementById('faction-emblem-pos-y');
       const fileInput = document.getElementById('faction-emblem-file');
       if (presetInput) presetInput.value = '-1';
       if (emblemInput) emblemInput.value = '';
+      if (posXInput) posXInput.value = '50';
+      if (posYInput) posYInput.value = '50';
       if (fileInput) fileInput.value = '';
       syncFactionBadgePreview();
+    }
+
+    function startFactionEmblemDrag(e, factionId) {
+      if (e.button !== 0) return;
+      const f = getFactionById(factionId);
+      if (!f || !isFactionUploadedEmblem(f)) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const boxEl = e.currentTarget;
+      const imgEl = boxEl.querySelector('img');
+      if (!imgEl) return;
+
+      draggingFactionEmblem = {
+        mode: 'card',
+        factionObj: f,
+        boxEl,
+        imgEl,
+        rect: boxEl.getBoundingClientRect()
+      };
+      emblemDragStartMouseX = e.clientX;
+      emblemDragStartMouseY = e.clientY;
+      emblemDragStartPosX = typeof f.emblemPosX === 'number' ? f.emblemPosX : 50;
+      emblemDragStartPosY = typeof f.emblemPosY === 'number' ? f.emblemPosY : 50;
+      emblemDragMoved = false;
+
+      boxEl.classList.add('dragging-emblem');
+      document.body.style.cursor = 'grabbing';
+      document.body.style.userSelect = 'none';
+    }
+
+    function startFactionEditorEmblemDrag(e) {
+      if (e.button !== 0) return;
+      const circleEl = e.currentTarget;
+      if (!circleEl.classList.contains('has-uploaded-square')) return;
+      const imgEl = circleEl.querySelector('img');
+      if (!imgEl) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const posXInput = document.getElementById('faction-emblem-pos-x');
+      const posYInput = document.getElementById('faction-emblem-pos-y');
+
+      draggingFactionEmblem = {
+        mode: 'editor',
+        posXInput,
+        posYInput,
+        boxEl: circleEl,
+        imgEl,
+        rect: circleEl.getBoundingClientRect()
+      };
+      emblemDragStartMouseX = e.clientX;
+      emblemDragStartMouseY = e.clientY;
+      emblemDragStartPosX = Number(posXInput?.value ?? 50);
+      emblemDragStartPosY = Number(posYInput?.value ?? 50);
+      emblemDragMoved = false;
+
+      circleEl.classList.add('dragging-emblem');
+      document.body.style.cursor = 'grabbing';
+      document.body.style.userSelect = 'none';
     }
 
     function syncFactionBadgePreview() {
@@ -4187,6 +4526,8 @@
       const emblemInput = document.getElementById('faction-emblem-url');
       const presetInput = document.getElementById('faction-emblem-preset');
       const styleInput = document.getElementById('faction-emblem-style');
+      const posXInput = document.getElementById('faction-emblem-pos-x');
+      const posYInput = document.getElementById('faction-emblem-pos-y');
       const circleEl = document.getElementById('faction-emblem-circle');
       const nameEl = document.getElementById('faction-preview-name');
       const codeEl = document.getElementById('faction-preview-color-code');
@@ -4209,15 +4550,26 @@
       updateFactionPresetButtonLabel(presetIdx, effectiveStyleKey);
 
       const emblemUrl = (emblemInput?.value || '').trim();
+      const isUploadedSquare = Boolean(emblemUrl) && presetIdx < 0 && !emblemUrl.startsWith('data:image/svg+xml');
+      const posX = clamp(Number(posXInput?.value ?? 50), 0, 100);
+      const posY = clamp(Number(posYInput?.value ?? 50), 0, 100);
+
       syncFactionEmblemControlsVisibility(presetIdx, emblemUrl);
 
       if (emblemUrl) {
         circleEl.classList.add('has-custom-emblem');
+        circleEl.classList.toggle('has-uploaded-square', isUploadedSquare);
         circleEl.style.background = 'transparent';
-        circleEl.innerHTML = `<img src="${escapeAttr(emblemUrl)}" alt="${escapeAttr(nameVal || '勢力圖徽')}" onerror="this.parentElement.classList.remove('has-custom-emblem'); this.parentElement.style.background='${escapeJs(colorVal)}'; this.parentElement.textContent='${escapeJs(glyph)}'" />`;
+        circleEl.title = isUploadedSquare ? '按住拖曳調整正方形圖徽顯示位置' : '';
+        if (isUploadedSquare) {
+          circleEl.innerHTML = `<img src="${escapeAttr(emblemUrl)}" alt="${escapeAttr(nameVal || '勢力圖徽')}" style="object-fit:cover; object-position:${posX}% ${posY}%;" onerror="this.parentElement.classList.remove('has-custom-emblem','has-uploaded-square'); this.parentElement.style.background='${escapeJs(colorVal)}'; this.parentElement.textContent='${escapeJs(glyph)}'" /><span class="char-banner-drag-hint">✥ 拖曳調位</span>`;
+        } else {
+          circleEl.innerHTML = `<img src="${escapeAttr(emblemUrl)}" alt="${escapeAttr(nameVal || '勢力圖徽')}" onerror="this.parentElement.classList.remove('has-custom-emblem','has-uploaded-square'); this.parentElement.style.background='${escapeJs(colorVal)}'; this.parentElement.textContent='${escapeJs(glyph)}'" />`;
+        }
       } else {
-        circleEl.classList.remove('has-custom-emblem');
+        circleEl.classList.remove('has-custom-emblem', 'has-uploaded-square');
         circleEl.style.background = colorVal;
+        circleEl.title = '';
         circleEl.textContent = glyph;
       }
       nameEl.textContent = nameVal || '未命名勢力';
@@ -4422,6 +4774,8 @@
 
       isFactionEditorOpen = true;
       activeFactionEditId = null;
+      const randomUniqueColor = pickUniqueFactionColor();
+
       document.getElementById('faction-editor-heading').textContent = '新增勢力';
       document.getElementById('edit-faction-id').value = '';
       document.getElementById('faction-name-input').value = '';
@@ -4429,12 +4783,15 @@
       document.getElementById('faction-hq-input').value = '';
       document.getElementById('faction-territory-input').value = '';
       document.getElementById('faction-creed-input').value = '';
+      populateFactionBooksCheckboxes([]);
       document.getElementById('faction-emblem-style').value = getActiveBookStyleForFactionEditor();
       document.getElementById('faction-emblem-preset').value = '-1';
       document.getElementById('faction-emblem-url').value = '';
+      document.getElementById('faction-emblem-pos-x').value = '50';
+      document.getElementById('faction-emblem-pos-y').value = '50';
       document.getElementById('faction-emblem-file').value = '';
-      document.getElementById('faction-original-color').value = '#6366f1';
-      document.getElementById('faction-color-input').value = '#6366f1';
+      document.getElementById('faction-original-color').value = randomUniqueColor;
+      document.getElementById('faction-color-input').value = randomUniqueColor;
       syncFactionBadgePreview();
       const bgEl = document.getElementById('faction-bg-input');
       bgEl.value = '';
@@ -4443,7 +4800,7 @@
       document.getElementById('faction-dynamic-fields').innerHTML = '';
       syncCustomFieldsSectionVisibility('faction-dynamic-fields', 'faction-custom-section');
       renderFactionsPage();
-      expandEditorTextareasAfterRender(['faction-form', 'faction-bg-input', 'faction-dynamic-fields']);
+      expandEditorTextareasAfterRender(['faction-dynamic-fields']);
       document.getElementById('faction-name-input').focus();
     }
 
@@ -4479,6 +4836,7 @@
       document.getElementById('faction-hq-input').value = f.headquarters || '';
       document.getElementById('faction-territory-input').value = f.territory || '';
       document.getElementById('faction-creed-input').value = f.creed || '';
+      populateFactionBooksCheckboxes(Array.isArray(f.bookIds) ? f.bookIds : []);
       const initialColor = f.color || '#6366f1';
       const savedPresetIdx = typeof f.emblemPreset === 'number' && !Number.isNaN(f.emblemPreset) ? f.emblemPreset : -1;
       const savedEmblemStyle = (f.emblemStyle && FACTION_EMBLEMS_BY_STYLE[f.emblemStyle])
@@ -4489,6 +4847,8 @@
       document.getElementById('faction-emblem-url').value = savedPresetIdx >= 0
         ? buildPresetFactionEmblemSvgDataUrl(savedPresetIdx, initialColor, savedEmblemStyle)
         : (f.emblem || '');
+      document.getElementById('faction-emblem-pos-x').value = String(typeof f.emblemPosX === 'number' ? f.emblemPosX : 50);
+      document.getElementById('faction-emblem-pos-y').value = String(typeof f.emblemPosY === 'number' ? f.emblemPosY : 50);
       document.getElementById('faction-emblem-file').value = '';
       document.getElementById('faction-original-color').value = initialColor;
       document.getElementById('faction-color-input').value = initialColor;
@@ -4505,7 +4865,7 @@
       }
       syncCustomFieldsSectionVisibility('faction-dynamic-fields', 'faction-custom-section');
       renderFactionsPage();
-      expandEditorTextareasAfterRender(['faction-form', 'faction-bg-input', 'faction-dynamic-fields']);
+      expandEditorTextareasAfterRender(['faction-dynamic-fields']);
     }
 
     function closeFactionEditor() {
@@ -4521,6 +4881,7 @@
       const headquarters = document.getElementById('faction-hq-input').value.trim();
       const territory = document.getElementById('faction-territory-input').value.trim();
       const creed = document.getElementById('faction-creed-input').value.trim();
+      const bookIds = Array.from(document.querySelectorAll('.faction-book-checkbox:checked')).map(cb => cb.value);
       const color = document.getElementById('faction-color-input').value;
       const styleRaw = document.getElementById('faction-emblem-style')?.value || getActiveBookStyleForFactionEditor();
       const emblemStyle = FACTION_EMBLEMS_BY_STYLE[styleRaw] ? styleRaw : getActiveBookStyleForFactionEditor();
@@ -4530,6 +4891,8 @@
       const emblem = emblemPreset >= 0
         ? buildPresetFactionEmblemSvgDataUrl(emblemPreset, color, emblemStyle)
         : (document.getElementById('faction-emblem-url')?.value || '').trim();
+      const emblemPosX = clamp(Number(document.getElementById('faction-emblem-pos-x')?.value ?? 50), 0, 100);
+      const emblemPosY = clamp(Number(document.getElementById('faction-emblem-pos-y')?.value ?? 50), 0, 100);
       const background = document.getElementById('faction-bg-input').value.trim();
       const editId = (document.getElementById('edit-faction-id')?.value || activeFactionEditId || '').trim();
       if (!name) { showNotice('請輸入勢力名稱'); return; }
@@ -4580,10 +4943,13 @@
           f.headquarters = headquarters;
           f.territory = territory;
           f.creed = creed;
+          f.bookIds = bookIds;
           f.color = color;
           f.emblemStyle = emblemStyle;
           f.emblemPreset = emblemPreset;
           f.emblem = emblem;
+          f.emblemPosX = emblem ? emblemPosX : 50;
+          f.emblemPosY = emblem ? emblemPosY : 50;
           f.background = background;
           f.fields = fields;
           s.characters.forEach(c => { if (c.factionId === editId) c.color = color; });
@@ -4595,7 +4961,27 @@
         const angle = (s.factions || []).length * 1.15;
         const x = Math.round(520 + Math.cos(angle) * 200);
         const y = Math.round(360 + Math.sin(angle) * 160);
-        s.factions.push({ id: newId, name, leader: leaderNameResolved, leaderCharId, positions, headquarters, territory, creed, color, emblemStyle, emblemPreset, emblem, background, fields, x, y });
+        s.factions.push({
+          id: newId,
+          name,
+          leader: leaderNameResolved,
+          leaderCharId,
+          positions,
+          headquarters,
+          territory,
+          creed,
+          bookIds,
+          color,
+          emblemStyle,
+          emblemPreset,
+          emblem,
+          emblemPosX: emblem ? emblemPosX : 50,
+          emblemPosY: emblem ? emblemPosY : 50,
+          background,
+          fields,
+          x,
+          y
+        });
         showNotice(`已新增勢力「${name}」`);
       }
 
@@ -4743,22 +5129,42 @@
         `).join('');
 
         const resolvedEmblem = getResolvedFactionEmblemUrl(f);
-        const emblemVisualHtml = resolvedEmblem
-          ? `<img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" />`
-          : `<div class="org-card-glyph-circle" style="background:${f.color || '#7c3aed'};">${escapeHtml(getDisplayGlyph(f.name))}</div>`;
+        const uploadedSquare = isFactionUploadedEmblem(f);
+        const posX = typeof f.emblemPosX === 'number' ? f.emblemPosX : 50;
+        const posY = typeof f.emblemPosY === 'number' ? f.emblemPosY : 50;
+
+        let emblemContainerHtml = '';
+        if (resolvedEmblem && uploadedSquare) {
+          emblemContainerHtml = `
+            <div class="org-card-emblem-visual has-uploaded-square" title="按住拖曳調整圖徽顯示位置" onmousedown="startFactionEmblemDrag(event, '${f.id}')">
+              <img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="object-position: ${posX}% ${posY}%;" />
+              <span class="char-banner-drag-hint">✥ 拖曳調位</span>
+            </div>
+          `;
+        } else if (resolvedEmblem) {
+          emblemContainerHtml = `
+            <div class="org-card-emblem-visual">
+              <img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" />
+            </div>
+          `;
+        } else {
+          emblemContainerHtml = `
+            <div class="org-card-emblem-visual">
+              <div class="org-card-glyph-circle" style="background:${f.color || '#7c3aed'};">${escapeHtml(getDisplayGlyph(f.name))}</div>
+            </div>
+          `;
+        }
 
         const orgCard = document.createElement('div');
         orgCard.className = 'org-card';
         orgCard.style.borderTop = `4px solid ${f.color || '#7c3aed'}`;
         orgCard.innerHTML = `
-          <div class="org-card-top-actions">
-            <button class="icon-btn" title="編輯勢力與背景" onclick="openFactionFormForEdit('${f.id}')">✎</button>
-            ${f.id !== 'f_none' ? `<button class="icon-btn danger" title="刪除勢力" onclick="deleteFaction('${f.id}')">✕</button>` : ''}
-          </div>
-          <div class="org-card-emblem-frame">
-            <div class="org-card-emblem-stage">
-              ${emblemVisualHtml}
+          <div class="org-card-top-wrap">
+            <div class="org-card-floating-actions">
+              ${f.id !== 'f_none' ? `<button class="icon-btn danger" title="刪除勢力" onclick="deleteFaction('${f.id}')">✕</button>` : ''}
+              <button class="icon-btn" title="編輯勢力與背景" onclick="openFactionFormForEdit('${f.id}')">✎</button>
             </div>
+            ${emblemContainerHtml}
             <div class="org-card-name-plate">
               <span class="faction-swatch" style="background:${f.color || '#7c3aed'}"></span>
               <span style="word-break:break-word;">${escapeHtml(f.name)}</span>
@@ -4767,10 +5173,10 @@
           <div class="org-card-details-box">
             ${coreMetaHtml}
             <div class="compact-field-line">
-              <span class="compact-field-label">背景:</span><span>${escapeHtml(f.background || '未填寫')}</span>
+              <span class="compact-field-label">簡介:</span><span>${escapeHtml(f.background || '未填寫')}</span>
             </div>
             ${extraFieldsHtml}
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:4px; padding-top:4px; border-top:1px dashed var(--border);">
+            <div class="org-card-members-footer">
               <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">成員（${members.length}）:</span>
               ${membersHtml}
             </div>
@@ -4782,8 +5188,11 @@
       allFactions.forEach(f => {
         const members = getFactionMembersList(f.id);
         const resolvedEmblem = getResolvedFactionEmblemUrl(f);
+        const uploadedSquare = isFactionUploadedEmblem(f);
+        const posX = typeof f.emblemPosX === 'number' ? f.emblemPosX : 50;
+        const posY = typeof f.emblemPosY === 'number' ? f.emblemPosY : 50;
         const pickerEmblemHtml = resolvedEmblem
-          ? `<img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="object-fit:contain;" />`
+          ? `<img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="object-fit:${uploadedSquare ? 'cover' : 'contain'}; object-position:${posX}% ${posY}%;" />`
           : escapeHtml(getDisplayGlyph(f.name));
 
         const pickCard = document.createElement('div');
@@ -4794,7 +5203,7 @@
           <div class="mini-avatar" style="background:${resolvedEmblem ? 'transparent' : f.color}; border-radius:${resolvedEmblem ? '6px' : '50%'};">${pickerEmblemHtml}</div>
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(f.name)}</div>
-            <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 · ${(f.fields || []).length} 個自訂欄位</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 • ${(f.fields || []).length} 個自訂欄位</div>
           </div>
         `;
         pickerWrap.appendChild(pickCard);
@@ -4813,7 +5222,7 @@
         sel.appendChild(opt);
       });
       const cur = getCurrentSeries();
-      document.getElementById('series-stats').textContent = `${cur.books.length} 本書 · ${cur.characters.length} 角色`;
+      document.getElementById('series-stats').textContent = `${cur.books.length} 本書 • ${cur.characters.length} 角色`;
       renderLanding();
     }
 
@@ -4862,7 +5271,7 @@
           id: 's_' + Date.now(),
           name,
           defaultFieldLabels: ['背景'],
-          factions: [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', x: 360, y: 280, positions: [], fields: [] }],
+          factions: [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', emblemPosX: 50, emblemPosY: 50, x: 360, y: 280, positions: [], fields: [] }],
           factionRelations: [],
           books: [{
             id: 'b_' + Date.now(),
@@ -5205,7 +5614,7 @@
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)} <span style="font-size:0.72rem; font-weight:600; color:var(--text-muted);">(${stanceMeta.label})</span></div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -5296,7 +5705,7 @@
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)} <span style="font-size:0.72rem; font-weight:600; color:var(--text-muted);">(${stanceMeta.label})</span></div>
             <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' · ' + escapeHtml(faction.name) : ''}
+              ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
             </div>
           </div>
         `;
@@ -5674,7 +6083,7 @@
         const firstList = genderCat === 'female' ? pool.femaleFirst : pool.maleFirst;
         const first = pickRandom(firstList);
         const mid = Math.random() < 0.35 ? pickRandom(pool.middleInitials) : '';
-        fullName = mid ? `${first}·${mid}${surname}` : `${first}·${surname}`;
+        fullName = mid ? `${first}•${mid}${surname}` : `${first}•${surname}`;
       } else if (styleKey === 'japanese') {
         const firstList = genderCat === 'female' ? pool.femaleFirst : pool.maleFirst;
         const first = pickRandom(firstList);
@@ -5688,7 +6097,7 @@
       }
       const genderLabel = genderCat === 'female' ? '女性' : '男性';
       const styleLabel = getBookStyleMeta(styleKey).label;
-      showNotice(`已依「${styleLabel} · ${genderLabel}」生成姓名：${fullName}`);
+      showNotice(`已依「${styleLabel} • ${genderLabel}」生成姓名：${fullName}`);
     }
 
     function syncCharPhotoPreview() {
@@ -5743,10 +6152,9 @@
     }
 
     function autoGrowTextarea(el) {
-      if (!el) return;
+      if (!el || el.id === 'faction-bg-input') return;
       el.style.height = 'auto';
-      const minH = el.id === 'faction-bg-input' ? 56 : 34;
-      el.style.height = Math.max(minH, el.scrollHeight) + 2 + 'px';
+      el.style.height = Math.max(34, el.scrollHeight) + 2 + 'px';
     }
 
     function autoGrowAllEditors(scopeIds = ['inline-char-editor', 'faction-form']) {
@@ -6520,6 +6928,7 @@
       (s.factions || []).forEach(f => {
         const effColor = f.color || '#7c3aed';
         const resolvedEmblem = getResolvedFactionEmblemUrl(f);
+        const uploadedSquare = isFactionUploadedEmblem(f);
         const clipId = `faction-clip-${f.id}`;
 
         const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
@@ -6542,11 +6951,11 @@
         if (resolvedEmblem) {
           const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
           imgEl.setAttribute('href', resolvedEmblem);
-          imgEl.setAttribute('x', '-24');
-          imgEl.setAttribute('y', '-24');
-          imgEl.setAttribute('width', '48');
-          imgEl.setAttribute('height', '48');
-          imgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+          imgEl.setAttribute('x', uploadedSquare ? '-26' : '-24');
+          imgEl.setAttribute('y', uploadedSquare ? '-26' : '-24');
+          imgEl.setAttribute('width', uploadedSquare ? '52' : '48');
+          imgEl.setAttribute('height', uploadedSquare ? '52' : '48');
+          imgEl.setAttribute('preserveAspectRatio', uploadedSquare ? 'xMidYMid slice' : 'xMidYMid meet');
           imgEl.setAttribute('clip-path', `url(#${clipId})`);
           g.appendChild(imgEl);
         } else {
@@ -6603,16 +7012,21 @@
 
       const effColor = f.color || '#7c3aed';
       const resolvedEmblem = getResolvedFactionEmblemUrl(f);
+      const uploadedSquare = isFactionUploadedEmblem(f);
+      const posX = typeof f.emblemPosX === 'number' ? f.emblemPosX : 50;
+      const posY = typeof f.emblemPosY === 'number' ? f.emblemPosY : 50;
       const members = getFactionMembersList(f.id);
       const leaderChar = f.leaderCharId ? s.characters.find(c => c.id === f.leaderCharId) : null;
       const leaderDisplay = leaderChar ? leaderChar.name : (f.leader || '');
 
       const emblemHeaderBlock = resolvedEmblem
-        ? `<div style="width:100%; height:130px; border-radius:8px; background:var(--bg-card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; padding:12px;"><img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="max-width:100%; max-height:100%; object-fit:contain;" /></div>`
+        ? (uploadedSquare
+          ? `<div style="width:140px; height:140px; margin:0 auto; border-radius:12px; background:var(--bg-card); border:1px solid var(--border); overflow:hidden;"><img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="width:100%; height:100%; object-fit:cover; object-position:${posX}% ${posY}%;" /></div>`
+          : `<div style="width:100%; height:130px; border-radius:8px; background:var(--bg-card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; padding:12px;"><img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="max-width:100%; max-height:100%; object-fit:contain;" /></div>`)
         : '';
 
       const avatarInner = resolvedEmblem
-        ? `<img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="object-fit:contain; background:var(--bg-card);" />`
+        ? `<img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="object-fit:${uploadedSquare ? 'cover' : 'contain'}; object-position:${posX}% ${posY}%; background:var(--bg-card);" />`
         : `<span>${escapeHtml(getDisplayGlyph(f.name))}</span>`;
 
       const metaBlock = [
@@ -7403,6 +7817,28 @@
     }
 
     window.addEventListener('mousemove', (e) => {
+      if (draggingFactionEmblem) {
+        const dx = e.clientX - emblemDragStartMouseX;
+        const dy = e.clientY - emblemDragStartMouseY;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+          emblemDragMoved = true;
+        }
+        const boxW = Math.max(80, draggingFactionEmblem.rect.width || 148);
+        const boxH = Math.max(80, draggingFactionEmblem.rect.height || 148);
+        const nextX = clamp(Math.round((emblemDragStartPosX - (dx / boxW) * 100) * 10) / 10, 0, 100);
+        const nextY = clamp(Math.round((emblemDragStartPosY - (dy / boxH) * 100) * 10) / 10, 0, 100);
+
+        if (draggingFactionEmblem.mode === 'card' && draggingFactionEmblem.factionObj) {
+          draggingFactionEmblem.factionObj.emblemPosX = nextX;
+          draggingFactionEmblem.factionObj.emblemPosY = nextY;
+        } else if (draggingFactionEmblem.mode === 'editor') {
+          if (draggingFactionEmblem.posXInput) draggingFactionEmblem.posXInput.value = String(nextX);
+          if (draggingFactionEmblem.posYInput) draggingFactionEmblem.posYInput.value = String(nextY);
+        }
+        draggingFactionEmblem.imgEl.style.objectPosition = `${nextX}% ${nextY}%`;
+        return;
+      }
+
       if (draggingCharBanner) {
         const dx = e.clientX - bannerDragStartMouseX;
         const dy = e.clientY - bannerDragStartMouseY;
@@ -7522,6 +7958,21 @@
     });
 
     window.addEventListener('mouseup', () => {
+      if (draggingFactionEmblem) {
+        draggingFactionEmblem.boxEl.classList.remove('dragging-emblem');
+        const didMove = emblemDragMoved;
+        const dragMode = draggingFactionEmblem.mode;
+        draggingFactionEmblem = null;
+        emblemDragMoved = false;
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        if (didMove && dragMode === 'card') {
+          saveState();
+          renderFactionRelationGraph();
+        }
+        return;
+      }
+
       if (draggingCharBanner) {
         draggingCharBanner.bannerEl.classList.remove('dragging-banner');
         const didMove = bannerDragMoved;
