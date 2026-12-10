@@ -622,8 +622,43 @@
       display: flex;
       flex-direction: column;
       max-height: 390px;
+      position: relative;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
       transition: filter 0.2s, opacity 0.2s;
+    }
+
+    .char-card-floating-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .char-card-floating-actions .icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .char-card-floating-actions .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .char-card-floating-actions .icon-btn.danger:hover {
+      background: rgba(220, 38, 38, 0.12);
+      border-color: var(--danger);
     }
 
     .char-card.char-dead {
@@ -716,17 +751,6 @@
 
     .card-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
 
-    .role-inline-pill {
-      display: inline-flex;
-      align-items: center;
-      font-size: 0.72rem;
-      padding: 1px 8px;
-      border-radius: 999px;
-      background: rgba(128, 128, 128, 0.12);
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
     .faction-badge {
       display: inline-flex;
       align-items: center;
@@ -786,12 +810,12 @@
       margin-right: 4px;
     }
 
-    /* 角色編輯器整齊排版（左照片框 + 右對齊欄位 + 下方自定欄位） */
+    /* 角色編輯器整齊排版（左照片框 + 右對齊欄位，左右等高 + 下方自定欄位） */
     .char-editor-top-grid {
       display: grid;
       grid-template-columns: 236px minmax(0, 1fr);
       gap: 20px;
-      align-items: start;
+      align-items: stretch;
     }
 
     .char-photo-box {
@@ -802,6 +826,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      height: 100%;
       box-shadow: 0 2px 8px rgba(41, 36, 30, 0.06);
     }
 
@@ -813,9 +838,8 @@
 
     .char-photo-preview {
       width: 100%;
-      aspect-ratio: 3 / 4;
-      min-height: 235px;
-      max-height: 315px;
+      flex: 1;
+      min-height: 220px;
       border-radius: 10px;
       background: #f5efe2;
       display: flex;
@@ -835,6 +859,8 @@
     }
 
     .char-photo-preview img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -846,6 +872,7 @@
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .char-photo-btn {
@@ -872,26 +899,13 @@
       color: var(--text-main);
     }
 
-    .char-photo-url-input {
-      width: 100%;
-      background: #f7f2e7 !important;
-      border-radius: 8px !important;
-      padding: 6px 9px !important;
-      font-size: 0.78rem !important;
-      color: var(--text-muted) !important;
-    }
-
-    body.dark-mode .char-photo-url-input {
-      background: var(--bg-main) !important;
-      border-color: var(--border) !important;
-      color: var(--text-muted) !important;
-    }
-
     .char-form-rows {
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 9px;
-      padding: 4px 0;
+      padding: 2px 0;
+      height: 100%;
     }
 
     .char-aligned-row {
@@ -952,9 +966,8 @@
 
     .faction-badge-preview {
       width: 100%;
-      aspect-ratio: 3 / 4;
-      min-height: 220px;
-      max-height: 280px;
+      flex: 1;
+      min-height: 210px;
       border-radius: 10px;
       background: #f5efe2;
       display: flex;
@@ -1021,12 +1034,10 @@
       padding: 4px;
     }
     .faction-emblem-circle.has-uploaded-square {
-      flex: 0 0 auto !important;
       width: 100% !important;
       flex: 1 1 auto !important;
       height: auto !important;
       min-height: 0;
-      aspect-ratio: auto;
       margin: 0 !important;
       padding: 14px !important;
       border-radius: 10px;
@@ -1049,7 +1060,6 @@
       height: 148px !important;
       max-width: 100%;
       max-height: 100%;
-      aspect-ratio: 1 / 1;
       border-radius: 14px;
       object-fit: cover !important;
       border: 2px solid var(--border);
@@ -1058,8 +1068,7 @@
       pointer-events: none;
       user-select: none;
     }
-    .faction-emblem-circle img,
-    .faction-emblem-circle svg {
+    .faction-emblem-circle img {
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -1083,7 +1092,7 @@
       border-color: var(--border);
     }
 
-    /* 勢力檔案主頁新卡片版面（對齊參考截圖） */
+    /* 勢力檔案主頁新卡片版面 */
     .orgs-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -1131,10 +1140,6 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      background: transparent;
-      border: none;
-      padding: 0;
-      box-shadow: none;
     }
 
     .org-card-floating-actions .icon-btn {
@@ -1223,9 +1228,6 @@
     }
 
     .org-card-name-plate {
-      background: transparent;
-      border: none;
-      border-radius: 0;
       padding: 2px 6px;
       display: inline-flex;
       align-items: center;
@@ -1234,13 +1236,9 @@
       font-weight: 800;
       font-size: 0.96rem;
       max-width: 100%;
-      box-shadow: none;
     }
 
     .org-card-details-box {
-      background: transparent;
-      border: none;
-      border-radius: 0;
       padding: 2px 4px 0;
       display: flex;
       flex-direction: column;
@@ -1633,7 +1631,6 @@
       min-height: 34px;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      word-break: break-word;
     }
     .dynamic-field-editor button.icon-btn.danger {
       height: 34px;
@@ -1647,7 +1644,7 @@
   <section class="landing-screen" id="landing-screen">
     <div class="landing-card">
       <div class="landing-top-bar">
-        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO v0.0.1</span>
+        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO v0.0.2</span>
         <button class="icon-btn" id="theme-toggle-landing" onclick="toggleDarkMode()">🌙 切換夜間模式</button>
       </div>
 
@@ -1706,7 +1703,7 @@
       <div class="brand">
         <span id="sidebar-app-title">世界觀創作台</span>
         <div class="brand-controls">
-          <span class="save-badge" id="version-badge">v0.0.1</span>
+          <span class="save-badge" id="version-badge">v0.0.2</span>
           <button class="icon-btn" title="返回首頁" onclick="backToLanding()">🏠</button>
           <button class="icon-btn" id="theme-toggle-sidebar" title="切換淺米色／夜間模式" onclick="toggleDarkMode()">🌙</button>
           <span class="save-badge" id="save-badge">已儲存</span>
@@ -1850,18 +1847,18 @@
                 <input type="hidden" id="edit-char-id" />
 
                 <div class="char-editor-top-grid">
-                  <!-- 左側：角色照片框 -->
+                  <!-- 左側：角色照片框（與右側資料區塊等高） -->
                   <div class="char-photo-box">
                     <div class="char-photo-preview" id="char-photo-preview">
                       <span>🖼️</span>
                       <span>角色照片</span>
                     </div>
                     <input type="file" id="char-avatar-file" accept="image/*" style="display:none" onchange="uploadCharAvatar(event)" />
+                    <input type="hidden" id="char-avatar-url" value="" />
                     <div class="char-photo-actions">
                       <button type="button" class="char-photo-btn" id="btn-upload-char-avatar" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
                       <button type="button" class="char-photo-btn" onclick="clearCharAvatar()">清除</button>
                     </div>
-                    <input type="text" id="char-avatar-url" class="char-photo-url-input" placeholder="圖片網址或自動壓縮連結..." oninput="syncCharPhotoPreview()" />
                   </div>
 
                   <!-- 右側：對齊欄位列 -->
@@ -2118,7 +2115,7 @@
                 <div style="display:flex; flex-direction:column; gap:10px; padding-top:6px;">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                     <strong style="font-size:0.9rem; color:var(--accent);">所屬成員</strong>
-                    <button type="button" class="icon-btn" style="font-size:0.78rem; padding:4px 10px;" onclick="addFactionPositionRow('', '', '')">＋ 新增職位</button>
+                    <button type="button" class="icon-btn" style="font-size:0.78rem; padding:4px 10px;" onclick="addFactionPositionRow('', '')">＋ 新增職位</button>
                   </div>
                   <div style="display:flex; flex-direction:column; gap:6px;">
                     <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">職位：</div>
@@ -2474,7 +2471,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.1";
+    const APP_VERSION = "v0.0.2";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -2487,7 +2484,7 @@
       if (versionBadgeEl) versionBadgeEl.textContent = APP_VERSION;
     }
 
-    const SUPABASE_URL = 'https://ekrlygtyxkhwmlcibfmy.supabase.co';
+    const SUPABASE_URL = 'https://ccxhgehqsxudfchkporm.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmx5Z3R5eGtod21sY2liZm15Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU3MTE0ODksImV4cCI6MjA5MTI4NzQ4OX0.8P67e36R57W-9zU00t44rK2bW1C1-hD0l9c3vA5uY1I';
     const STORAGE_BUCKET = 'studio-media';
     const SIGNED_URL_TTL_SECONDS = 3600 * 24 * 7;
@@ -2705,7 +2702,6 @@
 
       if (changed) {
         await idbSetState(state);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       }
       return changed;
     }
@@ -2820,9 +2816,9 @@
           name: '預設奇幻系列',
           defaultFieldLabels: ['背景', '能力／武學'],
           factions: [
-            { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', leaderCharId: '', headquarters: '', territory: '', creed: '', background: '不隸屬於任何大型勢力的獨行者或自由冒險者。', emblemStyle: 'ancient', emblemPreset: -1, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 320, y: 260, positions: [], fields: [] },
-            { id: 'f_dawn', name: '青陽劍宗', color: '#d97706', leader: '林清風', leaderCharId: 'ch_1', headquarters: '中州青陽山', territory: '中州三郡', creed: '以劍護道，匡扶蒼生', background: '傳承千年的正道劍修大派，鎮守中州靈脈。', emblemStyle: 'ancient', emblemPreset: 1, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 560, y: 380, positions: [{ title: '首領', charId: 'ch_1', fallbackName: '' }], fields: [] },
-            { id: 'f_shadow', name: '歸墟暗閣', color: '#db2777', leader: '夜無痕', leaderCharId: 'ch_2', headquarters: '東海歸墟海眼', territory: '沿海暗市與情報網', creed: '萬物皆有價，情報即權柄', background: '游走於黑白兩道之間的神秘情報與刺客組織。', emblemStyle: 'ancient', emblemPreset: 2, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 840, y: 340, positions: [{ title: '首領', charId: 'ch_2', fallbackName: '' }], fields: [] }
+            { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', headquarters: '', territory: '', creed: '', background: '不隸屬於任何大型勢力的獨行者或自由冒險者。', emblemStyle: 'ancient', emblemPreset: -1, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 320, y: 260, positions: [], fields: [] },
+            { id: 'f_dawn', name: '青陽劍宗', color: '#d97706', headquarters: '中州青陽山', territory: '中州三郡', creed: '以劍護道，匡扶蒼生', background: '傳承千年的正道劍修大派，鎮守中州靈脈。', emblemStyle: 'ancient', emblemPreset: 1, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 560, y: 380, positions: [{ title: '首領', charId: 'ch_1' }], fields: [] },
+            { id: 'f_shadow', name: '歸墟暗閣', color: '#db2777', headquarters: '東海歸墟海眼', territory: '沿海暗市與情報網', creed: '萬物皆有價，情報即權柄', background: '游走於黑白兩道之間的神秘情報與刺客組織。', emblemStyle: 'ancient', emblemPreset: 2, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 840, y: 340, positions: [{ title: '首領', charId: 'ch_2' }], fields: [] }
           ],
           factionRelations: [
             { id: 'frel_1', from: 'f_dawn', to: 'f_shadow', dir: 'both', label: '明爭暗鬥' }
@@ -2898,7 +2894,7 @@
     // =========================================================================
     // 3. 全域互動狀態與核心資料存取函式
     // =========================================================================
-    function loadInitialSyncState() {
+    function loadLegacyLocalStorageSnapshot() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -2913,12 +2909,48 @@
           }
         }
       } catch (e) {
-        console.warn('讀取本機快取失敗：', e);
+        console.warn('讀取舊 localStorage 快取失敗：', e);
       }
-      return JSON.parse(JSON.stringify(defaultData));
+      return null;
     }
 
-    let state = loadInitialSyncState();
+    function migrateFactionPositions(dataObj) {
+      if (!dataObj || !Array.isArray(dataObj.series)) return false;
+      let changed = false;
+      dataObj.series.forEach(s => {
+        if (!Array.isArray(s.factions)) return;
+        s.factions.forEach(f => {
+          if (!Array.isArray(f.positions)) {
+            f.positions = [];
+            if (f.leaderCharId || f.leader) {
+              const matchedChar = f.leaderCharId
+                ? (s.characters || []).find(c => c.id === f.leaderCharId)
+                : (s.characters || []).find(c => c.name === f.leader);
+              if (matchedChar) {
+                f.positions.push({ title: '首領', charId: matchedChar.id });
+              }
+            }
+            changed = true;
+          }
+          if ('leader' in f) { delete f.leader; changed = true; }
+          if ('leaderCharId' in f) { delete f.leaderCharId; changed = true; }
+        });
+      });
+      return changed;
+    }
+
+    function resolveFactionLeaderName(f, s) {
+      if (!f || !Array.isArray(f.positions)) return '';
+      const leaderPos = f.positions.find(p => {
+        const t = String(p.title || '').trim();
+        return t === '首領' || t === '首領／領袖' || t === '領袖';
+      });
+      if (!leaderPos || !leaderPos.charId) return '';
+      const charObj = (s?.characters || []).find(c => c.id === leaderPos.charId);
+      return charObj ? charObj.name : '';
+    }
+
+    let state = JSON.parse(JSON.stringify(defaultData));
     let editorSelectedCharId = null;
     let activeCharStanceFilter = 'ALL';
     let editingTimelineId = null;
@@ -3004,7 +3036,7 @@
     let emblemDragMoved = false;
 
     // =========================================================================
-    // 3.1 基礎 UI 切換、儲存、雲端同步與通用輔助函式（修復啟動與互動）
+    // 3.1 基礎 UI 切換、儲存、雲端同步與通用輔助函式
     // =========================================================================
     let noticeTimer = null;
     function showNotice(msg) {
@@ -3299,11 +3331,6 @@
     function saveState() {
       state.updatedAt = Date.now();
       idbSetState(state);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('localStorage 寫入略過（已存於 IndexedDB）：', e);
-      }
 
       const badge = document.getElementById('save-badge');
       if (badge) {
@@ -3457,8 +3484,8 @@
         if (error) throw error;
         if (data?.studio_data && Array.isArray(data.studio_data.series) && data.studio_data.series.length > 0) {
           state = data.studio_data;
+          migrateFactionPositions(state);
           await idbSetState(state);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
           await refreshAllPrivateMediaUrls(false);
           applyTheme();
           syncScreenVisibility();
@@ -3502,7 +3529,7 @@
         state.activeSeriesId = s.id;
       }
       if (!Array.isArray(s.factions) || s.factions.length === 0) {
-        s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', emblemPosX: 50, emblemPosY: 50, x: 360, y: 280, positions: [], fields: [] }];
+        s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', headquarters: '', territory: '', creed: '', background: '', emblemPosX: 50, emblemPosY: 50, x: 360, y: 280, positions: [], fields: [] }];
       }
       if (!Array.isArray(s.factionRelations)) s.factionRelations = [];
       if (!Array.isArray(s.books) || s.books.length === 0) {
@@ -3569,7 +3596,7 @@
         const checkedAttr = selectedSet.has(b.id) ? 'checked' : '';
         lbl.innerHTML = `
           <input type="checkbox" class="faction-book-checkbox" value="${escapeAttr(b.id)}" ${checkedAttr} />
-          <span>${escapeHtml(b.title)}</span>
+          <span>📘 ${escapeHtml(b.title)}</span>
         `;
         bookBox.appendChild(lbl);
       });
@@ -4617,27 +4644,23 @@
       return (s.characters || []).filter(c => (c.factionId || 'f_none') === factionId);
     }
 
-    function buildFactionMemberSelectOptions(factionId, selectedCharId = '', fallbackName = '') {
+    function buildFactionMemberSelectOptions(factionId, selectedCharId = '') {
       const members = getFactionMembersList(factionId);
       let opts = `<option value="">（選擇此勢力成員...）</option>`;
       members.forEach(m => {
         const sel = m.id === selectedCharId ? 'selected' : '';
         opts += `<option value="${escapeAttr(m.id)}" ${sel}>${escapeHtml(m.name)}</option>`;
       });
-      if (!selectedCharId && fallbackName) {
-        opts += `<option value="__legacy__" selected>${escapeHtml(fallbackName)}（舊紀錄）</option>`;
-      }
       return opts;
     }
 
-    function renderFactionLeaderSelect(factionId, selectedCharId = '', fallbackName = '') {
+    function renderFactionLeaderSelect(factionId, selectedCharId = '') {
       const sel = document.getElementById('faction-leader-select');
       if (!sel) return;
-      sel.dataset.fallback = fallbackName || '';
-      sel.innerHTML = buildFactionMemberSelectOptions(factionId, selectedCharId, fallbackName);
+      sel.innerHTML = buildFactionMemberSelectOptions(factionId, selectedCharId);
     }
 
-    function syncLeaderRowInPositions(charId, fallbackName = '') {
+    function syncLeaderRowInPositions(charId) {
       const list = document.getElementById('faction-positions-list');
       if (!list) return;
       const rows = Array.from(list.querySelectorAll('.faction-position-row'));
@@ -4646,24 +4669,20 @@
         return t === '首領' || t === '首領／領袖' || t === '領袖';
       });
 
-      if (!charId && !fallbackName) {
+      if (!charId) {
         if (leaderRow) {
           const sel = leaderRow.querySelector('.fac-pos-member');
-          if (sel) {
-            sel.value = '';
-            sel.dataset.fallback = '';
-          }
+          if (sel) sel.value = '';
         }
         return;
       }
 
       if (!leaderRow) {
-        addFactionPositionRow('首領', charId, fallbackName);
+        addFactionPositionRow('首領', charId);
       } else {
         const sel = leaderRow.querySelector('.fac-pos-member');
         if (sel) {
-          sel.dataset.fallback = fallbackName || '';
-          sel.innerHTML = buildFactionMemberSelectOptions(activeFactionEditId, charId, fallbackName);
+          sel.innerHTML = buildFactionMemberSelectOptions(activeFactionEditId, charId);
         }
       }
     }
@@ -4671,10 +4690,7 @@
     function onFactionLeaderSelectChange() {
       const sel = document.getElementById('faction-leader-select');
       if (!sel) return;
-      const rawVal = sel.value || '';
-      const fallbackName = rawVal === '__legacy__' ? (sel.dataset.fallback || '') : '';
-      const charId = rawVal && rawVal !== '__legacy__' ? rawVal : '';
-      syncLeaderRowInPositions(charId, fallbackName);
+      syncLeaderRowInPositions(sel.value || '');
     }
 
     function onFactionPositionRowChange(row) {
@@ -4682,14 +4698,11 @@
       const title = (row.querySelector('.fac-pos-title')?.value || '').trim();
       if (title === '首領' || title === '首領／領袖' || title === '領袖') {
         const sel = row.querySelector('.fac-pos-member');
-        const rawVal = sel?.value || '';
-        const fallbackName = rawVal === '__legacy__' ? (sel?.dataset.fallback || '') : '';
-        const charId = rawVal && rawVal !== '__legacy__' ? rawVal : '';
-        renderFactionLeaderSelect(activeFactionEditId, charId, fallbackName);
+        renderFactionLeaderSelect(activeFactionEditId, sel?.value || '');
       }
     }
 
-    function addFactionPositionRow(title = '', charId = '', fallbackName = '') {
+    function addFactionPositionRow(title = '', charId = '') {
       const list = document.getElementById('faction-positions-list');
       if (!list) return;
       const emptyHint = list.querySelector('.faction-pos-empty');
@@ -4701,8 +4714,8 @@
       row.innerHTML = `
         <input type="text" class="fac-pos-title" value="${escapeAttr(title)}" placeholder="職位名稱（如：首領／長老）..." style="width:155px; font-size:0.83rem; height:32px;" />
         <span style="font-size:0.82rem; color:var(--text-muted);">:</span>
-        <select class="fac-pos-member" data-fallback="${escapeAttr(fallbackName)}" style="flex:1; min-width:150px; font-size:0.83rem; height:32px;">
-          ${buildFactionMemberSelectOptions(activeFactionEditId, charId, fallbackName)}
+        <select class="fac-pos-member" style="flex:1; min-width:150px; font-size:0.83rem; height:32px;">
+          ${buildFactionMemberSelectOptions(activeFactionEditId, charId)}
         </select>
         <button type="button" class="icon-btn danger" style="height:32px;" title="移除此職位" onclick="removeFactionPositionRow(this)">✕</button>
       `;
@@ -4731,7 +4744,7 @@
         return;
       }
       positions.forEach(pos => {
-        addFactionPositionRow(pos.title || '', pos.charId || '', pos.fallbackName || '');
+        addFactionPositionRow(pos.title || '', pos.charId || '');
       });
     }
 
@@ -4803,7 +4816,7 @@
       document.getElementById('faction-editor-heading').textContent = '新增勢力';
       document.getElementById('edit-faction-id').value = '';
       document.getElementById('faction-name-input').value = '';
-      renderFactionLeaderSelect(null, '', '');
+      renderFactionLeaderSelect(null, '');
       document.getElementById('faction-hq-input').value = '';
       document.getElementById('faction-territory-input').value = '';
       document.getElementById('faction-creed-input').value = '';
@@ -4842,20 +4855,12 @@
       document.getElementById('faction-name-input').value = f.name;
 
       const positionsList = Array.isArray(f.positions) ? [...f.positions] : [];
-      let leaderPos = positionsList.find(p => {
+      const leaderPos = positionsList.find(p => {
         const t = String(p.title || '').trim();
         return t === '首領' || t === '首領／領袖' || t === '領袖';
       });
-      if (!leaderPos && f.leader) {
-        leaderPos = { title: '首領', charId: f.leaderCharId || '', fallbackName: f.leader };
-        positionsList.unshift(leaderPos);
-      }
 
-      renderFactionLeaderSelect(
-        f.id,
-        leaderPos?.charId || f.leaderCharId || '',
-        leaderPos?.fallbackName || (!leaderPos?.charId ? f.leader : '')
-      );
+      renderFactionLeaderSelect(f.id, leaderPos?.charId || '');
 
       document.getElementById('faction-hq-input').value = f.headquarters || '';
       document.getElementById('faction-territory-input').value = f.territory || '';
@@ -4921,20 +4926,14 @@
       const editId = (document.getElementById('edit-faction-id')?.value || activeFactionEditId || '').trim();
       if (!name) { showNotice('請輸入勢力名稱'); return; }
 
-      const leaderSel = document.getElementById('faction-leader-select');
-      const leaderRawVal = leaderSel?.value || '';
-      const leaderFallbackName = leaderRawVal === '__legacy__' ? (leaderSel?.dataset.fallback || '') : '';
-      const leaderCharId = leaderRawVal && leaderRawVal !== '__legacy__' ? leaderRawVal : '';
+      const leaderCharId = document.getElementById('faction-leader-select')?.value || '';
 
       const positions = [];
       document.querySelectorAll('#faction-positions-list .faction-position-row').forEach(row => {
         const title = row.querySelector('.fac-pos-title')?.value.trim() || '';
-        const sel = row.querySelector('.fac-pos-member');
-        const rawVal = sel?.value || '';
-        const fallbackName = rawVal === '__legacy__' ? (sel?.dataset.fallback || '') : '';
-        const charId = rawVal && rawVal !== '__legacy__' ? rawVal : '';
-        if (title || charId || fallbackName) {
-          positions.push({ title: title || '職位', charId, fallbackName });
+        const charId = row.querySelector('.fac-pos-member')?.value || '';
+        if (title || charId) {
+          positions.push({ title: title || '職位', charId });
         }
       });
 
@@ -4942,8 +4941,8 @@
         const t = String(p.title || '').trim();
         return t === '首領' || t === '首領／領袖' || t === '領袖';
       });
-      if ((leaderCharId || leaderFallbackName) && !hasLeaderInPositions) {
-        positions.unshift({ title: '首領', charId: leaderCharId, fallbackName: leaderFallbackName });
+      if (leaderCharId && !hasLeaderInPositions) {
+        positions.unshift({ title: '首領', charId: leaderCharId });
       }
 
       const fields = [];
@@ -4954,15 +4953,11 @@
       });
 
       const s = getCurrentSeries();
-      const leaderCharObj = leaderCharId ? s.characters.find(c => c.id === leaderCharId) : null;
-      const leaderNameResolved = leaderCharObj ? leaderCharObj.name : leaderFallbackName;
 
       if (editId) {
         const f = s.factions.find(item => item.id === editId);
         if (f) {
           f.name = name;
-          f.leader = leaderNameResolved;
-          f.leaderCharId = leaderCharId;
           f.positions = positions;
           f.headquarters = headquarters;
           f.territory = territory;
@@ -4988,8 +4983,6 @@
         s.factions.push({
           id: newId,
           name,
-          leader: leaderNameResolved,
-          leaderCharId,
           positions,
           headquarters,
           territory,
@@ -5101,8 +5094,7 @@
         if (memberFilter === 'HAS_MEMBERS' && members.length === 0) return false;
         if (memberFilter === 'NO_MEMBERS' && members.length > 0) return false;
         if (searchKw) {
-          const leaderChar = f.leaderCharId ? s.characters.find(c => c.id === f.leaderCharId) : null;
-          const leaderName = leaderChar ? leaderChar.name : (f.leader || '');
+          const leaderName = resolveFactionLeaderName(f, s);
           const hay = [
             f.name,
             leaderName,
@@ -5136,8 +5128,7 @@
           ? members.map(m => `<button type="button" class="member-link-btn" style="${(m.status || 'alive') === 'dead' ? 'opacity:0.75; text-decoration:line-through;' : ''}" onclick="openInlineCharEditor('${m.id}', 'characters')">${escapeHtml(m.name)}</button>`).join('')
           : `<span style="font-size:0.78rem; color:var(--text-muted);">暫無成員</span>`;
 
-        const leaderChar = f.leaderCharId ? s.characters.find(c => c.id === f.leaderCharId) : null;
-        const leaderDisplay = leaderChar ? leaderChar.name : (f.leader || '');
+        const leaderDisplay = resolveFactionLeaderName(f, s);
 
         const coreMetaHtml = [
           leaderDisplay ? `<div class="compact-field-line"><span class="compact-field-label">首領:</span><span>${escapeHtml(leaderDisplay)}</span></div>` : '',
@@ -5295,7 +5286,7 @@
           id: 's_' + Date.now(),
           name,
           defaultFieldLabels: ['背景'],
-          factions: [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', emblemPosX: 50, emblemPosY: 50, x: 360, y: 280, positions: [], fields: [] }],
+          factions: [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', headquarters: '', territory: '', creed: '', background: '', emblemPosX: 50, emblemPosY: 50, x: 360, y: 280, positions: [], fields: [] }],
           factionRelations: [],
           books: [{
             id: 'b_' + Date.now(),
@@ -5852,6 +5843,10 @@
         card.className = `char-card${isDead ? ' char-dead' : ''}`;
         card.style.borderColor = isDead ? 'var(--border)' : `${effColor}66`;
         card.innerHTML = `
+          <div class="char-card-floating-actions">
+            <button class="icon-btn danger" title="刪除角色" onclick="deleteCharacter('${c.id}')">✕</button>
+            <button class="icon-btn" title="編輯角色" onclick="openInlineCharEditor('${c.id}', 'characters')">✎</button>
+          </div>
           ${bannerBlock}
           <div class="char-card-body">
             <div class="char-card-head">
@@ -5866,10 +5861,6 @@
                   ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
                   <span class="book-scope-badge">${escapeHtml(bookText)}</span>
                 </div>
-              </div>
-              <div style="display:flex; gap:4px; flex-shrink:0;">
-                <button class="icon-btn" title="編輯角色" onclick="openInlineCharEditor('${c.id}', 'characters')">✎</button>
-                <button class="icon-btn danger" title="刪除角色" onclick="deleteCharacter('${c.id}')">✕</button>
               </div>
             </div>
             ${metaLinesHtml}
@@ -5905,10 +5896,9 @@
           const lbl = document.createElement('label');
           lbl.className = 'book-check-label';
           const checkedAttr = selectedSet.has(b.id) ? 'checked' : '';
-          const styleTag = getBookStyleMeta(b.style).label;
           lbl.innerHTML = `
             <input type="checkbox" class="char-book-checkbox" value="${escapeAttr(b.id)}" ${checkedAttr} />
-            <span>📘 ${escapeHtml(b.title)} <small style="color:var(--text-muted);">(${styleTag})</small></span>
+            <span>📘 ${escapeHtml(b.title)}</span>
           `;
           bookBox.appendChild(lbl);
         });
@@ -7040,8 +7030,7 @@
       const posX = typeof f.emblemPosX === 'number' ? f.emblemPosX : 50;
       const posY = typeof f.emblemPosY === 'number' ? f.emblemPosY : 50;
       const members = getFactionMembersList(f.id);
-      const leaderChar = f.leaderCharId ? s.characters.find(c => c.id === f.leaderCharId) : null;
-      const leaderDisplay = leaderChar ? leaderChar.name : (f.leader || '');
+      const leaderDisplay = resolveFactionLeaderName(f, s);
 
       const emblemHeaderBlock = resolvedEmblem
         ? (uploadedSquare
@@ -8525,6 +8514,7 @@
             activeBookId: matchedBook ? matchedBook.id : null,
             activeChapterId: matchedChapter ? matchedChapter.id : null
           };
+          migrateFactionPositions(state);
 
           saveState();
           applyTheme();
@@ -8562,7 +8552,7 @@
     }
 
     function escapeAttr(str) {
-      return String(str || '').replace(/"/g, '&quot;');
+      return escapeHtml(str);
     }
 
     function escapeJs(str) {
@@ -8584,23 +8574,26 @@
     }
 
     async function bootstrapApp() {
+      const savedInIDB = await idbGetState();
+      if (savedInIDB && Array.isArray(savedInIDB.series) && savedInIDB.series.length > 0) {
+        state = savedInIDB;
+        if (migrateFactionPositions(state)) {
+          await idbSetState(state);
+        }
+      } else {
+        const legacySnapshot = loadLegacyLocalStorageSnapshot();
+        if (legacySnapshot) {
+          state = legacySnapshot;
+        }
+        migrateFactionPositions(state);
+        await idbSetState(state);
+      }
+
       applyTheme();
       applyAppVersionBranding();
       applySavedColumnWidths();
       syncScreenVisibility();
       refreshAll();
-
-      const savedInIDB = await idbGetState();
-      if (savedInIDB && Array.isArray(savedInIDB.series) && savedInIDB.series.length > 0) {
-        state = savedInIDB;
-        applyTheme();
-        applyAppVersionBranding();
-        applySavedColumnWidths();
-        syncScreenVisibility();
-        refreshAll();
-      } else {
-        await idbSetState(state);
-      }
 
       if (supabaseClient) {
         supabaseClient.auth.onAuthStateChange((_event, session) => {
