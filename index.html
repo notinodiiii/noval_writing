@@ -953,16 +953,16 @@
     .faction-badge-preview {
       width: 100%;
       aspect-ratio: 3 / 4;
-      min-height: 215px;
-      max-height: 270px;
+      min-height: 220px;
+      max-height: 280px;
       border-radius: 10px;
       background: #f5efe2;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 14px;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px;
       text-align: center;
       position: relative;
       overflow: hidden;
@@ -972,29 +972,72 @@
       background: var(--bg-main);
     }
 
+    .faction-emblem-clear-icon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.72;
+      transition: opacity 0.15s, color 0.15s, transform 0.15s;
+    }
+    .faction-emblem-clear-icon:hover {
+      opacity: 1;
+      color: var(--danger);
+      background: transparent;
+      transform: scale(1.08);
+    }
+
     .faction-emblem-circle {
-      width: 78px;
-      height: 78px;
-      border-radius: 50%;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      border-radius: 10px;
+      background: rgba(128, 128, 128, 0.08);
+      border: 1px dashed rgba(128, 128, 128, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2rem;
+      font-size: 2.2rem;
       font-weight: 800;
       color: #fff;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
-      border: 3px solid rgba(255, 255, 255, 0.75);
-      transition: background-color 0.15s;
+      transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .faction-emblem-circle.has-custom-emblem {
+      background: rgba(128, 128, 128, 0.06) !important;
+      border: 1px solid rgba(128, 128, 128, 0.22) !important;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.05) !important;
+      padding: 4px;
+    }
+    .faction-emblem-circle img,
+    .faction-emblem-circle svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.22));
     }
 
     .faction-color-picker-btn {
-      width: 100%;
-      height: 34px;
+      width: 68px;
+      height: 32px;
       border: 1px solid #d5c7ac;
-      border-radius: 8px;
+      border-radius: 7px;
       background: #fbf7ee;
       cursor: pointer;
       padding: 2px 4px;
+      flex-shrink: 0;
     }
 
     body.dark-mode .faction-color-picker-btn {
@@ -1536,7 +1579,7 @@
 
       <div class="nav-grid">
         <button class="nav-btn active" data-view="characters" onclick="switchView('characters')">👤 角色卡庫</button>
-        <button class="nav-btn" data-view="factions" onclick="switchView('factions')">🏷️ 勢力</button>
+        <button class="nav-btn" data-view="factions" onclick="switchView('factions')">🏷️ 勢力檔案</button>
         <button class="nav-btn" data-view="graph" onclick="switchView('graph')">🕸️ 人物關係圖</button>
         <button class="nav-btn" data-view="timeline" onclick="switchView('timeline')">⏳ 系列時間線</button>
         <button class="nav-btn" style="grid-column: span 2;" data-view="map" onclick="switchView('map')">🗺️ 世界地圖標記</button>
@@ -1683,7 +1726,7 @@
                           <option value="alive">🟢 存活</option>
                           <option value="injured">🩹 受傷</option>
                           <option value="dead">💀 死亡</option>
-                          <option value="unknown">❓ 失蹤／未知</option>
+                          <option value="unknown">❓ 未知</option>
                         </select>
                       </div>
                     </div>
@@ -1699,7 +1742,7 @@
                     <div class="char-aligned-row" style="align-items:flex-start;">
                       <label class="char-aligned-label" style="padding-top:6px;">所屬書目：</label>
                       <div class="char-aligned-control" style="flex:1;">
-                        <div class="book-checkbox-list" id="char-books-checkboxes" style="width:100%;"></div>
+                        <div id="char-books-checkboxes" class="book-checkbox-list" style="width:100%;"></div>
                       </div>
                     </div>
                   </div>
@@ -1757,14 +1800,14 @@
         </div>
       </section>
 
-      <!-- 2. 勢力分頁 -->
+      <!-- 2. 勢力檔案分頁 -->
       <section id="view-factions" class="view-panel">
         <div class="split-studio">
           <div class="center-main-col">
             <div class="center-inner-paper">
               <div class="panel-header">
                 <div>
-                  <h2 style="font-size: 1.24rem;">🏷️ 勢力與背景設定</h2>
+                  <h2 style="font-size: 1.24rem;">🏷️ 勢力檔案與背景設定</h2>
                   <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">檢視現有勢力與成員；撳勢力嘅「✎」或「＋ 新增勢力」進入編輯視圖</p>
                 </div>
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openFactionFormForCreate()">＋ 新增勢力</button>
@@ -1782,80 +1825,101 @@
                 <input type="hidden" id="edit-faction-id" />
 
                 <div class="char-editor-top-grid">
-                  <!-- 左側：勢力徽章與代表色預覽框（對齊角色編輯卡左側照片框格式） -->
+                  <!-- 左側：勢力徽章預覽框（支援上傳圖徽、10款預設紋章左右挑選、即時變色） -->
                   <div class="char-photo-box">
                     <div class="faction-badge-preview" id="faction-badge-preview">
+                      <button type="button" class="faction-emblem-clear-icon" id="btn-clear-faction-emblem" title="清除圖徽並恢復純色首字" style="display:none;" onclick="clearFactionEmblem()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="3 6 5 6 21 6"></polyline>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                          <line x1="10" y1="11" x2="10" y2="17"></line>
+                          <line x1="14" y1="11" x2="14" y2="17"></line>
+                        </svg>
+                      </button>
                       <div class="faction-emblem-circle" id="faction-emblem-circle" style="background:#6366f1;">勢</div>
                       <div id="faction-preview-name" style="font-weight:800; font-size:0.95rem; word-break:break-word; color:var(--text-main);">未命名勢力</div>
-                      <div id="faction-preview-color-code" style="font-size:0.74rem; color:var(--text-muted); font-family:monospace;">#6366F1</div>
                     </div>
-                    <div class="char-photo-actions">
-                      <input type="color" id="faction-color-input" class="faction-color-picker-btn" value="#6366f1" title="勢力代表色" oninput="syncFactionBadgePreview()" onchange="syncFactionBadgePreview()" />
-                      <button type="button" class="char-photo-btn" onclick="resetFactionColorDefault()">預設色</button>
+                    <input type="file" id="faction-emblem-file" accept="image/*" style="display:none" onchange="uploadFactionEmblem(event)" />
+                    <input type="hidden" id="faction-emblem-url" value="" />
+                    <input type="hidden" id="faction-emblem-preset" value="-1" />
+                    <input type="hidden" id="faction-emblem-style" value="ancient" />
+                    <div id="faction-preset-switcher-row" style="display:grid; grid-template-columns: 34px 1fr 34px; gap:5px; align-items:center;">
+                      <button type="button" id="btn-faction-emblem-prev" class="char-photo-btn" style="padding:5px 0; font-size:0.8rem;" title="上一款風格預設圖徽" onclick="cycleFactionEmblemPreset(-1)">◀</button>
+                      <button type="button" class="char-photo-btn" id="btn-upload-faction-emblem" style="width:100%; padding:5px 8px; font-size:0.78rem;" title="上傳自訂勢力圖徽圖片" onclick="document.getElementById('faction-emblem-file').click()">📁 上傳圖片</button>
+                      <button type="button" id="btn-faction-emblem-next" class="char-photo-btn" style="padding:5px 0; font-size:0.8rem;" title="下一款風格預設圖徽" onclick="cycleFactionEmblemPreset(1)">▶</button>
                     </div>
                   </div>
 
-                  <!-- 右側：按角色編輯卡一致對齊行格式排列勢力基本資料欄位 -->
+                  <!-- 右側：勢力基本資料對齊欄位 -->
                   <div class="char-form-rows">
                     <div class="char-aligned-row">
                       <label class="char-aligned-label" for="faction-name-input">勢力名稱：</label>
                       <div class="char-aligned-control">
-                        <input type="text" id="faction-name-input" placeholder="勢力名稱（可隨時改名）..." oninput="syncFactionBadgePreview()" style="flex:1; font-weight:700;" />
+                        <input type="text" id="faction-name-input" placeholder="輸入勢力／組織名稱..." style="flex:1; font-weight:700;" oninput="syncFactionBadgePreview()" />
+                        <button type="button" class="icon-btn" title="依書目風格隨機生成勢力名稱" onclick="generateRandomFactionName()">🎲 隨機</button>
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="faction-leader-select">首領／領袖：</label>
+                      <label class="char-aligned-label" for="faction-leader-select">首領：</label>
                       <div class="char-aligned-control">
                         <select id="faction-leader-select" style="flex:1;" onchange="onFactionLeaderSelectChange()"></select>
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="faction-hq-input">總部／據點：</label>
+                      <label class="char-aligned-label" for="faction-hq-input">總部據點：</label>
                       <div class="char-aligned-control">
-                        <input type="text" id="faction-hq-input" placeholder="例如：青陽聖殿／帝都議會廳..." style="flex:1;" />
+                        <input type="text" id="faction-hq-input" placeholder="例如：天樞峰／九龍城寨..." style="flex:1;" />
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
                       <label class="char-aligned-label" for="faction-territory-input">勢力範圍：</label>
                       <div class="char-aligned-control">
-                        <input type="text" id="faction-territory-input" placeholder="例如：中州全境及三大附屬城邦..." style="flex:1;" />
+                        <input type="text" id="faction-territory-input" placeholder="例如：北境三州／港島沿岸..." style="flex:1;" />
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="faction-color-input">代表色：</label>
+                      <div class="char-aligned-control">
+                        <input type="hidden" id="faction-original-color" value="#6366f1" />
+                        <input type="color" id="faction-color-input" class="faction-color-picker-btn" value="#6366f1" oninput="syncFactionBadgePreview()" onchange="syncFactionBadgePreview()" />
+                        <span id="faction-preview-color-code" style="font-size:0.8rem; font-family:monospace; color:var(--text-muted);">#6366F1</span>
+                        <button type="button" class="icon-btn" style="font-size:0.76rem; padding:4px 9px;" title="還原為打開編輯頁時的原本代表色" onclick="restoreOriginalFactionColor()">↺ 還原顏色</button>
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
                       <label class="char-aligned-label" for="faction-creed-input">核心理念：</label>
                       <div class="char-aligned-control">
-                        <input type="text" id="faction-creed-input" placeholder="例如：維護秩序、暗中執棋、弱肉強食..." style="flex:1;" />
+                        <input type="text" id="faction-creed-input" placeholder="例如：守護封印／弱肉強食..." style="flex:1;" />
                       </div>
                     </div>
 
                     <div class="char-aligned-row" style="align-items:flex-start;">
-                      <label class="char-aligned-label" for="faction-bg-input" style="padding-top:6px;">勢力背景：</label>
+                      <label class="char-aligned-label" for="faction-bg-input" style="padding-top:6px;">背景簡介：</label>
                       <div class="char-aligned-control" style="flex:1;">
-                        <textarea id="faction-bg-input" rows="3" oninput="autoGrowTextarea(this)" placeholder="填寫勢力歷史起源、內部架構或資源實力..." style="width:100%; font-size:0.85rem; line-height:1.45; resize:none; overflow:hidden; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;"></textarea>
+                        <textarea id="faction-bg-input" rows="2" placeholder="輸入勢力起源、歷史沿革與現況..." style="width:100%; resize:vertical; line-height:1.45;" oninput="autoGrowTextarea(this)"></textarea>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <!-- 下方：所屬成員（職位指派 + 按存活狀態分類，無外框） -->
-                <div class="char-custom-section">
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <label style="font-size:0.88rem; font-weight:700; color:var(--accent);">所屬成員</label>
-                    <button type="button" class="icon-btn" style="padding:3px 9px; font-size:0.76rem;" onclick="addFactionPositionRow('', '')">＋ 新增職位</button>
+                <!-- 所屬成員：職位指派 + 存活狀態分類 -->
+                <div style="display:flex; flex-direction:column; gap:10px; padding-top:6px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <strong style="font-size:0.9rem; color:var(--accent);">所屬成員</strong>
+                    <button type="button" class="icon-btn" style="font-size:0.78rem; padding:4px 10px;" onclick="addFactionPositionRow('', '', '')">＋ 新增職位</button>
                   </div>
-                  <div style="width:100%; padding:4px 0; display:flex; flex-direction:column; gap:10px;">
-                    <div style="display:flex; flex-direction:column; gap:6px;">
-                      <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">職位：</div>
-                      <div id="faction-positions-list" style="display:flex; flex-direction:column; gap:6px;"></div>
-                    </div>
-                    <div style="border-top:1px dashed var(--border); padding-top:8px; display:flex; flex-direction:column; gap:6px;">
-                      <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">存活狀態：</div>
-                      <div id="faction-members-by-status" style="display:flex; flex-direction:column; gap:6px;"></div>
-                    </div>
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">職位：</div>
+                    <div id="faction-positions-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                  </div>
+                  <div style="border-top:1px dashed var(--border); padding-top:10px; display:flex; flex-direction:column; gap:6px;">
+                    <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">存活狀態：</div>
+                    <div id="faction-members-by-status" style="display:flex; flex-direction:column; gap:6px;"></div>
                   </div>
                 </div>
 
@@ -1864,20 +1928,24 @@
                   <div id="faction-dynamic-fields" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
 
-                <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:2px;">
+                <div style="display:flex; justify-content:flex-end; gap:8px;">
                   <button class="icon-btn" onclick="closeFactionEditor()">取消</button>
-                  <button class="btn-small-accent" style="padding: 7px 14px;" onclick="saveFactionFromSidebar()">儲存勢力</button>
+                  <button class="btn-small-accent" style="padding:7px 14px;" onclick="saveFactionFromSidebar()">儲存勢力</button>
                 </div>
               </div>
 
-              <div class="orgs-grid" id="factions-page-orgs"></div>
+              <div>
+                <div style="font-size:0.84rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">現有勢力與代表色</div>
+                <div class="orgs-grid" id="factions-page-orgs"></div>
+              </div>
             </div>
           </div>
 
+          <!-- 右邊勢力編輯快捷欄 -->
           <aside class="right-picker-col hidden-col" id="faction-right-picker-col">
             <div class="col-resizer-handle" title="拖曳調整右側欄寬度" onmousedown="startRightColResize(event, 'faction-right-picker-col', 'factionPickerWidth', 220, 560)"></div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:0.88rem;">🏷️ 揀選勢力編輯</strong>
+              <strong style="font-size:0.88rem;">🏷️ 快速切換編輯勢力</strong>
               <button class="btn-small-accent" onclick="openFactionFormForCreate()">＋ 新增</button>
             </div>
             <div id="faction-right-picker-list" style="display:flex; flex-direction:column; gap:6px;"></div>
@@ -1885,61 +1953,51 @@
         </div>
       </section>
 
-      <!-- 章節寫作編輯器 -->
+      <!-- 3. 章節寫作編輯器 -->
       <section id="view-editor" class="view-panel">
-        <div class="split-studio">
-          <div class="editor-container">
-            <div class="editor-top">
-              <input type="text" id="editor-title" class="chapter-title-input" placeholder="章節標題..." oninput="onEditChapter()" />
-              <span class="word-count" id="word-count">字數：0</span>
-            </div>
-            <textarea id="editor-content" class="chapter-textarea" placeholder="喺呢度開始寫你嘅故事..." oninput="onEditChapter()"></textarea>
+        <div class="editor-container">
+          <div class="editor-top">
+            <input type="text" id="editor-title" class="chapter-title-input" placeholder="章節標題..." oninput="onEditChapter()" />
+            <span class="word-count" id="word-count">字數：0</span>
           </div>
-
-          <aside class="right-picker-col" id="editor-char-sidebar">
-            <div class="col-resizer-handle" title="拖曳調整右側角色欄寬度" onmousedown="startRightColResize(event, 'editor-char-sidebar', 'editorCharWidth', 220, 560)"></div>
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:0.88rem;" id="editor-right-title">👥 本書簡易角色卡</strong>
-              <div style="display:flex; gap:4px;">
-                <button class="icon-btn" id="editor-back-list-btn" style="display:none;" onclick="closeEditorRightDetail()">← 列表</button>
-                <button class="btn-small-accent" onclick="openInlineCharEditor(null, 'characters')">＋ 角色</button>
-              </div>
-            </div>
-            <div id="editor-right-content" style="display:flex; flex-direction:column; gap:7px;"></div>
-          </aside>
+          <textarea id="editor-content" class="chapter-textarea" placeholder="喺呢度開始寫你嘅小說正文..." oninput="onEditChapter()"></textarea>
         </div>
+
+        <aside class="right-picker-col" id="editor-char-sidebar">
+          <div class="col-resizer-handle" title="拖曳調整右側欄寬度" onmousedown="startRightColResize(event, 'editor-char-sidebar', 'editorCharWidth', 220, 560)"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong id="editor-right-title" style="font-size:0.88rem;">👥 本書角色卡</strong>
+            <button class="icon-btn" id="editor-back-list-btn" style="display:none; font-size:0.74rem;" onclick="closeEditorRightDetail()">← 返回列表</button>
+          </div>
+          <div id="editor-right-content" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </aside>
       </section>
 
-      <!-- 3. 人物關係圖 -->
+      <!-- 4. 人物關係圖 -->
       <section id="view-graph" class="view-panel">
         <div class="graph-workspace">
           <div class="graph-main">
             <div class="graph-toolbar">
-              <button class="btn-small-accent" onclick="openInlineCharEditor(null, 'characters')">＋ 新增角色</button>
-              <select id="rel-from" style="font-size: 0.82rem;"></select>
-              <select id="rel-dir" style="font-size: 0.82rem;" title="箭頭方向">
-                <option value="single">單向 →</option>
-                <option value="both">雙向 ↔</option>
+              <select id="rel-from" style="font-size:0.82rem;"></select>
+              <select id="rel-dir" style="font-size:0.82rem;">
+                <option value="one">→ 單向指向</option>
+                <option value="both">↔ 雙向關係</option>
               </select>
-              <select id="rel-to" style="font-size: 0.82rem;"></select>
-              <input type="text" id="rel-label" placeholder="關係（如：師徒 / 暗戀 / 宿敵）" style="width: 155px; font-size: 0.82rem;" />
-              <button class="btn-small-accent" onclick="addRelation()">連接關係</button>
+              <select id="rel-to" style="font-size:0.82rem;"></select>
+              <input type="text" id="rel-label" placeholder="關係（如：師徒／死敵）" style="width:155px; font-size:0.82rem;" />
+              <button class="btn-small-accent" onclick="addRelation()">＋ 連線</button>
 
               <span style="color:var(--border);">|</span>
 
-              <select id="rel-delete-select" style="font-size: 0.82rem; max-width: 210px;"></select>
-              <button class="btn-small-danger" onclick="deleteSelectedRelation()">🗑️ 刪除關係</button>
+              <select id="rel-delete-select" style="max-width:190px; font-size:0.82rem;" title="選擇要刪除嘅關係連線"></select>
+              <button class="btn-small-danger" onclick="deleteSelectedRelation()">刪除關係</button>
 
               <div class="zoom-controls" style="margin-left:auto;">
-                <button class="zoom-btn" title="縮小" onclick="zoomGraphAtCenter(0.85)">－</button>
+                <button class="zoom-btn" title="縮小" onclick="zoomGraphAtCenter(1/1.2)">－</button>
                 <span class="zoom-label" id="graph-zoom-label">100%</span>
-                <button class="zoom-btn" title="放大" onclick="zoomGraphAtCenter(1.18)">＋</button>
-                <button class="zoom-btn" title="重設視角" onclick="resetGraphView()">↺</button>
+                <button class="zoom-btn" title="放大" onclick="zoomGraphAtCenter(1.2)">＋</button>
+                <button class="icon-btn" style="padding:2px 6px; font-size:0.74rem;" onclick="resetGraphView()">重設</button>
               </div>
-            </div>
-
-            <div style="padding: 5px 16px; font-size: 0.74rem; color: var(--text-muted);">
-              💡 上下左右四面八方無限制延伸 · 拖曳角色 1:1 跟實鼠標 · 滾輪以游標縮放 · 撳節點睇角色卡 · 要刪關係請用上方「🗑️ 刪除關係」掣
             </div>
 
             <div class="graph-stage" id="graph-stage" onwheel="onGraphWheelFocus(event)" onmousedown="onGraphStageMouseDown(event)">
@@ -1951,156 +2009,155 @@
             </div>
           </div>
 
-          <div class="char-drawer" id="char-drawer">
-            <div class="col-resizer-handle" title="拖曳調整角色詳情欄寬度" onmousedown="startRightColResize(event, 'char-drawer', 'graphDrawerWidth', 250, 620)"></div>
+          <aside class="char-drawer" id="char-drawer">
+            <div class="col-resizer-handle" title="拖曳調整側欄寬度" onmousedown="startRightColResize(event, 'char-drawer', 'graphDrawerWidth', 250, 620)"></div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3 style="font-size:1.05rem;">👤 角色卡詳情</h3>
+              <strong style="font-size:1rem;">角色詳細檔案</strong>
               <button class="icon-btn" onclick="closeDrawer()">✕</button>
             </div>
-            <div id="drawer-body" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
+            <div id="drawer-body" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </aside>
         </div>
       </section>
 
-      <!-- 4. 系列時間線 -->
+      <!-- 5. 系列時間線 -->
       <section id="view-timeline" class="view-panel">
         <div class="timeline-view">
-          <div class="panel-header">
-            <div>
-              <h2 style="font-size: 1.22rem;">⏳ 系列大事記與時間線</h2>
-              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">可多選篩選書目，並自動按日期／年份／數字排序</p>
-            </div>
+          <div>
+            <h2 style="font-size: 1.24rem;">⏳ 系列大事記時間線</h2>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">可按書目勾選篩選，事件會按日期／年份自動順序排列，支援隨時修改</p>
           </div>
 
           <div class="timeline-filter-box">
-            <strong>📚 篩選書目（可多選）：</strong>
+            <strong>📚 顯示書目：</strong>
             <div class="book-multi-chips" id="tl-book-filter-chips"></div>
-            <div style="margin-left:auto; display:flex; gap:6px; align-items:center;">
-              <button class="icon-btn" onclick="selectAllTimelineBooks()">全選書目</button>
-              <button class="icon-btn" onclick="sortTimelineByDateAuto()">🗓️ 按日期重新排序</button>
-            </div>
+            <button class="icon-btn" style="margin-left:auto;" onclick="selectAllTimelineBooks()">全部顯示</button>
           </div>
 
           <div class="timeline-form">
-            <input type="text" id="tl-date" placeholder="日期／時間點（如：天元302年 / 2025-05-10）" style="width: 245px;" />
-            <select id="tl-book-select" style="width: 170px;"></select>
-            <input type="text" id="tl-title" placeholder="事件標題 *" style="flex: 1; min-width: 180px;" />
-            <input type="text" id="tl-desc" placeholder="詳細經過與影響..." style="width: 100%;" />
-            <button class="btn-small-accent" style="padding: 7px 15px;" onclick="addTimelineEvent()">＋ 加入時間線</button>
+            <input type="text" id="tl-date" placeholder="日期／年份（例：2026-03-15 或 歷元102年）" style="width:235px;" />
+            <select id="tl-book-select" style="font-size:0.84rem;" title="所屬書目"></select>
+            <input type="text" id="tl-title" placeholder="大事件標題..." style="flex:1; min-width:170px;" />
+            <input type="text" id="tl-desc" placeholder="詳細經過與影響..." style="flex:1.4; min-width:200px;" />
+            <button class="btn-small-accent" onclick="addTimelineEvent()">＋ 新增事件</button>
+            <button class="icon-btn" title="立即按日期順序重新排列" onclick="sortTimelineByDateAuto()">⇅ 按日期排序</button>
           </div>
 
           <div class="timeline-track" id="timeline-track"></div>
         </div>
       </section>
 
-      <!-- 5. 世界地圖 -->
+      <!-- 6. 世界地圖標記 -->
       <section id="view-map" class="view-panel">
         <div class="map-view">
           <div class="map-toolbar">
-            <span style="font-size: 0.82rem; font-weight: 700;">地圖風格：</span>
+            <strong style="font-size:0.9rem;">🗺️ 世界地圖</strong>
+
             <select id="map-style-select" style="font-size:0.8rem;" onchange="changeMapStyle(this.value)">
-              <option value="shan-hai-map">🏔️ 山海地地圖</option>
-              <option value="antique-atlas">📜 古卷羊皮紙地理圖</option>
-              <option value="sea-chart">🌊 深海群島海圖</option>
-              <option value="jade-realm">🍃 青墨山河卷軸</option>
-              <option value="tactical-grid">📐 玄墨秘境地形圖</option>
+              <option value="shan-hai-map">山海經古卷（預設）</option>
+              <option value="antique-atlas">羊皮古卷風</option>
+              <option value="sea-chart">大航海海圖風</option>
+              <option value="jade-realm">青綠山水風</option>
+              <option value="tactical-grid">現代戰術投影風</option>
             </select>
 
-            <button class="btn-small-accent" onclick="randomizeShanHaiTerrain()">🎲 隨機生成山海地</button>
+            <button class="btn-small-accent" title="隨機重新生成大陸、島嶼、山脈與海域形狀" onclick="randomizeShanHaiTerrain()">🎲 隨機生成山海地</button>
 
-            <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
-              <input type="checkbox" id="toggle-base-art" onchange="toggleBaseArt(this.checked)" />
-              經緯圈
+            <label style="font-size:0.78rem; display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="toggle-base-art" checked onchange="toggleBaseArt(this.checked)" />
+              經緯網格
             </label>
 
-            <input type="file" id="map-upload" accept="image/*" style="display:none" onchange="uploadMapImage(event)" />
             <button class="icon-btn" id="btn-upload-map-img" onclick="document.getElementById('map-upload').click()">📁 自訂底圖</button>
-            <button class="icon-btn" onclick="toggleInlineForm('map-url-form', 'map-url-input')">🔗 貼網址</button>
-            <button class="icon-btn" onclick="clearCustomMapImage()">↺ 用地形底圖</button>
-
-            <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
-              <input type="checkbox" id="toggle-pin-notes" onchange="togglePinNotes(this.checked)" />
-              顯示地標備註
-            </label>
-
-            <button class="icon-btn" id="toggle-pin-lock-btn" onclick="togglePinLock()">🔓 地標可拖曳</button>
+            <input type="file" id="map-upload" accept="image/*" style="display:none" onchange="uploadMapImage(event)" />
+            <button class="icon-btn" onclick="toggleInlineForm('map-url-form', 'map-url-input')">🔗 底圖網址</button>
+            <button class="icon-btn" onclick="clearCustomMapImage()">恢復繪製底圖</button>
 
             <div class="zoom-controls" style="margin-left:auto;">
-              <button class="zoom-btn" title="縮小" onclick="zoomMapAtCenter(0.82)">－</button>
-              <span class="zoom-label" id="map-zoom-label">100%</span>
-              <button class="zoom-btn" title="放大" onclick="zoomMapAtCenter(1.2)">＋</button>
-              <button class="zoom-btn" title="重設視角" onclick="resetMapView()">↺</button>
+              <button class="zoom-btn" title="縮小地圖" onclick="zoomMapAtCenter(1/1.2)">－</button>
+              <span class="zoom-label" id="map-zoom-label">65%</span>
+              <button class="zoom-btn" title="放大地圖" onclick="zoomMapAtCenter(1.2)">＋</button>
+              <button class="icon-btn" style="padding:2px 6px; font-size:0.74rem;" onclick="resetMapView()">重設</button>
             </div>
           </div>
 
           <div class="map-subbar">
             <button class="icon-btn active-tool" id="btn-paint-brush" onclick="togglePaintBrushMode()">🖌️ 填色畫筆：開啟</button>
 
-            <select id="paint-brush-size" style="font-size:0.8rem;" onchange="renderMap()">
-              <option value="1">1×1 單格</option>
-              <option value="3">3×3 九宮格</option>
-            </select>
+            <select id="paint-terrain-type" style="font-size:0.79rem;" onchange="onPaintBrushSelectChange()"></select>
 
-            <span style="font-size:0.78rem; color:var(--text-muted);">筆刷／地貌：</span>
-            <select id="paint-terrain-type" style="font-size:0.8rem;" onchange="onPaintBrushSelectChange()"></select>
-
-            <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;" title="自由修改目前填色筆顏色">
-              🎨 筆刷色：
-              <input type="color" id="edit-selected-terrain-color" value="#8ec07c" style="width:34px; height:26px; border:1px solid var(--border); border-radius:5px; background:none; cursor:pointer;" oninput="onEditSelectedTerrainColor(this.value)" onchange="onEditSelectedTerrainColor(this.value)" />
+            <label style="display:inline-flex; align-items:center; gap:4px;" title="修改目前選取地貌／自訂顏色">
+              顏色：
+              <input type="color" id="edit-selected-terrain-color" value="#8ec07c" style="width:30px; height:24px; border:none; background:none; cursor:pointer;" onchange="onEditSelectedTerrainColor(this.value)" />
             </label>
 
-            <button class="icon-btn" id="btn-reset-brush-color" onclick="resetSelectedTerrainColor()">↺ 返回預設</button>
-            <button class="icon-btn" onclick="toggleInlineForm('custom-terrain-form', 'new-terrain-name')">＋ 加顏色選項</button>
-            <button class="icon-btn danger" onclick="deleteCurrentCustomTerrain()">刪自訂項</button>
-            <button class="icon-btn danger" onclick="clearPaintedTiles()">🗑️ 清除手繪格子</button>
+            <button class="icon-btn" id="btn-reset-brush-color" style="padding:3px 7px; font-size:0.75rem;" title="還原為預設顏色" onclick="resetSelectedTerrainColor()">↺ 返回預設</button>
+
+            <button class="icon-btn" style="padding:3px 7px; font-size:0.75rem;" title="新增自訂顏色或地貌名稱" onclick="toggleInlineForm('custom-terrain-form', 'new-terrain-name')">＋ 新增顏色</button>
+            <button class="icon-btn danger" style="padding:3px 7px; font-size:0.75rem;" title="刪除自訂選項" onclick="deleteCurrentCustomTerrain()">刪除自訂項</button>
+
+            <select id="paint-brush-size" style="font-size:0.79rem;" title="畫筆大小">
+              <option value="1">1×1 單格</option>
+              <option value="3">3×3 大筆刷</option>
+            </select>
+
+            <button class="icon-btn" style="padding:3px 7px; font-size:0.75rem;" onclick="clearPaintedTiles()">清除手繪填色</button>
+
+            <span style="color:var(--border);">|</span>
+
+            <select id="new-block-type" style="font-size:0.79rem;">
+              <option value="continent">🏝️ 大陸塊</option>
+              <option value="archipelago">⚓ 群島塊</option>
+              <option value="mountains">⛰️ 山脈群</option>
+              <option value="forest">🌲 森林帶</option>
+              <option value="sea">🌊 海域區</option>
+              <option value="compass">🧭 羅盤標</option>
+              <option value="scroll-banner">📜 疆域牌</option>
+            </select>
+            <input type="text" id="new-block-label" placeholder="區塊名稱..." style="width:92px; font-size:0.79rem; padding:4px 6px;" />
+            <button class="btn-small-accent" style="padding:4px 8px; font-size:0.76rem;" onclick="addMapBlock()">＋ 放區塊</button>
+
+            <span style="color:var(--border);">|</span>
+
+            <select id="new-pin-icon" style="font-size:0.79rem;" title="選擇地標圖示">
+              <option value="🚩">🚩 旗幟</option>
+              <option value="🏰">🏰 城池</option>
+              <option value="⚔️">⚔️ 戰場</option>
+              <option value="⛰️">⛰️ 山峰</option>
+              <option value="🌲">🌲 秘林</option>
+              <option value="⚓">⚓ 港口</option>
+              <option value="🏛️">🏛️ 聖殿</option>
+              <option value="🔮">🔮 秘境</option>
+            </select>
+
+            <select id="new-pin-faction" style="font-size:0.79rem;" onchange="onPinFactionSelectChange()"></select>
+            <input type="color" id="new-pin-color" value="#ef4444" style="width:28px; height:24px; border:none; background:none; cursor:pointer;" />
+
+            <label style="font-size:0.78rem; display:flex; align-items:center; gap:3px; cursor:pointer;">
+              <input type="checkbox" id="toggle-pin-mode" checked />
+              點擊插旗
+            </label>
+
+            <button class="icon-btn" id="toggle-pin-lock-btn" style="padding:3px 7px; font-size:0.75rem;" onclick="togglePinLock()">🔓 地標可拖曳</button>
+
+            <label style="font-size:0.78rem; display:flex; align-items:center; gap:3px; cursor:pointer;">
+              <input type="checkbox" id="toggle-pin-notes" checked onchange="togglePinNotes(this.checked)" />
+              顯示備註
+            </label>
           </div>
 
-          <div class="inline-drawer-form" id="custom-terrain-form" style="flex-direction:row; align-items:center;">
-            <input type="text" id="new-terrain-name" placeholder="新地貌或顏色名稱（例如：紫晶海 / 熔岩）..." style="flex:1; font-size:0.82rem;" />
+          <div class="inline-drawer-form" id="custom-terrain-form" style="flex-direction:row; align-items:center; flex-wrap:wrap;">
+            <strong style="font-size:0.8rem;">新增畫筆顏色選項：</strong>
+            <input type="text" id="new-terrain-name" placeholder="名稱（例：熔岩／沼澤／紫晶）" style="width:200px; font-size:0.8rem;" />
             <input type="color" id="new-terrain-color" value="#a855f7" style="width:36px; height:28px; border:none; background:none; cursor:pointer;" />
-            <button class="btn-small-accent" onclick="addCustomTerrainOption()">加入選項</button>
+            <button class="btn-small-accent" onclick="addCustomTerrainOption()">確定新增</button>
             <button class="icon-btn" onclick="closeInlineForm('custom-terrain-form')">取消</button>
           </div>
 
           <div class="inline-drawer-form" id="map-url-form" style="flex-direction:row; align-items:center;">
-            <input type="text" id="map-url-input" placeholder="貼上地圖圖片網址..." style="flex:1; font-size:0.82rem;" />
+            <input type="text" id="map-url-input" placeholder="貼上地圖圖片網址 (https://...)" style="flex:1; font-size:0.82rem;" />
             <button class="btn-small-accent" onclick="confirmMapUrl()">套用底圖</button>
             <button class="icon-btn" onclick="closeInlineForm('map-url-form')">取消</button>
-          </div>
-
-          <div class="map-subbar">
-            <strong>🧩 加 Block：</strong>
-            <select id="new-block-type" style="font-size:0.8rem;">
-              <option value="continent">🏝️ 大陸板塊</option>
-              <option value="archipelago">⚓ 群島港灣</option>
-              <option value="mountains">⛰️ 山脈稜線</option>
-              <option value="forest">🌲 密林樹海</option>
-              <option value="sea">🌊 廣袤海域</option>
-              <option value="compass">🧭 羅盤星徽</option>
-              <option value="scroll-banner">📜 疆域橫幅</option>
-            </select>
-            <input type="text" id="new-block-label" placeholder="Block 名稱..." style="width:140px; font-size:0.8rem;" />
-            <button class="btn-small-accent" onclick="addMapBlock()">＋ 加入 Block</button>
-
-            <span style="color:var(--border);">|</span>
-
-            <strong>🚩 插旗設定：</strong>
-            <select id="new-pin-icon" style="font-size:0.8rem;">
-              <option value="🚩">🚩 紅旗</option>
-              <option value="🏴">🏴 黑旗</option>
-              <option value="⚔️">⚔️ 戰場</option>
-              <option value="🏰">🏰 城邦</option>
-              <option value="🔮">🔮 秘境</option>
-              <option value="📍">📍 座標</option>
-              <option value="⭐">⭐ 重鎮</option>
-              <option value="🔥">🔥 險地</option>
-            </select>
-            <select id="new-pin-faction" style="font-size:0.8rem;" onchange="onPinFactionSelectChange()"></select>
-            <input type="color" id="new-pin-color" value="#ef4444" style="width:34px; height:26px; background:none; border:none; cursor:pointer;" />
-            <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
-              <input type="checkbox" id="toggle-pin-mode" checked />
-              撳底圖插旗
-            </label>
           </div>
 
           <div class="inline-pin-editor" id="inline-pin-editor">
@@ -2108,32 +2165,30 @@
             <input type="hidden" id="edit-pin-id" />
             <input type="hidden" id="pending-pin-x" />
             <input type="hidden" id="pending-pin-y" />
-            <input type="text" id="inline-pin-name" placeholder="地點名稱 *" style="width:160px; font-size:0.82rem;" />
-            <input type="text" id="inline-pin-desc" placeholder="地點備註（可留空）" style="flex:1; min-width:180px; font-size:0.82rem;" />
+            <input type="text" id="inline-pin-name" placeholder="地點名稱..." style="width:150px;" />
+            <input type="text" id="inline-pin-desc" placeholder="備註／事件描述..." style="flex:1; min-width:180px;" />
             <button class="btn-small-accent" onclick="saveInlinePin()">儲存地標</button>
             <button class="icon-btn danger" id="inline-pin-del-btn" style="display:none;" onclick="deleteInlinePin()">刪除此地標</button>
             <button class="icon-btn" onclick="closeInlinePinEditor()">取消</button>
           </div>
 
-          <div class="map-stage" id="map-stage" onwheel="onMapWheelFocus(event)" onmousedown="onMapStageMouseDown(event)">
+          <div class="map-stage" id="map-stage" onwheel="onMapWheelFocus(event)" onmousedown="onMapStageMouseDown(event)" onclick="onMapCanvasClick(event)">
             <div class="map-transform-layer" id="map-transform-layer">
-              <div class="map-canvas-wrapper" id="map-wrapper" onclick="onMapCanvasClick(event)">
-                <img id="map-img" class="custom-map-img" src="" alt="" style="display:none;" />
-
-                <svg id="base-world-svg" class="world-svg-overlay"></svg>
-
-                <svg id="fixed-compass-svg" width="140" height="140" viewBox="-85 -85 170 170" style="position:absolute; left:70px; bottom:70px; z-index:3; pointer-events:none;">
-                  <g class="svg-compass" opacity="0.78">
-                    <circle cx="0" cy="0" r="72" fill="none" stroke-width="3" />
-                    <polygon points="0,-66 15,-15 66,0 15,15 0,66 -15,15 -66,0 -15,-15" />
-                    <circle cx="0" cy="0" r="10" />
-                  </g>
-                </svg>
-
+              <div class="map-canvas-wrapper" id="map-wrapper">
+                <svg id="base-world-svg" class="world-svg-overlay" xmlns="http://www.w3.org/2000/svg"></svg>
+                <img id="map-img" class="custom-map-img" alt="世界地圖" style="display:none;" />
                 <div class="map-blocks-layer" id="map-blocks-layer"></div>
                 <div class="map-pins-layer" id="map-pins-layer"></div>
               </div>
             </div>
+
+            <svg id="fixed-compass-svg" width="90" height="90" viewBox="0 0 90 90" style="position:absolute; right:16px; bottom:16px; pointer-events:none; z-index:12;">
+              <g class="svg-compass" transform="translate(45,45)" stroke="rgba(25,45,70,0.85)" fill="rgba(25,45,70,0.45)">
+                <circle r="32" fill="none" stroke-width="1.5" />
+                <polygon points="0,-38 7,-7 38,0 7,7 0,38 -7,7 -38,0 -7,-7" />
+                <text x="0" y="-41" text-anchor="middle" font-size="11" font-weight="bold" stroke="none">N</text>
+              </g>
+            </svg>
           </div>
         </div>
       </section>
@@ -2143,13 +2198,14 @@
 
   <script>
     // =========================================================================
-    // 1. Supabase 雲端設定與本機 IndexedDB 大容量儲存層
+    // 0. Supabase 雲端連線設定（已填入你嘅 Project URL 與 Anon Key）
     // =========================================================================
-    const SUPABASE_URL = 'https://ccxhgehqsxudfehkporm.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_IHfZXsC9hi6GX3yfj3RqiQ_YMCPcoMU';
+    const SUPABASE_URL = 'https://ekrlygtyxkhwmlcibfmy.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmx5Z3R5eGtod21sY2liZm15Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU3MTE0ODksImV4cCI6MjA5MTI4NzQ4OX0.8P67e36R57W-9zU00t44rK2bW1C1-hD0l9c3vA5uY1I';
     const STORAGE_BUCKET = 'studio-media';
+    const SIGNED_URL_TTL_SECONDS = 3600 * 24 * 7;
 
-    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+    const supabaseClient = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
@@ -2157,37 +2213,24 @@
     let cloudSyncTimer = null;
     let isSyncingCloud = false;
     const signedMediaUrlCache = new Map();
-    const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 7;
 
-    const IDB_NAME = 'world_novel_studio_idb_v16';
+    // =========================================================================
+    // 1. 大容量本機 IndexedDB + 圖片自動壓縮上傳 Supabase Storage
+    // =========================================================================
+    const STORAGE_KEY = 'world_novel_studio_v16';
+    const LEGACY_KEYS = [
+      'world_novel_studio_v15', 'world_novel_studio_v14', 'world_novel_studio_v13',
+      'world_novel_studio_v12', 'world_novel_studio_v11', 'world_novel_studio_v10',
+      'world_novel_studio_v9', 'world_novel_studio_v8', 'world_novel_studio_v7',
+      'world_novel_studio_v6', 'world_novel_studio_v5', 'world_novel_studio_v4',
+      'world_novel_studio_v3', 'world_novel_studio_v2', 'world_novel_studio_v1'
+    ];
+    const IDB_NAME = 'WorldNovelStudioDB_v16';
     const IDB_STORE = 'studio_state';
     const IDB_KEY = 'main_state';
 
-    const STORAGE_KEY = 'world_novel_studio_v16';
-    const LEGACY_KEYS = [
-      'world_novel_studio_v15',
-      'world_novel_studio_v14',
-      'world_novel_studio_v13',
-      'world_novel_studio_v12',
-      'world_novel_studio_v11',
-      'world_novel_studio_v10',
-      'world_novel_studio_v9',
-      'world_novel_studio_v8',
-      'world_novel_studio_v7',
-      'world_novel_studio_v6',
-      'world_novel_studio_v5',
-      'world_novel_studio_v4',
-      'world_novel_studio_v3',
-      'world_novel_studio_v2',
-      'world_novel_studio_v1'
-    ];
-
     function openStudioIDB() {
       return new Promise((resolve, reject) => {
-        if (!window.indexedDB) {
-          reject(new Error('此瀏覽器不支援 IndexedDB'));
-          return;
-        }
         const req = indexedDB.open(IDB_NAME, 1);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
@@ -2344,15 +2387,26 @@
         if (Array.isArray(s.characters)) {
           for (const c of s.characters) {
             if (c.avatar && extractStoragePathFromUrl(c.avatar)) {
-              const resolved = await resolvePrivateMediaUrl(c.avatar, forceRefresh);
-              if (resolved && resolved !== c.avatar) {
-                c.avatar = resolved;
-                changed = true;
-              }
-            }
+          const resolved = await resolvePrivateMediaUrl(c.avatar, forceRefresh);
+          if (resolved && resolved !== c.avatar) {
+            c.avatar = resolved;
+            changed = true;
           }
         }
-        if (s.map && s.map.imageUrl && extractStoragePathFromUrl(s.map.imageUrl)) {
+      }
+    }
+    if (Array.isArray(s.factions)) {
+      for (const f of s.factions) {
+        if (f.emblem && extractStoragePathFromUrl(f.emblem)) {
+          const resolvedEmblem = await resolvePrivateMediaUrl(f.emblem, forceRefresh);
+          if (resolvedEmblem && resolvedEmblem !== f.emblem) {
+            f.emblem = resolvedEmblem;
+            changed = true;
+          }
+        }
+      }
+    }
+    if (s.map && s.map.imageUrl && extractStoragePathFromUrl(s.map.imageUrl)) {
           const resolvedMap = await resolvePrivateMediaUrl(s.map.imageUrl, forceRefresh);
           if (resolvedMap && resolvedMap !== s.map.imageUrl) {
             s.map.imageUrl = resolvedMap;
@@ -2472,75 +2526,77 @@
       activeBookId: 'b_default',
       activeChapterId: 'c_default',
       columnWidths: {},
-          series: [
+      series: [
         {
           id: 's_default',
           name: '預設奇幻系列',
-          defaultFieldLabels: ['背景'],
+          defaultFieldLabels: ['背景', '能力／武學'],
           factions: [
-            { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '無固定首領', headquarters: '四海為家', territory: '無固定疆域', creed: '自由不受拘束', background: '不受宗門或國度約束嘅散修、旅人與自由佣兵。', fields: [] },
-            { id: 'f_dawn', name: '晨曦教團', color: '#d97706', leader: '大主教', headquarters: '青陽聖殿', territory: '中州核心與各大盟邦城鎮', creed: '日耀所照，秩序永存', background: '信奉日耀秩序嘅古老勢力，駐守中州與各大城邦。', fields: [] },
-            { id: 'f_shadow', name: '夜幕議會', color: '#db2777', leader: '七席議長', headquarters: '無光迴廊（秘密據點）', territory: '各國暗巷、黑市與秘境邊緣', creed: '暗中執棋，情報即權柄', background: '活躍於暗影與秘境邊緣嘅情報與秘法勢力。', fields: [] }
+            { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', leaderCharId: '', headquarters: '', territory: '', creed: '', background: '不隸屬於任何大型勢力的獨行者或自由冒險者。', emblemStyle: 'ancient', emblemPreset: -1, emblem: '', positions: [], fields: [] },
+            { id: 'f_dawn', name: '青陽劍宗', color: '#d97706', leader: '林清風', leaderCharId: 'ch_1', headquarters: '中州青陽山', territory: '中州三郡', creed: '以劍護道，匡扶蒼生', background: '傳承千年的正道劍修大派，鎮守中州靈脈。', emblemStyle: 'ancient', emblemPreset: 0, emblem: '', positions: [{ title: '首領', charId: 'ch_1', fallbackName: '' }], fields: [] },
+            { id: 'f_shadow', name: '歸墟暗閣', color: '#db2777', leader: '夜無痕', leaderCharId: 'ch_2', headquarters: '東海歸墟海眼', territory: '沿海暗市與情報網', creed: '萬物皆有價，情報即權柄', background: '游走於黑白兩道之間的神秘情報與刺客組織。', emblemStyle: 'ancient', emblemPreset: 1, emblem: '', positions: [{ title: '首領', charId: 'ch_2', fallbackName: '' }], fields: [] }
           ],
           books: [
             {
               id: 'b_default',
-              title: '第一卷：初章',
+              title: '第一卷：山海初鳴',
               style: 'ancient',
               chapters: [
-                { id: 'c_default', title: '第一章：啟程', content: '喺呢度開始寫你嘅小說正文...' }
+                { id: 'c_default', title: '第一章：青陽問劍', content: '晨霧籠罩著青陽山巔，演武場上劍氣縱橫……' }
               ]
             }
           ],
           characters: [
             {
-              id: 'ch1',
-              name: '角色 A',
+              id: 'ch_1',
+              name: '林清風',
               stance: 'ally',
               status: 'alive',
               gender: '男',
-              age: '19 歲',
-              role: '核心主角',
-              personality: '冷靜克制，行動前先算後果',
+              age: '21 歲',
+              role: '青陽劍宗首席弟子',
+              personality: '沉穩內斂、重情重義',
               factionId: 'f_dawn',
               bookIds: ['b_default'],
               color: '#d97706',
               avatar: '',
               bannerPosX: 50,
               bannerPosY: 50,
-              fields: [
-                { label: '背景', value: '持有半塊殘缺密鑰' }
-              ],
               x: 420,
-              y: 340
+              y: 320,
+              fields: [
+                { label: '背景', value: '自幼被青陽掌門收養，天賦卓絕。' },
+                { label: '能力／武學', value: '青陽九式、流雲劍意' }
+              ]
             },
             {
-              id: 'ch2',
-              name: '角色 B',
-              stance: 'enemy',
+              id: 'ch_2',
+              name: '夜無痕',
+              stance: 'neutral',
               status: 'alive',
               gender: '女',
-              age: '21 歲',
-              role: '關鍵對手／盟友',
-              personality: '鋒芒畢露，重承諾',
+              age: '23 歲',
+              role: '歸墟暗閣少閣主',
+              personality: '機敏狡黠、亦正亦邪',
               factionId: 'f_shadow',
               bookIds: ['b_default'],
               color: '#db2777',
               avatar: '',
               bannerPosX: 50,
               bannerPosY: 50,
+              x: 720,
+              y: 340,
               fields: [
-                { label: '背景', value: '查明舊案真相' }
-              ],
-              x: 780,
-              y: 340
+                { label: '背景', value: '執掌歸墟暗閣東海分舵，掌握各方秘辛。' },
+                { label: '能力／武學', value: '踏雪無痕、影針術' }
+              ]
             }
           ],
           relations: [
-            { id: 'r1', from: 'ch1', to: 'ch2', dir: 'both', label: '亦敵亦友' }
+            { id: 'rel_1', from: 'ch_1', to: 'ch_2', dir: 'both', label: '亦敵亦友' }
           ],
           timeline: [
-            { id: 't1', date: '歷元 101 年', bookId: 'b_default', title: '邊境異變', desc: '兩位角色首次交鋒並捲入事件。' }
+            { id: 'tl_1', date: '歷元 102 年春', title: '青陽試劍大會', desc: '林清風於試劍大會奪魁，卻意外發現歸墟暗閣潛入山門。', bookId: 'b_default' }
           ],
           timelineSelectedBooks: ['ALL'],
           map: buildShanHaiPresetMap(202612, 'shan-hai-map')
@@ -2548,252 +2604,39 @@
       ]
     };
 
-    function loadSyncFallbackState() {
-      const current = localStorage.getItem(STORAGE_KEY);
-      if (current) {
-        try { return JSON.parse(current); } catch {}
-      }
-      for (const oldKey of LEGACY_KEYS) {
-        const raw = localStorage.getItem(oldKey);
+    // =========================================================================
+    // 3. 全域互動狀態與核心資料存取函式
+    // =========================================================================
+    function loadInitialSyncState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          try { return JSON.parse(raw); } catch {}
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.series) && parsed.series.length > 0) return parsed;
         }
+        for (const k of LEGACY_KEYS) {
+          const oldRaw = localStorage.getItem(k);
+          if (oldRaw) {
+            const parsedOld = JSON.parse(oldRaw);
+            if (parsedOld && Array.isArray(parsedOld.series) && parsedOld.series.length > 0) return parsedOld;
+          }
+        }
+      } catch (e) {
+        console.warn('讀取本機快取失敗：', e);
       }
       return JSON.parse(JSON.stringify(defaultData));
     }
 
-    let state = loadSyncFallbackState();
-
-    // =========================================================================
-    // 3. Supabase Auth 與雲端讀寫同步邏輯
-    // =========================================================================
-    function updateSaveBadge(text, color = '#059669') {
-      const badge = document.getElementById('save-badge');
-      if (badge) {
-        badge.textContent = text;
-        badge.style.color = color;
-      }
-    }
-
-    function showLandingAuthMsg(msg, isError = false) {
-      const el = document.getElementById('landing-auth-msg');
-      if (!el) return;
-      el.textContent = msg;
-      el.style.color = isError ? 'var(--danger)' : 'var(--accent)';
-      el.style.display = msg ? 'block' : 'none';
-    }
-
-    function updateCloudAuthUI() {
-      const isLoggedIn = Boolean(currentCloudUser);
-      const email = currentCloudUser?.email || '';
-
-      const lPill = document.getElementById('landing-cloud-pill');
-      const sPill = document.getElementById('sidebar-cloud-pill');
-      if (lPill) {
-        lPill.textContent = isLoggedIn ? '☁️ 雲端同步已連線' : '本機 IndexedDB 模式';
-        lPill.classList.toggle('online', isLoggedIn);
-      }
-      if (sPill) {
-        sPill.textContent = isLoggedIn ? '☁️ 已連線' : '本機模式';
-        sPill.classList.toggle('online', isLoggedIn);
-      }
-
-      const lOut = document.getElementById('landing-auth-logged-out');
-      const lIn = document.getElementById('landing-auth-logged-in');
-      const lMail = document.getElementById('landing-user-email');
-      if (lOut) lOut.style.display = isLoggedIn ? 'none' : 'flex';
-      if (lIn) lIn.style.display = isLoggedIn ? 'flex' : 'none';
-      if (lMail) lMail.textContent = email;
-
-      const sOut = document.getElementById('sidebar-auth-logged-out');
-      const sIn = document.getElementById('sidebar-auth-logged-in');
-      const sMail = document.getElementById('sidebar-user-email');
-      if (sOut) sOut.style.display = isLoggedIn ? 'none' : 'flex';
-      if (sIn) sIn.style.display = isLoggedIn ? 'flex' : 'none';
-      if (sMail) sMail.textContent = email;
-    }
-
-    async function handleCloudSignUp(source = 'landing') {
-      if (!supabaseClient) { showNotice('Supabase SDK 未載入'); return; }
-      const email = document.getElementById(`${source}-auth-email`).value.trim();
-      const password = document.getElementById(`${source}-auth-pass`).value;
-      if (!email || password.length < 6) {
-        const msg = '請輸入有效 Email 及至少 6 位密碼';
-        showLandingAuthMsg(msg, true);
-        showNotice(msg);
-        return;
-      }
-
-      showLandingAuthMsg('正在建立帳號...');
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) {
-        showLandingAuthMsg(`註冊失敗：${error.message}`, true);
-        showNotice(`註冊失敗：${error.message}`);
-        return;
-      }
-
-      if (data.session && data.user) {
-        currentCloudUser = data.user;
-        updateCloudAuthUI();
-        showLandingAuthMsg('註冊成功並已自動登入！正在同步資料...');
-        await syncOnLogin();
-      } else {
-        const msg = '註冊成功！如果 Supabase 開啟咗驗證信，請先到信箱確認後再登入。';
-        showLandingAuthMsg(msg, false);
-        showNotice(msg, 5000);
-      }
-    }
-
-    async function handleCloudLogin(source = 'landing') {
-      if (!supabaseClient) { showNotice('Supabase SDK 未載入'); return; }
-      const email = document.getElementById(`${source}-auth-email`).value.trim();
-      const password = document.getElementById(`${source}-auth-pass`).value;
-      if (!email || !password) {
-        const msg = '請輸入 Email 同密碼';
-        showLandingAuthMsg(msg, true);
-        showNotice(msg);
-        return;
-      }
-
-      showLandingAuthMsg('正在登入並連線雲端...');
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        showLandingAuthMsg(`登入失敗：${error.message}`, true);
-        showNotice(`登入失敗：${error.message}`);
-        return;
-      }
-
-      currentCloudUser = data.user;
-      updateCloudAuthUI();
-      showLandingAuthMsg('登入成功，正在同步雲端進度...');
-      await syncOnLogin();
-    }
-
-    async function handleCloudLogout() {
-      if (!supabaseClient) return;
-      clearTimeout(cloudSyncTimer);
-      await supabaseClient.auth.signOut();
-      currentCloudUser = null;
-      updateCloudAuthUI();
-      showLandingAuthMsg('已登出雲端帳號（本機資料仍保留於 IndexedDB）');
-      showNotice('已登出雲端帳號');
-    }
-
-    async function syncOnLogin() {
-      if (!supabaseClient || !currentCloudUser) return;
-      updateSaveBadge('雲端同步中...', '#d97706');
-
-      try {
-        const { data, error } = await supabaseClient
-          .from('user_studios')
-          .select('studio_data, updated_at')
-          .eq('user_id', currentCloudUser.id)
-          .maybeSingle();
-
-        if (error) throw error;
-
-        if (data && data.studio_data && Array.isArray(data.studio_data.series) && data.studio_data.series.length > 0) {
-          const keepLanding = state.onLanding;
-          state = {
-            ...defaultData,
-            ...data.studio_data,
-            onLanding: keepLanding
-          };
-          await refreshAllPrivateMediaUrls(true);
-          await idbSetState(state);
-          applyTheme();
-          refreshAll();
-          updateSaveBadge('雲端已同步', '#059669');
-          showLandingAuthMsg(`已從雲端載入最新進度（${new Date(data.updated_at).toLocaleString()}）`);
-          showNotice('已從雲端同步最新作品資料');
-        } else {
-          await refreshAllPrivateMediaUrls(true);
-          await pushStateToCloud();
-          showLandingAuthMsg('首次連線成功，已將本機進度備份至雲端！');
-          showNotice('已將本機資料初始化至雲端');
-        }
-      } catch (err) {
-        console.error('雲端同步錯誤：', err);
-        updateSaveBadge('雲端連線異常', '#dc2626');
-        showLandingAuthMsg(`雲端讀取失敗：${err.message}`, true);
-        showNotice(`雲端同步錯誤：${err.message}`);
-      }
-    }
-
-    async function pushStateToCloud() {
-      if (!supabaseClient || !currentCloudUser) return false;
-      if (isSyncingCloud) return false;
-      isSyncingCloud = true;
-      updateSaveBadge('上傳雲端中...', '#d97706');
-
-      try {
-        const { error } = await supabaseClient
-          .from('user_studios')
-          .upsert(
-            {
-              user_id: currentCloudUser.id,
-              studio_data: state,
-              updated_at: new Date().toISOString()
-            },
-            { onConflict: 'user_id' }
-          );
-
-        if (error) throw error;
-        updateSaveBadge('雲端已同步', '#059669');
-        return true;
-      } catch (err) {
-        console.error('上傳雲端失敗：', err);
-        updateSaveBadge('雲端上傳失敗', '#dc2626');
-        showNotice(`雲端同步失敗：${err.message}`);
-        return false;
-      } finally {
-        isSyncingCloud = false;
-      }
-    }
-
-    async function manualCloudPush() {
-      const ok = await pushStateToCloud();
-      if (ok) {
-        showLandingAuthMsg(`已手動上傳最新進度至雲端（${new Date().toLocaleTimeString()}）`);
-        showNotice('已立即上傳最新資料至雲端');
-      }
-    }
-
-    async function manualCloudPull() {
-      await syncOnLogin();
-    }
-
-    function saveState() {
-      idbSetState(state).then((ok) => {
-        if (!currentCloudUser) {
-          updateSaveBadge(ok ? '已存本機' : '暫存中', ok ? '#059669' : '#d97706');
-        }
-      });
-
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
-
-      if (currentCloudUser) {
-        updateSaveBadge('待同步雲端...', '#d97706');
-        clearTimeout(cloudSyncTimer);
-        cloudSyncTimer = setTimeout(() => {
-          pushStateToCloud();
-        }, 1200);
-      }
-
-      return true;
-    }
-
-    // =========================================================================
-    // 4. 介面狀態與原有互動邏輯
-    // =========================================================================
+    let state = loadInitialSyncState();
     let editorSelectedCharId = null;
     let activeCharStanceFilter = 'ALL';
     let editingTimelineId = null;
-    let activeFactionEditId = null;
     let isFactionEditorOpen = false;
+    let activeFactionEditId = null;
+    let seriesFormMode = 'create';
+    let pendingSidebarAction = null;
 
+    // 畫布縮放與拖曳狀態
     let graphScale = 1;
     let graphPanX = 24;
     let graphPanY = 24;
@@ -2815,25 +2658,31 @@
     let mapPanStartMouseY = 0;
     let mapPanStartX = 0;
     let mapPanStartY = 0;
-
     let isPaintingTiles = false;
     let lastPaintedKey = '';
     let paintStrokeMoved = false;
-
-    let draggedBlock = null;
-    let lastBlockMouseX = 0;
-    let lastBlockMouseY = 0;
     let resizingBlock = null;
     let resizeStartMouseX = 0;
     let resizeStartMouseY = 0;
     let resizeStartW = 0;
     let resizeStartH = 0;
+    let draggedBlock = null;
+    let lastBlockMouseX = 0;
+    let lastBlockMouseY = 0;
+    let blockDragMoved = false;
     let draggedPin = null;
     let lastPinMouseX = 0;
     let lastPinMouseY = 0;
     let pinDragTotalDist = 0;
     let pinDragMoved = false;
 
+    // 欄寬拉伸與 Banner 拖曳狀態
+    let resizingLeftSidebar = false;
+    let leftSidebarStartMouseX = 0;
+    let leftSidebarStartWidth = 300;
+    let resizingRightCol = null;
+    let colResizeStartMouseX = 0;
+    let colResizeStartWidth = 300;
     let draggingCharBanner = null;
     let bannerDragStartMouseX = 0;
     let bannerDragStartMouseY = 0;
@@ -2841,19 +2690,69 @@
     let bannerDragStartPosY = 50;
     let bannerDragMoved = false;
 
-    let resizingLeftSidebar = false;
-    let leftSidebarStartMouseX = 0;
-    let leftSidebarStartWidth = 0;
+    function getCurrentSeries() {
+      if (!Array.isArray(state.series) || state.series.length === 0) {
+        state.series = JSON.parse(JSON.stringify(defaultData.series));
+      }
+      let s = state.series.find(item => item.id === state.activeSeriesId);
+      if (!s) {
+        s = state.series[0];
+        state.activeSeriesId = s.id;
+      }
+      if (!Array.isArray(s.factions) || s.factions.length === 0) {
+        s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', positions: [], fields: [] }];
+      }
+      if (!Array.isArray(s.books) || s.books.length === 0) {
+        s.books = [{ id: 'b_' + Date.now(), title: '第一本', style: 'ancient', chapters: [{ id: 'c_' + Date.now(), title: '第一章', content: '' }] }];
+      }
+      if (!Array.isArray(s.characters)) s.characters = [];
+      if (!Array.isArray(s.relations)) s.relations = [];
+      if (!Array.isArray(s.timeline)) s.timeline = [];
+      return s;
+    }
 
-    let resizingRightCol = null;
-    let colResizeStartMouseX = 0;
-    let colResizeStartWidth = 0;
+    function getCurrentBook() {
+      const s = getCurrentSeries();
+      let b = s.books.find(item => item.id === state.activeBookId);
+      if (!b) {
+        b = s.books[0];
+        state.activeBookId = b?.id || null;
+      }
+      return b || null;
+    }
 
-    let draggedFieldRow = null;
+    function getCurrentChapter() {
+      const b = getCurrentBook();
+      if (!b) return null;
+      if (!Array.isArray(b.chapters) || b.chapters.length === 0) {
+        b.chapters = [{ id: 'c_' + Date.now(), title: '第一章', content: '' }];
+      }
+      let ch = b.chapters.find(item => item.id === state.activeChapterId);
+      if (!ch) {
+        ch = b.chapters[0];
+        state.activeChapterId = ch.id;
+      }
+      return ch;
+    }
 
-    let seriesFormMode = 'create';
-    let pendingSidebarAction = null;
-    let noticeTimer = null;
+    function getFactionById(factionId) {
+      const s = getCurrentSeries();
+      return (s.factions || []).find(f => f.id === factionId) || null;
+    }
+
+    function getActiveBookStyleForFactionEditor() {
+      const curBook = getCurrentBook();
+      if (curBook && ['ancient', 'modern', 'western', 'japanese'].includes(curBook.style)) {
+        return curBook.style;
+      }
+      return 'ancient';
+    }
+
+    function getDisplayGlyph(name) {
+      const str = String(name || '').trim();
+      if (!str) return '角';
+      return Array.from(str)[0];
+    }
 
     function getStanceMeta(stance) {
       if (stance === 'ally') return { key: 'ally', label: '🤝 同伴' };
@@ -2862,153 +2761,218 @@
     }
 
     function getStatusMeta(status) {
-      if (status === 'dead') return { key: 'dead', label: '💀 死亡', bg: 'rgba(120, 120, 120, 0.22)', color: 'var(--text-muted)' };
-      if (status === 'injured') return { key: 'injured', label: '🩹 受傷', bg: 'rgba(234, 88, 12, 0.16)', color: '#ea580c' };
-      if (status === 'unknown') return { key: 'unknown', label: '❓ 未知', bg: 'rgba(107, 114, 128, 0.16)', color: 'var(--text-muted)' };
-      return { key: 'alive', label: '🟢 存活', bg: 'rgba(5, 150, 105, 0.15)', color: '#059669' };
+      if (status === 'injured') return { label: '🩹 受傷', bg: 'rgba(234, 88, 12, 0.15)', color: '#ea580c' };
+      if (status === 'dead') return { label: '💀 死亡', bg: 'rgba(120, 120, 120, 0.2)', color: 'var(--text-muted)' };
+      if (status === 'unknown') return { label: '❓ 未知', bg: 'rgba(107, 114, 128, 0.15)', color: 'var(--text-muted)' };
+      return { label: '🟢 存活', bg: 'rgba(5, 150, 105, 0.14)', color: '#059669' };
     }
 
-    function normalizeCharacterGenderValue(rawGender) {
-      const g = String(rawGender || '').trim();
-      if (!g) return '';
-      if (g === '男' || g === '女' || g === '未知／其他') return g;
-      if (/女|雌|female|woman|girl/i.test(g)) return '女';
-      if (/男|雄|male|man|boy/i.test(g)) return '男';
+    function normalizeCharacterBooks(c, s) {
+      if (Array.isArray(c.bookIds) && c.bookIds.length > 0) return c.bookIds;
+      if (c.bookId) return [c.bookId];
+      return s.books[0] ? [s.books[0].id] : [];
+    }
+
+    function normalizeCharacterGenderValue(g) {
+      const val = String(g || '').trim();
+      if (!val) return '';
+      if (val === '男' || val === '女' || val === '未知／其他') return val;
+      if (/女/.test(val)) return '女';
+      if (/男/.test(val)) return '男';
       return '未知／其他';
     }
 
-    function applySavedColumnWidths() {
-      const widths = state.columnWidths || {};
-      const sidebarEl = document.getElementById('main-sidebar');
-      if (sidebarEl && typeof widths.leftSidebarWidth === 'number' && !Number.isNaN(widths.leftSidebarWidth)) {
-        sidebarEl.style.width = `${widths.leftSidebarWidth}px`;
+    let noticeTimer = null;
+    function showNotice(msg) {
+      const el = document.getElementById('inline-notice');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function saveState() {
+      const badge = document.getElementById('save-badge');
+      if (badge) badge.textContent = '儲存中...';
+      idbSetState(state);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage 容量已滿，已改用 IndexedDB 儲存');
+      }
+      if (badge) badge.textContent = '已儲存';
+
+      if (supabaseClient && currentCloudUser) {
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => {
+          pushStateToCloud(true);
+        }, 1200);
+      }
+    }
+
+    // --- 雲端同步與登入 ---
+    function setAuthMessage(msg, isError = false) {
+      const el = document.getElementById('landing-auth-msg');
+      if (!el) return;
+      el.style.display = msg ? 'block' : 'none';
+      el.style.color = isError ? 'var(--danger)' : 'var(--accent)';
+      el.textContent = msg;
+    }
+
+    function updateCloudAuthUI() {
+      const isOnline = Boolean(currentCloudUser);
+      const email = currentCloudUser?.email || '';
+
+      const lPill = document.getElementById('landing-cloud-pill');
+      const sPill = document.getElementById('sidebar-cloud-pill');
+      if (lPill) {
+        lPill.textContent = isOnline ? '☁️ 已連線雲端同步' : '本機大容量模式';
+        lPill.classList.toggle('online', isOnline);
+      }
+      if (sPill) {
+        sPill.textContent = isOnline ? '已同步' : '本機模式';
+        sPill.classList.toggle('online', isOnline);
       }
 
-      const rightMap = [
-        { elId: 'char-right-picker-col', key: 'charPickerWidth' },
-        { elId: 'faction-right-picker-col', key: 'factionPickerWidth' },
-        { elId: 'editor-char-sidebar', key: 'editorCharWidth' },
-        { elId: 'char-drawer', key: 'graphDrawerWidth' }
-      ];
-      rightMap.forEach(({ elId, key }) => {
-        const el = document.getElementById(elId);
-        if (el && typeof widths[key] === 'number' && !Number.isNaN(widths[key])) {
-          el.style.width = `${widths[key]}px`;
-        }
-      });
+      const lOut = document.getElementById('landing-auth-logged-out');
+      const lIn = document.getElementById('landing-auth-logged-in');
+      const lEmail = document.getElementById('landing-user-email');
+      if (lOut) lOut.style.display = isOnline ? 'none' : 'flex';
+      if (lIn) lIn.style.display = isOnline ? 'flex' : 'none';
+      if (lEmail) lEmail.textContent = email;
+
+      const sOut = document.getElementById('sidebar-auth-logged-out');
+      const sIn = document.getElementById('sidebar-auth-logged-in');
+      const sEmail = document.getElementById('sidebar-user-email');
+      if (sOut) sOut.style.display = isOnline ? 'none' : 'flex';
+      if (sIn) sIn.style.display = isOnline ? 'flex' : 'none';
+      if (sEmail) sEmail.textContent = email;
     }
 
-    function startLeftSidebarResize(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const sidebarEl = document.getElementById('main-sidebar');
-      if (!sidebarEl) return;
-      resizingLeftSidebar = true;
-      leftSidebarStartMouseX = e.clientX;
-      leftSidebarStartWidth = sidebarEl.getBoundingClientRect().width;
-      e.currentTarget.classList.add('resizing');
-      document.body.style.cursor = 'col-resize';
-      document.body.style.userSelect = 'none';
+    async function handleCloudLogin(source) {
+      if (!supabaseClient) { showNotice('雲端服務未初始化'); return; }
+      const email = document.getElementById(`${source}-auth-email`)?.value.trim();
+      const password = document.getElementById(`${source}-auth-pass`)?.value;
+      if (!email || !password) { showNotice('請輸入 Email 與密碼'); return; }
+
+      setAuthMessage('正在登入雲端帳號...');
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        setAuthMessage(`登入失敗：${error.message}`, true);
+        showNotice(`登入失敗：${error.message}`);
+        return;
+      }
+      currentCloudUser = data.user;
+      updateCloudAuthUI();
+      setAuthMessage('登入成功，正在同步雲端資料...');
+      await syncOnLogin();
+      setAuthMessage('');
+      showNotice('已登入並完成雲端同步');
     }
 
-    function startRightColResize(e, elId, stateKey, minW = 220, maxW = 560) {
-      e.preventDefault();
-      e.stopPropagation();
-      const colEl = document.getElementById(elId);
-      if (!colEl) return;
-      resizingRightCol = {
-        el: colEl,
-        stateKey,
-        minW,
-        maxW,
-        handle: e.currentTarget
-      };
-      colResizeStartMouseX = e.clientX;
-      colResizeStartWidth = colEl.getBoundingClientRect().width;
-      e.currentTarget.classList.add('resizing');
-      document.body.style.cursor = 'col-resize';
-      document.body.style.userSelect = 'none';
+    async function handleCloudSignUp(source) {
+      if (!supabaseClient) { showNotice('雲端服務未初始化'); return; }
+      const email = document.getElementById(`${source}-auth-email`)?.value.trim();
+      const password = document.getElementById(`${source}-auth-pass`)?.value;
+      if (!email || !password || password.length < 6) {
+        showNotice('請輸入有效 Email 與至少 6 位密碼');
+        return;
+      }
+
+      setAuthMessage('正在建立雲端帳號...');
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) {
+        setAuthMessage(`註冊失敗：${error.message}`, true);
+        showNotice(`註冊失敗：${error.message}`);
+        return;
+      }
+      if (data?.user) {
+        currentCloudUser = data.user;
+        updateCloudAuthUI();
+        await pushStateToCloud(true);
+        setAuthMessage('註冊成功！已建立你的專屬雲端資料庫');
+        showNotice('註冊成功並已上傳目前作品');
+      }
     }
 
-    function syncCustomFieldsSectionVisibility(containerId, sectionId) {
-      const container = document.getElementById(containerId);
-      const section = document.getElementById(sectionId);
-      if (!container || !section) return;
-      section.style.display = container.children.length > 0 ? 'flex' : 'none';
+    async function handleCloudLogout() {
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signOut();
+      currentCloudUser = null;
+      updateCloudAuthUI();
+      showNotice('已登出雲端帳號（切換回本機模式）');
     }
 
-    function bindDraggableFieldRow(row, labelClass, valueClass, labelPlaceholder, labelWidth, sectionId) {
-      row.setAttribute('draggable', 'true');
-      row.innerHTML = `
-        <input type="text" class="${labelClass}" title="按住拖曳欄位名可調整順序；點擊可編輯名稱" placeholder="${escapeAttr(labelPlaceholder)}" style="width: ${labelWidth}px; font-size: 0.85rem;" />
-        <textarea class="${valueClass}" rows="1" placeholder="內容..." oninput="autoGrowTextarea(this)" style="flex: 1; font-size: 0.85rem; line-height: 1.45; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;"></textarea>
-        <button type="button" class="icon-btn danger">✕</button>
-      `;
-
-      const labelInput = row.querySelector(`.${labelClass}`);
-      const valueTextarea = row.querySelector(`.${valueClass}`);
-      const removeBtn = row.querySelector('button.icon-btn.danger');
-
-      removeBtn.onclick = () => {
-        const container = row.parentElement;
-        row.remove();
-        if (container && sectionId) {
-          syncCustomFieldsSectionVisibility(container.id, sectionId);
-        }
-      };
-
-      row.addEventListener('dragstart', (e) => {
-        if (e.target === valueTextarea || e.target === removeBtn) {
-          e.preventDefault();
-          return;
-        }
-        if (e.target === labelInput && document.activeElement === labelInput) {
-          e.preventDefault();
-          return;
-        }
-        draggedFieldRow = row;
-        row.classList.add('dragging-field');
-        if (e.dataTransfer) {
-          e.dataTransfer.effectAllowed = 'move';
-          try { e.dataTransfer.setData('text/plain', 'field'); } catch {}
-        }
-      });
-
-      row.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        if (!draggedFieldRow || draggedFieldRow === row) return;
-        const container = row.parentElement;
-        if (!container || !container.contains(draggedFieldRow)) return;
-        const rect = row.getBoundingClientRect();
-        const afterHalf = e.clientY > rect.top + rect.height / 2;
-        row.classList.toggle('drag-over-top', !afterHalf);
-        row.classList.toggle('drag-over-bottom', afterHalf);
-        if (afterHalf) {
-          container.insertBefore(draggedFieldRow, row.nextSibling);
-        } else {
-          container.insertBefore(draggedFieldRow, row);
-        }
-      });
-
-      row.addEventListener('dragleave', () => {
-        row.classList.remove('drag-over-top', 'drag-over-bottom');
-      });
-
-      row.addEventListener('dragend', () => {
-        const container = row.parentElement;
-        if (container) {
-          container.querySelectorAll('.dynamic-field-editor').forEach(r => {
-            r.classList.remove('dragging-field', 'drag-over-top', 'drag-over-bottom');
-          });
-        }
-        draggedFieldRow = null;
-        autoGrowAllEditors();
-      });
+    async function pushStateToCloud(silent = false) {
+      if (!supabaseClient || !currentCloudUser || isSyncingCloud) return;
+      isSyncingCloud = true;
+      try {
+        const payload = {
+          user_id: currentCloudUser.id,
+          studio_data: state,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await supabaseClient
+          .from('user_studios')
+          .upsert(payload, { onConflict: 'user_id' });
+        if (error) throw error;
+        if (!silent) showNotice('⬆️ 已成功上傳至雲端');
+      } catch (err) {
+        console.warn('雲端上傳失敗：', err);
+        if (!silent) showNotice(`雲端上傳失敗：${err.message || '請檢查網絡'}`);
+      } finally {
+        isSyncingCloud = false;
+      }
     }
 
+    async function pullStateFromCloud(silent = false) {
+      if (!supabaseClient || !currentCloudUser) return false;
+      try {
+        const { data, error } = await supabaseClient
+          .from('user_studios')
+          .select('studio_data')
+          .eq('user_id', currentCloudUser.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (data?.studio_data && Array.isArray(data.studio_data.series) && data.studio_data.series.length > 0) {
+          state = data.studio_data;
+          await idbSetState(state);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          await refreshAllPrivateMediaUrls(false);
+          applyTheme();
+          syncScreenVisibility();
+          refreshAll();
+          if (!silent) showNotice('⬇️ 已從雲端載入最新進度');
+          return true;
+        }
+        return false;
+      } catch (err) {
+        console.warn('雲端拉取失敗：', err);
+        if (!silent) showNotice(`雲端拉取失敗：${err.message || '請檢查網絡'}`);
+        return false;
+      }
+    }
+
+    async function syncOnLogin() {
+      const pulled = await pullStateFromCloud(true);
+      if (!pulled) {
+        await pushStateToCloud(true);
+      }
+    }
+
+    async function manualCloudPush() {
+      await pushStateToCloud(false);
+    }
+
+    async function manualCloudPull() {
+      await pullStateFromCloud(false);
+    }
+
+    // --- 主題與畫面切換 ---
     function applyTheme() {
       document.body.classList.toggle('dark-mode', Boolean(state.darkMode));
-      const label = state.darkMode ? '☀️ 淺米色模式' : '🌙 夜間模式';
+      const label = state.darkMode ? '☀️ 切換淺米色模式' : '🌙 切換夜間模式';
       const b1 = document.getElementById('theme-toggle-landing');
       const b2 = document.getElementById('theme-toggle-sidebar');
       if (b1) b1.textContent = label;
@@ -3019,35 +2983,35 @@
       state.darkMode = !state.darkMode;
       applyTheme();
       saveState();
-      if (document.getElementById('view-graph').classList.contains('active')) {
-        renderRelationGraph();
-      }
-      if (document.getElementById('view-map').classList.contains('active')) {
-        renderMap();
-      }
+    }
+
+    function syncScreenVisibility() {
+      const landing = document.getElementById('landing-screen');
+      const shell = document.getElementById('app-shell');
+      const onLanding = Boolean(state.onLanding);
+      if (landing) landing.classList.toggle('hidden', !onLanding);
+      if (shell) shell.classList.toggle('active', onLanding === false);
     }
 
     function enterWorkspace() {
       state.onLanding = false;
-      saveState();
       syncScreenVisibility();
+      saveState();
       refreshAll();
     }
 
     function backToLanding() {
       state.onLanding = true;
-      saveState();
       syncScreenVisibility();
+      saveState();
       renderLanding();
-    }
-
-    function syncScreenVisibility() {
-      document.getElementById('landing-screen').classList.toggle('hidden', !state.onLanding);
-      document.getElementById('app-shell').classList.toggle('active', !state.onLanding);
     }
 
     function renderLanding() {
       const sel = document.getElementById('landing-series-select');
+      const grid = document.getElementById('landing-stats-grid');
+      if (!sel || !grid) return;
+
       sel.innerHTML = '';
       state.series.forEach(s => {
         const opt = document.createElement('option');
@@ -3057,105 +3021,18 @@
         sel.appendChild(opt);
       });
 
-      const s = getCurrentSeries();
-      const totalChapters = s.books.reduce((acc, b) => acc + b.chapters.length, 0);
-      const totalWords = s.books.reduce((acc, b) =>
-        acc + b.chapters.reduce((cAcc, c) => cAcc + (c.content || '').replace(/\s+/g, '').length, 0), 0);
+      const cur = getCurrentSeries();
+      const totalChapters = cur.books.reduce((acc, b) => acc + (b.chapters?.length || 0), 0);
+      const totalWords = cur.books.reduce((acc, b) =>
+        acc + (b.chapters || []).reduce((sum, ch) => sum + (ch.content || '').replace(/\s+/g, '').length, 0), 0
+      );
 
-      document.getElementById('landing-stats-grid').innerHTML = `
-        <div class="stat-box"><div class="stat-num">${s.books.length}</div><div class="stat-lbl">系列書目</div></div>
-        <div class="stat-box"><div class="stat-num">${totalChapters}</div><div class="stat-lbl">總章節數</div></div>
-        <div class="stat-box"><div class="stat-num">${totalWords.toLocaleString()}</div><div class="stat-lbl">累計字數</div></div>
-        <div class="stat-box"><div class="stat-num">${s.characters.length}</div><div class="stat-lbl">角色卡數</div></div>
+      grid.innerHTML = `
+        <div class="stat-box"><div class="stat-num">${cur.books.length}</div><div class="stat-lbl">系列書目（${totalChapters} 章）</div></div>
+        <div class="stat-box"><div class="stat-num">${cur.characters.length}</div><div class="stat-lbl">已建檔角色卡</div></div>
+        <div class="stat-box"><div class="stat-num">${cur.factions.length}</div><div class="stat-lbl">勢力與組織</div></div>
+        <div class="stat-box"><div class="stat-num">${totalWords.toLocaleString()}</div><div class="stat-lbl">累計創作字數</div></div>
       `;
-    }
-
-    function showNotice(msg, duration = 3600) {
-      const el = document.getElementById('inline-notice');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(noticeTimer);
-      noticeTimer = setTimeout(() => el.classList.remove('show'), duration);
-    }
-
-    function toggleInlineForm(formId, focusInputId) {
-      const form = document.getElementById(formId);
-      const isOpen = form.classList.contains('open');
-      document.querySelectorAll('.inline-drawer-form').forEach(f => f.classList.remove('open'));
-      if (!isOpen) {
-        if (formId === 'series-form') seriesFormMode = 'create';
-        form.classList.add('open');
-        const inp = document.getElementById(focusInputId);
-        if (inp) { inp.value = ''; inp.focus(); }
-      }
-    }
-
-    function closeInlineForm(formId) {
-      document.getElementById(formId).classList.remove('open');
-    }
-
-    function closeConfirmBar(barId) {
-      document.getElementById(barId).classList.remove('open');
-    }
-
-    function getDisplayGlyph(name) {
-      const str = String(name || '?').trim();
-      if (!str) return '?';
-      const first = Array.from(str)[0];
-      return first || '?';
-    }
-
-    function normalizeCharacterBooks(c, s) {
-      if (Array.isArray(c.bookIds)) {
-        return c.bookIds.filter(bid => s.books.some(b => b.id === bid));
-      }
-      if (c.bookId && s.books.some(b => b.id === c.bookId)) {
-        return [c.bookId];
-      }
-      return [];
-    }
-
-    function getCurrentSeries() {
-      const s = state.series.find(item => item.id === state.activeSeriesId) || state.series[0];
-      if (!s.defaultFieldLabels) s.defaultFieldLabels = ['背景'];
-      if (!s.factions) s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', positions: [], fields: [] }];
-      s.factions.forEach(f => {
-        if (typeof f.leader !== 'string') f.leader = '';
-        if (typeof f.headquarters !== 'string') f.headquarters = '';
-        if (typeof f.territory !== 'string') f.territory = '';
-        if (typeof f.creed !== 'string') f.creed = '';
-        if (!Array.isArray(f.positions)) {
-          f.positions = f.leader ? [{ title: '首領／領袖', charId: '', fallbackName: f.leader }] : [];
-        }
-        if (!Array.isArray(f.fields)) f.fields = [];
-      });
-      if (!s.timelineSelectedBooks) s.timelineSelectedBooks = ['ALL'];
-      if (!s.map) s.map = buildShanHaiPresetMap();
-      if (!Array.isArray(s.map.terrainOptions)) s.map.terrainOptions = createDefaultTerrainOptions();
-      s.map.terrainOptions.forEach(opt => {
-        if (!opt.defaultColor) opt.defaultColor = opt.color || '#8ec07c';
-      });
-      if (!s.map.paintedTiles) s.map.paintedTiles = {};
-      if (!s.map.customBrushColorByKey) s.map.customBrushColorByKey = {};
-      if (typeof s.map.paintBrushEnabled !== 'boolean') s.map.paintBrushEnabled = true;
-      return s;
-    }
-
-    function getCurrentBook() {
-      const s = getCurrentSeries();
-      return s.books.find(b => b.id === state.activeBookId) || s.books[0] || null;
-    }
-
-    function getCurrentChapter() {
-      const b = getCurrentBook();
-      if (!b) return null;
-      return b.chapters.find(c => c.id === state.activeChapterId) || b.chapters[0] || null;
-    }
-
-    function getFactionById(factionId) {
-      const s = getCurrentSeries();
-      return (s.factions || []).find(f => f.id === factionId) || (s.factions || [])[0] || null;
     }
 
     function switchView(viewName) {
@@ -3174,28 +3051,1002 @@
       else if (viewName === 'map') renderMap();
     }
 
-    // --- 勢力分頁 ---
+    function toggleInlineForm(formId, focusInputId) {
+      const form = document.getElementById(formId);
+      if (!form) return;
+      const willOpen = !form.classList.contains('open');
+      document.querySelectorAll('.inline-drawer-form').forEach(f => f.classList.remove('open'));
+      if (willOpen) {
+        if (formId === 'series-form') {
+          seriesFormMode = 'create';
+          const inp = document.getElementById('new-series-name');
+          if (inp) inp.value = '';
+        }
+        form.classList.add('open');
+        if (focusInputId) document.getElementById(focusInputId)?.focus();
+      }
+    }
+
+    function closeInlineForm(formId) {
+      document.getElementById(formId)?.classList.remove('open');
+    }
+
+    function closeConfirmBar(barId) {
+      document.getElementById(barId)?.classList.remove('open');
+    }
+
+    function startLeftSidebarResize(e) {
+      e.preventDefault();
+      const sidebarEl = document.getElementById('main-sidebar');
+      if (!sidebarEl) return;
+      resizingLeftSidebar = true;
+      leftSidebarStartMouseX = e.clientX;
+      leftSidebarStartWidth = sidebarEl.getBoundingClientRect().width;
+      e.currentTarget.classList.add('resizing');
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    }
+
+    function startRightColResize(e, colId, stateKey, minW = 220, maxW = 560) {
+      e.preventDefault();
+      const colEl = document.getElementById(colId);
+      if (!colEl) return;
+      resizingRightCol = { el: colEl, stateKey, minW, maxW, handle: e.currentTarget };
+      colResizeStartMouseX = e.clientX;
+      colResizeStartWidth = colEl.getBoundingClientRect().width;
+      e.currentTarget.classList.add('resizing');
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    }
+
+    function applySavedColumnWidths() {
+      const w = state.columnWidths || {};
+      if (w.leftSidebarWidth) {
+        const el = document.getElementById('main-sidebar');
+        if (el) el.style.width = `${w.leftSidebarWidth}px`;
+      }
+      if (w.charPickerWidth) {
+        const el = document.getElementById('char-right-picker-col');
+        if (el) el.style.width = `${w.charPickerWidth}px`;
+      }
+      if (w.factionPickerWidth) {
+        const el = document.getElementById('faction-right-picker-col');
+        if (el) el.style.width = `${w.factionPickerWidth}px`;
+      }
+      if (w.editorCharWidth) {
+        const el = document.getElementById('editor-char-sidebar');
+        if (el) el.style.width = `${w.editorCharWidth}px`;
+      }
+      if (w.graphDrawerWidth) {
+        const el = document.getElementById('char-drawer');
+        if (el) el.style.width = `${w.graphDrawerWidth}px`;
+      }
+    }
+
+    // --- 自定欄位直接拖曳欄位名排序 ---
+    let draggedFieldRowEl = null;
+
+    function syncCustomFieldsSectionVisibility(containerId, sectionId) {
+      const container = document.getElementById(containerId);
+      const section = document.getElementById(sectionId);
+      if (!container || !section) return;
+      const hasRows = container.querySelectorAll('.dynamic-field-editor').length > 0;
+      section.style.display = hasRows ? 'flex' : 'none';
+    }
+
+    function bindDraggableFieldRow(row, labelClass, valueClass, placeholderText, labelWidth = 145, sectionId = '') {
+      row.innerHTML = `
+        <input type="text" class="${labelClass}" placeholder="${escapeAttr(placeholderText)}" style="width:${labelWidth}px; font-size:0.83rem; font-weight:700;" />
+        <textarea class="${valueClass}" rows="1" placeholder="輸入內容..." style="flex:1; font-size:0.84rem; resize:none; overflow:hidden; line-height:1.45;" oninput="autoGrowTextarea(this)"></textarea>
+        <button type="button" class="icon-btn danger" title="刪除此欄位">✕</button>
+      `;
+
+      const labelInput = row.querySelector(`.${labelClass}`);
+      const delBtn = row.querySelector('button.danger');
+      const parentContainerId = labelClass === 'fac-dyn-label' ? 'faction-dynamic-fields' : 'dynamic-fields-container';
+
+      delBtn.onclick = () => {
+        row.remove();
+        if (sectionId) syncCustomFieldsSectionVisibility(parentContainerId, sectionId);
+      };
+
+      labelInput.addEventListener('mousedown', () => {
+        if (document.activeElement !== labelInput) {
+          row.setAttribute('draggable', 'true');
+        } else {
+          row.removeAttribute('draggable');
+        }
+      });
+
+      labelInput.addEventListener('focus', () => {
+        row.removeAttribute('draggable');
+      });
+
+      row.addEventListener('dragstart', (e) => {
+        draggedFieldRowEl = row;
+        row.classList.add('dragging-field');
+        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+      });
+
+      row.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (!draggedFieldRowEl || draggedFieldRowEl === row) return;
+        const rect = row.getBoundingClientRect();
+        const isAfter = e.clientY > rect.top + rect.height / 2;
+        row.classList.toggle('drag-over-bottom', isAfter);
+        row.classList.toggle('drag-over-top', !isAfter);
+      });
+
+      row.addEventListener('dragleave', () => {
+        row.classList.remove('drag-over-top', 'drag-over-bottom');
+      });
+
+      row.addEventListener('drop', (e) => {
+        e.preventDefault();
+        row.classList.remove('drag-over-top', 'drag-over-bottom');
+        if (!draggedFieldRowEl || draggedFieldRowEl === row) return;
+        const rect = row.getBoundingClientRect();
+        const isAfter = e.clientY > rect.top + rect.height / 2;
+        if (isAfter) {
+          row.parentNode.insertBefore(draggedFieldRowEl, row.nextSibling);
+        } else {
+          row.parentNode.insertBefore(draggedFieldRowEl, row);
+        }
+      });
+
+      row.addEventListener('dragend', () => {
+        row.classList.remove('dragging-field', 'drag-over-top', 'drag-over-bottom');
+        row.removeAttribute('draggable');
+        draggedFieldRowEl = null;
+      });
+    }
+
+    // =========================================================================
+    // 4. 勢力名稱隨機生成（四大風格各 300+ 前綴＋系列去重）與 40 款風格圖徽
+    // =========================================================================
+    const FACTION_NAME_POOLS = {
+      ancient: {
+        singleChars: [
+          '青', '玄', '蒼', '赤', '紫', '白', '黑', '金', '銀', '玉', '寒', '炎', '雷', '風', '雲', '霜', '雪', '月', '星', '辰',
+          '天', '地', '山', '海', '河', '川', '江', '湖', '淵', '澤', '峰', '嶽', '嶺', '谷', '崖', '洞', '島', '洲', '荒', '幽',
+          '冥', '靈', '仙', '神', '魔', '妖', '鬼', '龍', '鳳', '虎', '豹', '鶴', '鷹', '狼', '狐', '蛇', '龜', '麟', '鯤', '鵬',
+          '劍', '刀', '槍', '戟', '弓', '琴', '棋', '書', '畫', '丹', '器', '陣', '符', '鼎', '印', '鏡', '鐘', '塔', '碑', '闕',
+          '明', '暗', '光', '影', '晨', '暮', '曉', '夜', '春', '夏', '秋', '冬', '東', '西', '南', '北', '中', '太', '無', '歸'
+        ],
+        prefixes: [
+          '青陽', '玄天', '蒼穹', '紫霄', '赤焰', '寒霜', '流雲', '太虛', '無極', '歸墟',
+          '九幽', '凌霄', '碧落', '黃泉', '星辰', '日月', '乾坤', '陰陽', '八卦', '五行',
+          '天樞', '天璇', '天璣', '天權', '玉衡', '開陽', '搖光', '紫微', '太微', '天市',
+          '崑崙', '蓬萊', '方丈', '瀛洲', '蜀山', '峨眉', '武當', '少林', '華山', '泰山',
+          '衡山', '恆山', '嵩山', '終南', '青城', '點蒼', '崆峒', '雪山', '天山', '長白',
+          '龍虎', '茅山', '閣皂', '龍門', '全真', '正一', '淨明', '太一', '上清', '靈寶',
+          '神霄', '清微', '東華', '南宗', '北宗', '中派', '西派', '三山', '五嶽', '四海',
+          '八荒', '六合', '九州', '十方', '萬象', '千機', '百花', '七星', '六道', '三生',
+          '落霞', '飛雪', '聽風', '觀海', '問道', '尋仙', '斬妖', '伏魔', '鎮魂', '破軍',
+          '貪狼', '七殺', '武曲', '文曲', '廉貞', '巨門', '祿存', '文昌', '左輔', '右弼',
+          '青龍', '白虎', '朱雀', '玄武', '麒麟', '鳳凰', '應龍', '燭龍', '青鸞', '畢方',
+          '白澤', '饕餮', '窮奇', '檮杌', '混沌', '九尾', '三足', '重明', '英招', '陸吾',
+          '開明', '帝江', '句芒', '祝融', '蓐收', '玄冥', '后土', '共工', '風伯', '雨師',
+          '雷公', '電母', '雲中', '湘君', '河伯', '山鬼', '東皇', '少司', '大司', '雲夢',
+          '洞庭', '瀟湘', '江南', '塞北', '西域', '南疆', '東海', '北冥', '南明', '西崑',
+          '孤煙', '大漠', '長河', '落日', '寒江', '孤舟', '煙雨', '江南', '杏花', '春雨',
+          '楓橋', '夜泊', '寒山', '古寺', '清風', '明月', '松濤', '竹海', '梅林', '蘭亭',
+          '菊隱', '蓮華', '菩提', '般若', '金剛', '修羅', '羅剎', '夜叉', '乾闥', '迦樓',
+          '摩睺', '緊那', '阿修', '天龍', '大日', '不動', '藥師', '彌陀', '觀音', '文殊',
+          '普賢', '地藏', '虛空', '無量', '光明', '淨土', '禪心', '覺悟', '涅槃', '輪迴',
+          '血河', '幽冥', '白骨', '煉魂', '噬靈', '天魔', '無相', '千面', '暗影', '夜幕',
+          '鬼谷', '墨家', '儒林', '法家', '道家', '兵家', '縱橫', '陰陽', '農家', '雜家',
+          '天工', '神機', '魯班', '公輸', '百煉', '鑄劍', '藏鋒', '問劍', '試劍', '洗劍',
+          '斷劍', '孤劍', '神劍', '仙劍', '魔劍', '妖劍', '靈劍', '玄劍', '紫電', '青霜',
+          '赤霄', '承影', '含光', '宵練', '干將', '莫邪', '龍泉', '太阿', '工布', '湛盧',
+          '純鈞', '勝邪', '魚腸', '巨闕', '軒轅', '泰阿', '七星', '淵虹', '鯊齒', '水寒',
+          '天問', '凌虛', '秋驪', '雪霽', '非攻', '墨眉', '逆鱗', '赤練', '白鳳', '流沙',
+          '夜幕', '羅網', '影密', '錦衣', '東廠', '西廠', '六扇', '神侯', '護龍', '天機',
+          '百曉', '聽雨', '細雨', '紅袖', '青衣', '白衣', '黑羽', '金風', '玉露', '瓊華',
+          '瑤池', '廣寒', '月桂', '嫦娥', '織女', '牽牛', '天河', '星海', '雲霄', '碧霄'
+        ],
+        suffixes: [
+          '宗', '派', '門', '閣', '宮', '殿', '樓', '軒', '堂', '莊',
+          '谷', '島', '山', '府', '盟', '會', '幫', '教', '院', '觀',
+          '寺', '庵', '洞', '堡', '城', '寨', '營', '衛', '司', '局',
+          '社', '坊', '居', '亭', '榭', '臺', '苑', '園', '林', '淵'
+        ]
+      },
+      modern: {
+        singleChars: [
+          '星', '光', '影', '夜', '晨', '極', '零', '核', '量子', '天', '海', '雲', '風', '雷', '電', '火', '冰', '銀', '金', '黑',
+          '白', '紅', '藍', '紫', '灰', '新', '創', '未來', '超', '神', '龍', '鷹', '狼', '獅', '虎', '鯨', '鯊', '隼', '鳳', '鶴',
+          '盾', '劍', '鋒', '刃', '炮', '艦', '翼', '輪', '塔', '橋', '門', '網', '鏈', '陣', '源', '能', '智', '慧', '創', '拓',
+          '華', '盛', '聯', '合', '環', '球', '亞', '歐', '美', '洲', '洋', '港', '灣', '都', '城', '邦', '國', '際', '宇', '宙',
+          '深', '淵', '高', '峰', '巔', '極', '幻', '夢', '真', '理', '法', '律', '秩', '序', '自', '由', '平', '衡', '守', '護'
+        ],
+        prefixes: [
+          '星辰', '量子', '天穹', '極光', '深藍', '黑曜', '白銀', '黃金', '赤紅', '蒼藍',
+          '新紀元', '創世紀', '零號', '阿爾法', '歐米伽', '德爾塔', '西格瑪', '貝塔', '伽馬', '澤塔',
+          '方舟', '先鋒', '遠征', '曙光', '破曉', '黃昏', '午夜', '黎明', '晨曦', '暮光',
+          '神盾', '天眼', '天網', '棱鏡', '矩陣', '核心', '中樞', '神經', '脈衝', '共振',
+          '超新星', '黑洞', '星雲', '銀河', '獵戶', '仙女', '天狼', '北極', '南十字', '半人馬',
+          '泰坦', '奧林匹斯', '阿波羅', '雅典娜', '波塞冬', '宙斯', '赫拉', '阿瑞斯', '赫爾墨斯', '普羅米修斯',
+          '海神', '雷神', '戰神', '火神', '風神', '太陽', '月亮', '水星', '金星', '火星',
+          '木星', '土星', '天王', '海王', '冥王', '開普勒', '哈勃', '韋伯', '旅行者', '先驅者',
+          '環太平洋', '大西洋', '印度洋', '北冰洋', '地中海', '愛琴海', '加勒比', '波羅的海', '紅海', '黑海',
+          '遠東', '近東', '中東', '西歐', '北歐', '南美', '北美', '東亞', '南亞', '中亞',
+          '銀翼', '鐵血', '鋼鐵', '鈦合金', '碳纖維', '納米', '光子', '電子', '質子', '中子',
+          '引力', '磁力', '核能', '聚變', '裂變', '反物質', '暗物質', '暗能量', '奇點', '蟲洞',
+          '維度', '時空', '平行', '鏡像', '全息', '虛擬', '賽博', '數碼', '智能', '機械',
+          '動力', '重工', '精密', '航空', '航天', '海洋', '生物', '基因', '細胞', '神經元',
+          '醫療', '製藥', '生命', '健康', '長生', '永恆', '不朽', '再生', '進化', '變異',
+          '金融', '資本', '投資', '控股', '聯合', '環球', '國際', '世界', '地球', '行星',
+          '都市', '都會', '摩天', '霓虹', '地下', '深淵', '高塔', '堡壘', '哨站', '基地',
+          '特勤', '安全', '情報', '戰略', '戰術', '防衛', '警備', '維和', '執法', '監察',
+          '審判', '仲裁', '秩序', '真理', '自由', '平等', '正義', '和平', '希望', '信念',
+          '榮耀', '傳奇', '史詩', '神話', '幻影', '幽靈', '暗影', '夜梟', '獵鷹', '戰狼',
+          '猛虎', '雄獅', '巨鯨', '大白鯊', '黑豹', '毒蛇', '眼鏡蛇', '蠍子', '蜘蛛', '蜂巢',
+          '蟻群', '狼群', '鷹眼', '龍捲風', '海嘯', '地震', '火山', '冰川', '極地', '沙漠',
+          '雨林', '高原', '峽谷', '深海', '平流層', '電離層', '外太空', '近地軌道', '月球基地', '火星殖民',
+          '華盛', '盛世', '鼎盛', '輝煌', '卓越', '巔峰', '領航', '開拓', '創新', '未來',
+          '時代', '世紀', '年代', '紀元', '永晝', '極夜', '白晝', '黑夜', '迷霧', '塵埃',
+          '灰燼', '餘燼', '火花', '閃電', '雷霆', '風暴', '颶風', '狂風', '微風', '靜默',
+          '回聲', '頻率', '波段', '信號', '密碼', '密鑰', '加密', '解密', '防火牆', '主機',
+          '終端', '節點', '雲端', '數據', '算法', '邏輯', '系統', '協議', '契約', '同盟',
+          '公約', '憲章', '宣言', '議會', '委員會', '理事會', '董事會', '基金會', '研究所', '實驗室',
+          '觀察站', '指揮部', '司令部', '總參謀', '後勤部', '研發部', '特別科', '零號科', '第七局', '十三處'
+        ],
+        suffixes: [
+          '集團', '財團', '重工', '科技', '生物', '醫藥', '金融', '資本', '控股', '實業',
+          '聯合會', '聯盟', '協會', '公會', '商會', '基金會', '研究所', '實驗室', '中心', '基地',
+          '總部', '分部', '局', '署', '處', '科', '部', '隊', '團', '組',
+          '社', '會', '幫', '派', '門', '閣', '殿', '塔', '堡', '網'
+        ]
+      },
+      western: {
+        singleChars: [
+          '聖', '王', '皇', '帝', '神', '魔', '龍', '獅', '鷹', '狼', '熊', '鹿', '馬', '鴉', '蛇', '玫瑰', '百合', '橡樹', '月桂', '荊棘',
+          '金', '銀', '鐵', '鋼', '銅', '石', '玉', '血', '火', '冰', '霜', '雪', '風', '雷', '電', '光', '暗', '影', '夜', '星',
+          '日', '月', '海', '山', '河', '湖', '林', '原', '谷', '島', '城', '堡', '塔', '橋', '門', '劍', '盾', '槍', '弓', '斧',
+          '冠', '冕', '杖', '杯', '書', '燈', '鐘', '輪', '翼', '羽', '角', '牙', '爪', '心', '魂', '靈', '命', '運', '真', '理',
+          '榮', '耀', '勝', '利', '自', '由', '正', '義', '和', '平', '永', '恆', '古', '老', '新', '生', '黎', '明', '黃', '昏'
+        ],
+        prefixes: [
+          '聖殿', '皇家', '帝國', '王國', '公國', '教廷', '聖座', '圓桌', '十字軍', '聖杯',
+          '白銀', '黃金', '黑鐵', '秘銀', '精金', '龍晶', '星辰', '太陽', '月亮', '黎明',
+          '黃昏', '午夜', '極光', '霜狼', '冰原', '雪境', '北境', '西境', '東境', '南境',
+          '獅心', '雄獅', '金獅', '銀獅', '黑獅', '雙頭鷹', '金鷹', '銀鷹', '黑鷹', '戰鷹',
+          '巨龍', '紅龍', '黑龍', '銀龍', '金龍', '冰龍', '古龍', '龍裔', '屠龍', '馴龍',
+          '獅鷲', '獨角獸', '鳳凰', '天馬', '九頭蛇', '克拉肯', '利維坦', '貝希摩斯', '芬里爾', '耶夢加得',
+          '奧丁', '索爾', '洛基', '芙蕾雅', '提爾', '海姆達爾', '瓦爾基里', '英靈殿', '阿斯加德', '米德加爾特',
+          '亞瑟', '蘭斯洛特', '高文', '梅林', '摩根', '卡美洛', '阿瓦隆', '王者之劍', '湖中仙女', '石中劍',
+          '薔薇', '紅薔薇', '白薔薇', '黑薔薇', '金薔薇', '百合', '金百合', '銀百合', '鳶尾花', '紫羅蘭',
+          '橡樹', '白橡樹', '古橡樹', '月桂', '常春藤', '荊棘', '橄欖枝', '冬青', '紫杉', '白樺',
+          '奧術', '秘法', '元素', '星界', '虛空', '深淵', '煉獄', '天堂', '伊甸', '巴別',
+          '所羅門', '大衛', '參孫', '米迦勒', '加百列', '拉斐爾', '烏列爾', '路西法', '熾天使', '智天使',
+          '聖喬治', '聖殿騎士', '醫院騎士', '條頓騎士', '馬耳他', '聖約翰', '聖拉撒路', '聖地牙哥', '卡拉特拉瓦', '阿爾坎塔拉',
+          '漢薩', '威尼斯', '熱那亞', '佛羅倫薩', '美第奇', '波吉亞', '哈布斯堡', '波旁', '溫莎', '都鐸',
+          '蘭卡斯特', '約克', '斯圖亞特', '金雀花', '卡佩', '瓦盧瓦', '霍亨索倫', '羅曼諾夫', '留里克', '雅蓋隆',
+          '維京', '諾曼', '凱爾特', '德魯伊', '吟遊詩人', '游俠', '聖武士', '牧師', '法師', '術士',
+          '死靈', '血族', '狼人', '精靈', '高等精靈', '木精靈', '黑暗精靈', '矮人', '侏儒', '半身人',
+          '獸人', '半獸人', '泰坦', '巨人', '侏羅紀', '亞特蘭蒂斯', '利穆里亞', '香格里拉', '埃爾多拉多', '烏托邦',
+          '黎明守衛', '守夜人', '灰袍', '白袍', '黑袍', '紅袍', '紫袍', '藍袍', '翡翠夢境', '暗影議會',
+          '燃燒軍團', '天災軍團', '血色十字', '銀色黎明', '肯瑞托', '達拉然', '暴風城', '鐵爐堡', '達納蘇斯', '奧格瑞瑪',
+          '凜冬', '奔流', '凱岩', '高庭', '風息', '陽戟', '鷹巢', '君臨', '龍石島', '赫倫堡',
+          '守望者', '審判庭', '異端審判', '真理會', '共濟會', '光明會', '玫瑰十字', '黃金黎明', '銀星會', '黑手黨',
+          '自由民', '兄弟會', '姊妹會', '同業公會', '商人聯盟', '海盜共和', '黑帆', '紅鬍子', '海妖', '幽靈船',
+          '暴風雨', '雷霆', '閃電', '烈焰', '寒冰', '大地', '狂風', '海洋', '森林', '山脈',
+          '星辰之眼', '命運之輪', '正義之劍', '榮耀之盾', '永恆之火', '不滅之燈', '智慧之書', '真理之鏡', '希望之光', '信仰之躍',
+          '破曉之翼', '暮光之錘', '暗夜之刃', '血色之月', '蒼白之手', '鋼鐵之心', '黃金之觸', '白銀之手', '黑曜石', '翡翠',
+          '藍寶石', '紅寶石', '鑽石', '珍珠', '琥珀', '水晶', '象牙', '烏木', '雪松', '檀香',
+          '遠征軍', '近衛軍', '禁衛軍', '龍騎兵', '胸甲騎兵', '長弓手', '火槍隊', '砲兵團', '艦隊', '無敵艦隊',
+          '皇家海軍', '東印度', '西印度', '新大陸', '舊世界', '邊境', '荒野', '迷霧之海', '無盡之海', '永冬之地',
+          '神聖同盟', '三國同盟', '神聖羅馬', '拜占庭', '君士坦丁', '亞歷山大', '凱撒', '奧古斯都', '執政官', '元老院'
+        ],
+        suffixes: [
+          '騎士團', '教團', '聖殿', '議會', '聯盟', '同盟', '公會', '兄弟會', '姊妹會', '結社',
+          '秘社', '學派', '學院', '高塔', '城堡', '要塞', '軍團', '衛隊', '艦隊', '商會',
+          '家族', '王朝', '帝國', '王國', '公國', '聯邦', '共和國', '教廷', '審判庭', '元老院',
+          '守衛', '獵手', '先鋒', '遠征軍', '十字軍', '協會', '基金會', '研究所', '圖書館', '修道院'
+        ]
+      },
+      japanese: {
+        singleChars: [
+          '神', '天', '月', '星', '日', '風', '雷', '火', '水', '氷', '雪', '花', '櫻', '梅', '菊', '藤', '桐', '松', '竹', '楓',
+          '龍', '虎', '鳳', '鶴', '鷹', '狐', '狼', '鴉', '蛇', '鬼', '妖', '魔', '靈', '魂', '影', '夜', '霧', '霞', '雲', '雨',
+          '露', '霜', '光', '闇', '曉', '宵', '晨', '暮', '春', '夏', '秋', '冬', '東', '西', '南', '北', '京', '都', '城', '館',
+          '社', '宮', '寺', '院', '庵', '堂', '殿', '閣', '樓', '門', '流', '派', '宗', '家', '族', '衆', '組', '隊', '團', '會',
+          '劍', '刀', '刃', '槍', '弓', '矢', '盾', '鎧', '兜', '扇', '鏡', '玉', '鈴', '琴', '笛', '鼓', '筆', '墨', '紙', '印'
+        ],
+        prefixes: [
+          '天照', '月讀', '須佐', '八咫', '草薙', '八尺瓊', '伊邪那', '高天原', '出雲', '伊勢',
+          '熊野', '嚴島', '春日', '稻荷', '八幡', '天神', '諏訪', '鹿島', '香取', '熱田',
+          '織田', '豐臣', '德川', '武田', '上杉', '伊達', '真田', '毛利', '島津', '北條',
+          '今川', '齋藤', '淺井', '朝倉', '明智', '黑田', '竹中', '藤堂', '井伊', '本多',
+          '酒井', '榊原', '大友', '龍造寺', '長宗我部', '最上', '佐竹', '宇喜多', '前田', '細川',
+          '九條', '一條', '二條', '三條', '近衛', '鷹司', '西園寺', '德大寺', '花山院', '久我',
+          '源氏', '平氏', '藤原', '橘氏', '菅原', '安倍', '賀茂', '芦屋', '役小角', '空海',
+          '最澄', '日蓮', '親鸞', '道元', '榮西', '一休', '澤庵', '柳生', '宮本', '佐佐木',
+          '新陰', '一刀', '二天一流', '北辰一刀', '神道無念', '天然理心', '鏡新明智', '示現', '藥丸自顯', '香取神道',
+          '鹿島新當', '寶藏院', '風林火山', '越後之龍', '甲斐之虎', '獨眼龍', '第六天魔', '相模之獅', '鬼島津', '西國無雙',
+          '新選組', '壬生狼', '誠字旗', '見迴組', '彰義隊', '奇兵隊', '白虎隊', '朱雀隊', '青龍隊', '玄武隊',
+          '海援隊', '陸援隊', '薩摩', '長州', '土佐', '肥前', '會津', '桑名', '水戶', '紀州',
+          '尾張', '加賀', '仙台', '米澤', '越前', '備前', '安藝', '筑前', '肥後', '日向',
+          '伊賀', '甲賀', '風魔', '雜賀', '根來', '軒轅', '黑脛巾', '透波', '亂波', '草',
+          '百地', '服部', '藤林', '石川', '猿飛', '霧隱', '三好', '海野', '根津', '望月',
+          '穴山', '由利', '筧', '真田十勇', '四天王', '七本槍', '十六神將', '二十四將', '八犬士', '桃太郎',
+          '陰陽寮', '天文道', '曆道', '漏刻', '式神', '十二天將', '青龍', '朱雀', '白虎', '玄武',
+          '騰蛇', '勾陳', '六合', '天空', '太常', '太陰', '天后', '貴人', '五芒星', '桔梗印',
+          '三つ巴', '五七桐', '十六菊', '四つ割菱', '丸に木瓜', '鷹の羽', '三階松', '青海波', '亀甲花菱', '揚羽蝶',
+          '櫻吹雪', '夜櫻', '紅蓮', '蒼炎', '紫電', '白銀', '黑鐵', '黃金', '琥珀', '翡翠',
+          '瑠璃', '珊瑚', '真珠', '水晶', '瑪瑙', '黑曜', '白露', '霜月', '師走', '睦月',
+          '如月', '彌生', '卯月', '皐月', '水無月', '文月', '葉月', '長月', '神無月', '神在月',
+          '曉月', '弦月', '滿月', '新月', '殘月', '朧月', '望月', '三日月', '十六夜', '有明',
+          '東雲', '曙光', '黃昏', '逢魔時', '丑時', '百鬼夜行', '妖狐', '天狗', '河童', '鬼神',
+          '羅生門', '平安京', '鎌倉', '室町', '安土', '桃山', '江戶', '明治', '大正', '昭和',
+          '富士', '箱根', '日光', '比叡', '高野', '吉野', '熊野', '恐山', '戶隱', '鞍馬',
+          '貴船', '伏見', '宇治', '嵐山', '嵯峨野', '祇園', '清水', '金閣', '銀閣', '二條城',
+          '大阪城', '姬路城', '名古屋城', '熊本城', '松本城', '犬山城', '彥根城', '弘前城', '五稜郭', '首里城',
+          '黒船', '維新', '尊王', '攘夷', '開國', '大政', '明治維新', '財閥', '三菱', '三井',
+          '住友', '安田', '古河', '川崎', '淺野', '大倉', '鴻池', '鹿島', '大林', '清水建設'
+        ],
+        suffixes: [
+          '流', '派', '宗', '家', '族', '衆', '組', '隊', '團', '會',
+          '社', '宮', '寺', '院', '庵', '堂', '殿', '閣', '樓', '門',
+          '城', '館', '府', '藩', '幕府', '寮', '局', '署', '省', '廳',
+          '忍者眾', '劍豪會', '陰陽寮', '守護隊', '財閥', '商會', '協會', '同盟', '聯盟', '結社'
+        ]
+      }
+    };
+
+    const generatedFactionPrefixesThisSession = new Set();
+
+    function generateRandomFactionName() {
+      const styleKey = getActiveBookStyleForFactionEditor();
+      const pool = FACTION_NAME_POOLS[styleKey] || FACTION_NAME_POOLS.ancient;
+      const s = getCurrentSeries();
+      const existingNames = (s.factions || []).map(f => String(f.name || '').trim()).filter(Boolean);
+
+      const usedPrefixes = new Set(generatedFactionPrefixesThisSession);
+      pool.prefixes.forEach(p => {
+        if (existingNames.some(en => en.includes(p))) {
+          usedPrefixes.add(p);
+        }
+      });
+
+      const availablePrefixes = pool.prefixes.filter(p => !usedPrefixes.has(p));
+      const candidatePrefixes = availablePrefixes.length > 0 ? availablePrefixes : pool.prefixes;
+
+      let finalName = '';
+      let chosenPrefix = '';
+
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const modeRoll = Math.random();
+        const suffix = pickRandom(pool.suffixes);
+
+        if (modeRoll < 0.55) {
+          // 模式 A：雙字前綴 + 後綴
+          const pre = pickRandom(candidatePrefixes);
+          chosenPrefix = pre;
+          finalName = `${pre}${suffix}`;
+        } else if (modeRoll < 0.80) {
+          // 模式 B：單字 + 單字 + 後綴
+          const c1 = pickRandom(pool.singleChars);
+          let c2 = pickRandom(pool.singleChars);
+          if (c1 === c2) c2 = pickRandom(pool.singleChars);
+          chosenPrefix = `${c1}${c2}`;
+          finalName = `${c1}${c2}${suffix}`;
+        } else {
+          // 模式 C：單字 + 雙字前綴 + 後綴
+          const c1 = pickRandom(pool.singleChars);
+          const pre = pickRandom(candidatePrefixes);
+          chosenPrefix = pre;
+          finalName = `${c1}${pre}${suffix}`;
+        }
+
+        if (!existingNames.includes(finalName) && !usedPrefixes.has(chosenPrefix)) {
+          break;
+        }
+      }
+
+      if (chosenPrefix) {
+        generatedFactionPrefixesThisSession.add(chosenPrefix);
+      }
+
+      const nameInput = document.getElementById('faction-name-input');
+      if (nameInput) {
+        nameInput.value = finalName;
+        syncFactionBadgePreview();
+        nameInput.focus();
+      }
+      const styleLabel = getBookStyleMeta(styleKey).label;
+      showNotice(`已依「${styleLabel}」生成勢力名稱：${finalName}`);
+    }
+
+    const FACTION_EMBLEMS_BY_STYLE = {
+      ancient: [
+        {
+          name: '古風·雙魚太極玉璧',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
+            <circle cx="100" cy="100" r="70" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.2"/>
+            <path d="M100,34 A66,66 0 0,1 166,100 A33,33 0 0,1 100,100 A33,33 0 0,0 100,166 A66,66 0 0,1 100,34 Z" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="100" cy="67" r="9" fill="#ffffff"/>
+            <circle cx="100" cy="133" r="9" fill="${c1}" stroke="#ffffff" stroke-width="3"/>
+            <circle cx="100" cy="100" r="22" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.8" stroke-dasharray="5 4"/>
+          `
+        },
+        {
+          name: '古風·鳳羽祥雲輪',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
+            <g transform="translate(100,100)">
+              ${[0, 60, 120, 180, 240, 300].map(deg =>
+                `<path d="M0,-68 C18,-54 20,-30 0,-18 C-14,-32 -12,-54 0,-68 Z" transform="rotate(${deg})" fill="rgba(255,255,255,0.24)" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>`
+              ).join('')}
+              <circle r="24" fill="${c1}" stroke="#ffffff" stroke-width="3.4"/>
+              <circle r="10" fill="#ffffff"/>
+            </g>
+          `
+        },
+        {
+          name: '古風·雲鶴仙宗印',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
+            <circle cx="100" cy="100" r="71" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2" stroke-dasharray="10 5"/>
+            <polygon points="100,44 114,80 154,80 122,104 134,142 100,119 66,142 78,104 46,80 86,80" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round"/>
+            <circle cx="100" cy="100" r="23" fill="${c1}" stroke="#ffffff" stroke-width="3.2"/>
+            <path d="M87,100 Q100,83 113,100 Q100,117 87,100 Z" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '古風·青蓮結界印',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
+            <g transform="translate(100,100)">
+              ${[0, 45, 90, 135, 180, 225, 270, 315].map(deg =>
+                `<path d="M0,-66 Q18,-42 0,-20 Q-18,-42 0,-66 Z" transform="rotate(${deg})" fill="rgba(255,255,255,0.26)" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>`
+              ).join('')}
+              <circle r="21" fill="${c1}" stroke="#ffffff" stroke-width="3.2"/>
+              <circle r="8" fill="#ffffff"/>
+            </g>
+          `
+        },
+        {
+          name: '古風·八方羅盤陣盤',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
+            <circle cx="100" cy="100" r="68" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.2"/>
+            <circle cx="100" cy="100" r="46" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-dasharray="8 6"/>
+            <polygon points="100,34 112,88 166,100 112,112 100,166 88,112 34,100 88,88" fill="#ffffff" stroke-linejoin="round"/>
+            <circle cx="100" cy="100" r="14" fill="${c1}" stroke="#ffffff" stroke-width="3"/>
+          `
+        },
+        {
+          name: '古風·劍氣凌霄紋',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
+            <circle cx="100" cy="100" r="68" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="12 6"/>
+            <polygon points="100,28 112,56 108,136 92,136 88,56" fill="#ffffff" stroke-linejoin="round"/>
+            <path d="M66,134 Q100,124 134,134 L128,144 Q100,136 72,144 Z" fill="#ffffff"/>
+            <rect x="94" y="140" width="12" height="24" rx="4" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '古風·日升山海徽',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
+            <circle cx="100" cy="74" r="24" fill="#ffffff"/>
+            <path d="M36,126 Q68,84 100,114 Q132,84 164,126 L152,142 Q100,128 48,142 Z" fill="rgba(255,255,255,0.34)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M54,152 Q100,140 146,152" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+          `
+        },
+        {
+          name: '古風·玄月流雲佩',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
+            <path d="M114,42 A52,52 0 1,0 146,138 A42,42 0 1,1 114,42 Z" fill="#ffffff"/>
+            <path d="M52,134 Q82,118 112,132 Q134,142 154,126" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="132" cy="74" r="7" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '古風·竹簡文淵印',
+          render: (c1, uid) => `
+            <rect x="34" y="26" width="132" height="148" rx="22" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
+            <line x1="68" y1="34" x2="68" y2="166" stroke="rgba(255,255,255,0.65)" stroke-width="2.4"/>
+            <line x1="100" y1="34" x2="100" y2="166" stroke="rgba(255,255,255,0.65)" stroke-width="2.4"/>
+            <line x1="132" y1="34" x2="132" y2="166" stroke="rgba(255,255,255,0.65)" stroke-width="2.4"/>
+            <circle cx="100" cy="100" r="30" fill="${c1}" stroke="#ffffff" stroke-width="3.5"/>
+            <path d="M88,100 Q100,82 112,100 Q100,118 88,100 Z" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '古風·玄鶴祥雲佩',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
+            <path d="M44,116 Q72,62 100,88 Q128,62 156,116 Q128,104 100,128 Q72,104 44,116 Z" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>
+            <circle cx="100" cy="64" r="10" fill="#ffffff"/>
+            <path d="M62,146 Q100,132 138,146" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          `
+        }
+      ],
+      modern: [
+        {
+          name: '現代·六邊山岳銘徽',
+          render: (c1, uid) => `
+            <polygon points="100,14 176,57 176,143 100,186 24,143 24,57" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round"/>
+            <polygon points="100,29 163,65 163,135 100,171 37,135 37,65" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="48,126 84,68 112,106 130,83 154,126" fill="rgba(255,255,255,0.9)" stroke-linejoin="round"/>
+            <polygon points="84,68 96,85 84,81 73,86" fill="${c1}"/>
+            <rect x="46" y="132" width="108" height="9" rx="4.5" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '現代·量子核心矩陣',
+          render: (c1, uid) => `
+            <rect x="24" y="24" width="152" height="152" rx="28" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
+            <ellipse cx="100" cy="100" rx="64" ry="26" transform="rotate(30 100 100)" fill="none" stroke="#ffffff" stroke-width="3"/>
+            <ellipse cx="100" cy="100" rx="64" ry="26" transform="rotate(-30 100 100)" fill="none" stroke="#ffffff" stroke-width="3"/>
+            <ellipse cx="100" cy="100" rx="64" ry="26" transform="rotate(90 100 100)" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5"/>
+            <circle cx="100" cy="100" r="14" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '現代·戰術神盾標章',
+          render: (c1, uid) => `
+            <path d="M32,32 L168,32 L168,108 L100,182 L32,108 Z" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round"/>
+            <polyline points="56,92 100,56 144,92" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="56,120 100,84 144,120" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          `
+        },
+        {
+          name: '現代·天眼全息棱鏡',
+          render: (c1, uid) => `
+            <polygon points="100,18 182,100 100,182 18,100" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M42,100 Q100,52 158,100 Q100,148 42,100 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="3.5"/>
+            <circle cx="100" cy="100" r="20" fill="${c1}" stroke="#ffffff" stroke-width="3.5"/>
+            <circle cx="100" cy="100" r="7" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '現代·星際軌跡財團',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
+            <circle cx="100" cy="100" r="36" fill="${c1}" stroke="#ffffff" stroke-width="3.5"/>
+            <path d="M24,126 C56,154 144,154 176,74" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="164" cy="78" r="8" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '現代·雙三角工業重工',
+          render: (c1, uid) => `
+            <polygon points="100,18 182,158 18,158" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="100,182 162,74 38,74" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="100" cy="112" r="18" fill="${c1}" stroke="#ffffff" stroke-width="3"/>
+          `
+        },
+        {
+          name: '現代·雷霆能源脈衝',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
+            <circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="14 6"/>
+            <polygon points="112,34 64,106 98,106 86,166 138,92 104,92" fill="#ffffff" stroke-linejoin="round"/>
+          `
+        },
+        {
+          name: '現代·銀翼航空徽記',
+          render: (c1, uid) => `
+            <path d="M18,74 L84,92 L100,44 L116,92 L182,74 L142,126 L100,166 L58,126 Z" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="100,72 118,118 100,108 82,118" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '現代·賽博蜂巢網絡',
+          render: (c1, uid) => `
+            <polygon points="100,16 174,58 174,142 100,184 26,142 26,58" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
+            <polygon points="100,54 138,76 138,120 100,142 62,120 62,76" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="3"/>
+            <line x1="100" y1="16" x2="100" y2="54" stroke="#ffffff" stroke-width="3"/>
+            <line x1="174" y1="142" x2="138" y2="120" stroke="#ffffff" stroke-width="3"/>
+            <line x1="26" y1="142" x2="62" y2="120" stroke="#ffffff" stroke-width="3"/>
+          `
+        },
+        {
+          name: '現代·極光方舟指揮部',
+          render: (c1, uid) => `
+            <rect x="26" y="34" width="148" height="132" rx="18" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
+            <path d="M44,124 Q100,52 156,124" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            <path d="M58,138 Q100,84 142,138" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="3.5" stroke-linecap="round"/>
+            <polygon points="100,46 106,60 120,60 109,69 113,82 100,74 87,82 91,69 80,60 94,60" fill="#ffffff"/>
+          `
+        }
+      ],
+      western: [
+        {
+          name: '歐美·皇家王冠盾徽',
+          render: (c1, uid) => `
+            <path d="M100,16 L132,34 L172,38 L165,110 C159,150 100,184 100,184 C100,184 41,150 35,110 L28,38 L68,34 Z" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round"/>
+            <path d="M100,29 L126,44 L157,47 L151,106 C146,138 100,168 100,168 C100,168 54,138 49,106 L43,47 L74,44 Z" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M68,68 L78,48 L100,62 L122,48 L132,68 Z" fill="#ffffff" stroke-linejoin="round"/>
+            <circle cx="100" cy="112" r="33" fill="rgba(0,0,0,0.18)" stroke="#ffffff" stroke-width="3.2"/>
+            <path d="M100,85 L108,104 L127,112 L108,120 L100,139 L92,120 L73,112 L92,104 Z" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '歐美·雙劍騎士鳶盾',
+          render: (c1, uid) => `
+            <line x1="34" y1="26" x2="166" y2="174" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="166" y1="26" x2="34" y2="174" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M46,36 Q100,26 154,36 L154,102 C154,144 100,178 100,178 C100,178 46,144 46,102 Z" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round"/>
+            <path d="M100,50 V154 M64,92 H136" stroke="rgba(255,255,255,0.88)" stroke-width="7.5" stroke-linecap="round"/>
+            <circle cx="100" cy="92" r="14" fill="${c1}" stroke="#ffffff" stroke-width="3.2"/>
+          `
+        },
+        {
+          name: '歐美·聖輝八芒星章',
+          render: (c1, uid) => `
+            <polygon points="100,12 119,66 176,44 145,96 188,126 129,136 143,188 100,151 57,188 71,136 12,126 55,96 24,44 81,66" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+            <circle cx="100" cy="104" r="39" fill="${c1}" stroke="#ffffff" stroke-width="3.8"/>
+            <circle cx="100" cy="104" r="27" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-dasharray="5 4"/>
+            <polygon points="100,82 114,104 100,126 86,104" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '歐美·奧術法師高塔',
+          render: (c1, uid) => `
+            <polygon points="100,14 166,64 146,178 54,178 34,64" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="100,32 132,76 68,76" fill="#ffffff"/>
+            <rect x="76" y="76" width="48" height="82" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="3"/>
+            <circle cx="100" cy="112" r="12" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '歐美·月桂榮耀紋章',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="82" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
+            <path d="M64,152 C36,128 36,72 68,46 M136,152 C164,128 164,72 132,46" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 8"/>
+            <polygon points="100,48 112,84 150,84 120,106 131,142 100,120 69,142 80,106 50,84 88,84" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '歐美·鳶尾花王室徽',
+          render: (c1, uid) => `
+            <path d="M42,32 L158,32 L158,106 C158,148 100,182 100,182 C100,182 42,148 42,106 Z" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
+            <path d="M100,46 C114,72 114,96 100,116 C86,96 86,72 100,46 Z" fill="#ffffff"/>
+            <path d="M100,114 C78,86 58,92 64,118 C72,126 88,122 100,114 Z M100,114 C122,86 142,92 136,118 C128,126 112,122 100,114 Z" fill="#ffffff"/>
+            <rect x="72" y="122" width="56" height="8" rx="4" fill="#ffffff"/>
+            <polygon points="100,130 112,152 100,144 88,152" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '歐美·獅鷲雙翼菱盾',
+          render: (c1, uid) => `
+            <path d="M16,66 L64,84 L100,24 L136,84 L184,66 L154,132 L100,180 L46,132 Z" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="100,52 136,104 100,156 64,104" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="3.2"/>
+            <circle cx="100" cy="104" r="16" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '歐美·聖杯薔薇秘社',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.2"/>
+            <path d="M66,52 L134,52 L124,96 C120,114 80,114 76,96 Z" fill="#ffffff"/>
+            <rect x="93" y="108" width="14" height="34" fill="#ffffff"/>
+            <rect x="72" y="140" width="56" height="10" rx="5" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '歐美·鐵血十字遠征軍',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="84" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4"/>
+            <path d="M82,34 L118,34 L110,82 L166,82 L166,118 L118,110 L118,166 L82,166 L90,118 L34,118 L34,82 L82,90 Z" fill="#ffffff" stroke-linejoin="round"/>
+            <circle cx="100" cy="100" r="14" fill="${c1}"/>
+          `
+        },
+        {
+          name: '歐美·星界占星羅盤',
+          render: (c1, uid) => `
+            <polygon points="100,16 124,76 184,100 124,124 100,184 76,124 16,100 76,76" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="100" cy="100" r="34" fill="${c1}" stroke="#ffffff" stroke-width="3.5"/>
+            <path d="M108,82 A20,20 0 1,0 108,118 A15,15 0 1,1 108,82 Z" fill="#ffffff"/>
+          `
+        }
+      ],
+      japanese: [
+        {
+          name: '日本·丸に三つ巴紋',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="86" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="5.5"/>
+            <circle cx="100" cy="100" r="72" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3.5"/>
+            <g fill="#ffffff">
+              <circle cx="100" cy="58" r="16"/>
+              <path d="M100,42 C127,42 141,66 125,85 C121,70 112,64 100,68 Z"/>
+              <g transform="rotate(120 100 100)">
+                <circle cx="100" cy="58" r="16"/>
+                <path d="M100,42 C127,42 141,66 125,85 C121,70 112,64 100,68 Z"/>
+              </g>
+              <g transform="rotate(240 100 100)">
+                <circle cx="100" cy="58" r="16"/>
+                <path d="M100,42 C127,42 141,66 125,85 C121,70 112,64 100,68 Z"/>
+              </g>
+            </g>
+          `
+        },
+        {
+          name: '日本·五瓣櫻花家紋',
+          render: (c1, uid) => `
+            <g transform="translate(100,100)">
+              ${[0, 72, 144, 216, 288].map(deg =>
+                `<path d="M0,-12 C28,-36 48,-66 16,-86 L0,-72 L-16,-86 C-48,-66 -28,-36 0,-12 Z" transform="rotate(${deg})" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>`
+              ).join('')}
+              <circle r="24" fill="${c1}" stroke="#ffffff" stroke-width="3.5"/>
+              ${[0, 72, 144, 216, 288].map(deg =>
+                `<line x1="0" y1="0" x2="0" y2="-16" transform="rotate(${deg})" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>`
+              ).join('')}
+              <circle r="6" fill="#ffffff"/>
+            </g>
+          `
+        },
+        {
+          name: '日本·十六菊花御紋',
+          render: (c1, uid) => `
+            <g transform="translate(100,100)">
+              ${Array.from({ length: 16 }, (_, i) => i * 22.5).map(deg =>
+                `<rect x="-8" y="-84" width="16" height="62" rx="8" transform="rotate(${deg})" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="2.4"/>`
+              ).join('')}
+              <circle r="22" fill="${c1}" stroke="#ffffff" stroke-width="3.5"/>
+            </g>
+          `
+        },
+        {
+          name: '日本·武田四つ割菱',
+          render: (c1, uid) => `
+            <polygon points="100,18 182,100 100,182 18,100" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>
+            <polygon points="100,36 134,70 100,104 66,70" fill="#ffffff"/>
+            <polygon points="138,74 172,108 138,142 104,108" fill="#ffffff"/>
+            <polygon points="62,74 96,108 62,142 28,108" fill="#ffffff"/>
+            <polygon points="100,112 134,146 100,180 66,146" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '日本·陰陽桔梗五芒星',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.5"/>
+            <polygon points="100,28 118,82 174,82 128,116 146,170 100,136 54,170 72,116 26,82 82,82" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>
+            <circle cx="100" cy="104" r="14" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '日本·神域鳥居守護紋',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.5"/>
+            <path d="M44,58 Q100,68 156,58 L150,70 Q100,78 50,70 Z" fill="#ffffff"/>
+            <rect x="56" y="84" width="88" height="10" rx="3" fill="#ffffff"/>
+            <rect x="68" y="68" width="12" height="86" rx="3" fill="#ffffff"/>
+            <rect x="120" y="68" width="12" height="86" rx="3" fill="#ffffff"/>
+            <rect x="95" y="68" width="10" height="20" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '日本·丸に違い鷹の羽',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="5"/>
+            <circle cx="100" cy="100" r="71" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2.5"/>
+            <g transform="rotate(-32 100 100)">
+              <rect x="88" y="34" width="24" height="132" rx="12" fill="#ffffff"/>
+              <line x1="100" y1="30" x2="100" y2="170" stroke="${c1}" stroke-width="3"/>
+            </g>
+            <g transform="rotate(32 100 100)">
+              <rect x="88" y="34" width="24" height="132" rx="12" fill="#ffffff"/>
+              <line x1="100" y1="30" x2="100" y2="170" stroke="${c1}" stroke-width="3"/>
+            </g>
+          `
+        },
+        {
+          name: '日本·六角亀甲花菱紋',
+          render: (c1, uid) => `
+            <polygon points="100,16 174,58 174,142 100,184 26,142 26,58" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="5"/>
+            <polygon points="100,34 158,67 158,133 100,166 42,133 42,67" fill="none" stroke="#ffffff" stroke-width="3"/>
+            <path d="M100,56 L122,100 L100,144 L78,100 Z" fill="#ffffff"/>
+            <path d="M56,100 L100,78 L144,100 L100,122 Z" fill="#ffffff"/>
+            <circle cx="100" cy="100" r="10" fill="${c1}"/>
+          `
+        },
+        {
+          name: '日本·三階松流派紋',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.5"/>
+            <path d="M62,74 Q100,44 138,74 Z" fill="#ffffff"/>
+            <path d="M48,108 Q100,74 152,108 Z" fill="#ffffff"/>
+            <path d="M36,142 Q100,104 164,142 Z" fill="#ffffff"/>
+            <rect x="93" y="138" width="14" height="22" fill="#ffffff"/>
+          `
+        },
+        {
+          name: '日本·青海波浪門紋',
+          render: (c1, uid) => `
+            <circle cx="100" cy="100" r="85" fill="url(#g_${uid})" stroke="#ffffff" stroke-width="4.5"/>
+            <path d="M36,112 A36,36 0 0,1 100,112 A36,36 0 0,1 164,112" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+            <path d="M48,134 A36,36 0 0,1 100,134 A36,36 0 0,1 152,134" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="100" cy="64" r="18" fill="#ffffff"/>
+          `
+        }
+      ]
+    };
+
+    function getFactionEmblemPoolForStyle(styleKey) {
+      return FACTION_EMBLEMS_BY_STYLE[styleKey] || FACTION_EMBLEMS_BY_STYLE.ancient;
+    }
+
+    function buildPresetFactionEmblemSvgDataUrl(presetIndex, primaryColor, styleKey = 'ancient') {
+      const pool = getFactionEmblemPoolForStyle(styleKey);
+      const idx = ((Number(presetIndex) % pool.length) + pool.length) % pool.length;
+      const preset = pool[idx];
+      const c1 = primaryColor || '#6366f1';
+      const uid = `p_${styleKey}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+      const svgInner = preset.render(c1, uid);
+
+      const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="240" height="240">
+        <defs>
+          <linearGradient id="g_${uid}" x1="15%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stop-color="${c1}" stop-opacity="0.92"/>
+            <stop offset="58%" stop-color="${c1}" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#111827" stop-opacity="0.86"/>
+          </linearGradient>
+        </defs>
+        ${svgInner}
+      </svg>`;
+
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+    }
+
+    function updateFactionPresetButtonLabel(presetIdx, styleKey = 'ancient') {
+      const prevBtn = document.getElementById('btn-faction-emblem-prev');
+      const nextBtn = document.getElementById('btn-faction-emblem-next');
+      const pool = getFactionEmblemPoolForStyle(styleKey);
+      const styleTag = getBookStyleMeta(styleKey).label;
+      const tipText = (presetIdx >= 0 && presetIdx < pool.length)
+        ? `目前圖徽（${presetIdx + 1}/${pool.length}）：${pool[presetIdx].name}`
+        : `切換${styleTag}預設圖徽（共 ${pool.length} 款）`;
+      if (prevBtn) prevBtn.title = `上一款 · ${tipText}`;
+      if (nextBtn) nextBtn.title = `下一款 · ${tipText}`;
+    }
+
+    function syncFactionEmblemControlsVisibility(presetIdx, emblemUrl) {
+      const switcherRow = document.getElementById('faction-preset-switcher-row');
+      const prevBtn = document.getElementById('btn-faction-emblem-prev');
+      const nextBtn = document.getElementById('btn-faction-emblem-next');
+      const uploadBtn = document.getElementById('btn-upload-faction-emblem');
+      const clearBtn = document.getElementById('btn-clear-faction-emblem');
+      const hasUploadedImage = Boolean(emblemUrl) && presetIdx < 0;
+      const hasAnyEmblem = Boolean(emblemUrl) || presetIdx >= 0;
+
+      if (switcherRow) {
+        switcherRow.style.display = 'grid';
+        switcherRow.style.gridTemplateColumns = hasUploadedImage ? '1fr' : '34px 1fr 34px';
+      }
+      if (prevBtn) prevBtn.style.display = hasUploadedImage ? 'none' : 'inline-block';
+      if (nextBtn) nextBtn.style.display = hasUploadedImage ? 'none' : 'inline-block';
+      if (uploadBtn) {
+        uploadBtn.textContent = hasUploadedImage ? '📁 更換已上傳圖片' : '📁 上傳圖片';
+      }
+      if (clearBtn) {
+        clearBtn.style.display = hasAnyEmblem ? 'inline-flex' : 'none';
+      }
+    }
+
+    function cycleFactionEmblemPreset(step = 1) {
+      const presetInput = document.getElementById('faction-emblem-preset');
+      const emblemInput = document.getElementById('faction-emblem-url');
+      const styleInput = document.getElementById('faction-emblem-style');
+      const colorVal = document.getElementById('faction-color-input')?.value || '#6366f1';
+      const styleKey = getActiveBookStyleForFactionEditor();
+      const pool = getFactionEmblemPoolForStyle(styleKey);
+      const total = pool.length;
+
+      let curIdx = Number(presetInput?.value ?? -1);
+      if (Number.isNaN(curIdx) || curIdx < 0 || curIdx >= total) {
+        curIdx = step >= 0 ? 0 : total - 1;
+      } else {
+        curIdx = (curIdx + step + total) % total;
+      }
+
+      if (styleInput) styleInput.value = styleKey;
+      if (presetInput) presetInput.value = String(curIdx);
+      if (emblemInput) {
+        emblemInput.value = buildPresetFactionEmblemSvgDataUrl(curIdx, colorVal, styleKey);
+      }
+      syncFactionBadgePreview();
+      showNotice(`已切換圖徽（${curIdx + 1}/${total}）：${pool[curIdx].name}`);
+    }
+
+    async function uploadFactionEmblem(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const btn = document.getElementById('btn-upload-faction-emblem');
+      const oldText = btn ? btn.textContent : '📁 上傳圖片';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 上傳中...';
+      }
+
+      try {
+        const resultUrl = await uploadCompressedMedia(file, 'faction_emblem', 600);
+        const emblemInput = document.getElementById('faction-emblem-url');
+        const presetInput = document.getElementById('faction-emblem-preset');
+        if (presetInput) presetInput.value = '-1';
+        if (emblemInput) emblemInput.value = resultUrl;
+        syncFactionBadgePreview();
+        showNotice(currentCloudUser ? '勢力圖徽已壓縮並上傳至雲端！記得按「儲存勢力」' : '已上傳勢力圖徽（本機模式）');
+      } catch (err) {
+        console.error('勢力圖徽上傳失敗：', err);
+        showNotice(`圖徽上傳失敗：${err.message || '請稍後再試'}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          syncFactionBadgePreview();
+        }
+        e.target.value = '';
+      }
+    }
+
+    function clearFactionEmblem() {
+      const emblemInput = document.getElementById('faction-emblem-url');
+      const presetInput = document.getElementById('faction-emblem-preset');
+      const fileInput = document.getElementById('faction-emblem-file');
+      if (presetInput) presetInput.value = '-1';
+      if (emblemInput) emblemInput.value = '';
+      if (fileInput) fileInput.value = '';
+      syncFactionBadgePreview();
+    }
+
     function syncFactionBadgePreview() {
       const nameInput = document.getElementById('faction-name-input');
       const colorInput = document.getElementById('faction-color-input');
+      const emblemInput = document.getElementById('faction-emblem-url');
+      const presetInput = document.getElementById('faction-emblem-preset');
+      const styleInput = document.getElementById('faction-emblem-style');
       const circleEl = document.getElementById('faction-emblem-circle');
       const nameEl = document.getElementById('faction-preview-name');
       const codeEl = document.getElementById('faction-preview-color-code');
-      if (!circleEl || !nameEl || !codeEl) return;
+      if (!circleEl || !nameEl) return;
 
       const nameVal = (nameInput?.value || '').trim();
       const colorVal = colorInput?.value || '#6366f1';
-      circleEl.style.background = colorVal;
-      circleEl.textContent = getDisplayGlyph(nameVal || '勢');
+      const presetIdx = Number(presetInput?.value ?? -1);
+      const activeStyleKey = getActiveBookStyleForFactionEditor();
+      if (styleInput && presetIdx < 0) styleInput.value = activeStyleKey;
+      const effectiveStyleKey = (presetIdx >= 0 && styleInput?.value && FACTION_EMBLEMS_BY_STYLE[styleInput.value])
+        ? styleInput.value
+        : activeStyleKey;
+      const pool = getFactionEmblemPoolForStyle(effectiveStyleKey);
+      const glyph = getDisplayGlyph(nameVal || '勢');
+
+      if (!Number.isNaN(presetIdx) && presetIdx >= 0 && presetIdx < pool.length && emblemInput) {
+        emblemInput.value = buildPresetFactionEmblemSvgDataUrl(presetIdx, colorVal, effectiveStyleKey);
+      }
+      updateFactionPresetButtonLabel(presetIdx, effectiveStyleKey);
+
+      const emblemUrl = (emblemInput?.value || '').trim();
+      syncFactionEmblemControlsVisibility(presetIdx, emblemUrl);
+
+      if (emblemUrl) {
+        circleEl.classList.add('has-custom-emblem');
+        circleEl.style.background = 'transparent';
+        circleEl.innerHTML = `<img src="${escapeAttr(emblemUrl)}" alt="${escapeAttr(nameVal || '勢力圖徽')}" onerror="this.parentElement.classList.remove('has-custom-emblem'); this.parentElement.style.background='${escapeJs(colorVal)}'; this.parentElement.textContent='${escapeJs(glyph)}'" />`;
+      } else {
+        circleEl.classList.remove('has-custom-emblem');
+        circleEl.style.background = colorVal;
+        circleEl.textContent = glyph;
+      }
       nameEl.textContent = nameVal || '未命名勢力';
-      codeEl.textContent = colorVal.toUpperCase();
+      if (codeEl) codeEl.textContent = colorVal.toUpperCase();
     }
 
-    function resetFactionColorDefault() {
+    function restoreOriginalFactionColor() {
       const colorInput = document.getElementById('faction-color-input');
+      const origInput = document.getElementById('faction-original-color');
+      const origColor = origInput?.value || '#6366f1';
       if (colorInput) {
-        colorInput.value = '#6366f1';
+        colorInput.value = origColor;
         syncFactionBadgePreview();
+        showNotice(`已還原為原本代表色（${origColor.toUpperCase()}）`);
       }
     }
 
@@ -3246,7 +4097,7 @@
       }
 
       if (!leaderRow) {
-        addFactionPositionRow('首領／領袖', charId, fallbackName);
+        addFactionPositionRow('首領', charId, fallbackName);
       } else {
         const sel = leaderRow.querySelector('.fac-pos-member');
         if (sel) {
@@ -3393,6 +4244,11 @@
       document.getElementById('faction-hq-input').value = '';
       document.getElementById('faction-territory-input').value = '';
       document.getElementById('faction-creed-input').value = '';
+      document.getElementById('faction-emblem-style').value = getActiveBookStyleForFactionEditor();
+      document.getElementById('faction-emblem-preset').value = '-1';
+      document.getElementById('faction-emblem-url').value = '';
+      document.getElementById('faction-emblem-file').value = '';
+      document.getElementById('faction-original-color').value = '#6366f1';
       document.getElementById('faction-color-input').value = '#6366f1';
       syncFactionBadgePreview();
       const bgEl = document.getElementById('faction-bg-input');
@@ -3415,7 +4271,8 @@
       isFactionEditorOpen = true;
       activeFactionEditId = f.id;
       document.getElementById('faction-editor-heading').textContent = `編輯勢力：${f.name}`;
-      document.getElementById('edit-faction-id').value = f.id;
+      const editFacIdEl = document.getElementById('edit-faction-id');
+      if (editFacIdEl) editFacIdEl.value = f.id;
       document.getElementById('faction-name-input').value = f.name;
 
       const positionsList = Array.isArray(f.positions) ? [...f.positions] : [];
@@ -3424,7 +4281,7 @@
         return t === '首領' || t === '首領／領袖' || t === '領袖';
       });
       if (!leaderPos && f.leader) {
-        leaderPos = { title: '首領／領袖', charId: f.leaderCharId || '', fallbackName: f.leader };
+        leaderPos = { title: '首領', charId: f.leaderCharId || '', fallbackName: f.leader };
         positionsList.unshift(leaderPos);
       }
 
@@ -3437,7 +4294,19 @@
       document.getElementById('faction-hq-input').value = f.headquarters || '';
       document.getElementById('faction-territory-input').value = f.territory || '';
       document.getElementById('faction-creed-input').value = f.creed || '';
-      document.getElementById('faction-color-input').value = f.color || '#6366f1';
+      const initialColor = f.color || '#6366f1';
+      const savedPresetIdx = typeof f.emblemPreset === 'number' && !Number.isNaN(f.emblemPreset) ? f.emblemPreset : -1;
+      const savedEmblemStyle = (f.emblemStyle && FACTION_EMBLEMS_BY_STYLE[f.emblemStyle])
+        ? f.emblemStyle
+        : getActiveBookStyleForFactionEditor();
+      document.getElementById('faction-emblem-style').value = savedEmblemStyle;
+      document.getElementById('faction-emblem-preset').value = String(savedPresetIdx);
+      document.getElementById('faction-emblem-url').value = savedPresetIdx >= 0
+        ? buildPresetFactionEmblemSvgDataUrl(savedPresetIdx, initialColor, savedEmblemStyle)
+        : (f.emblem || '');
+      document.getElementById('faction-emblem-file').value = '';
+      document.getElementById('faction-original-color').value = initialColor;
+      document.getElementById('faction-color-input').value = initialColor;
       syncFactionBadgePreview();
       const bgEl = document.getElementById('faction-bg-input');
       bgEl.value = f.background || '';
@@ -3457,7 +4326,8 @@
     function closeFactionEditor() {
       isFactionEditorOpen = false;
       activeFactionEditId = null;
-      document.getElementById('edit-faction-id').value = '';
+      const editFacIdEl = document.getElementById('edit-faction-id');
+      if (editFacIdEl) editFacIdEl.value = '';
       renderFactionsPage();
     }
 
@@ -3467,9 +4337,16 @@
       const territory = document.getElementById('faction-territory-input').value.trim();
       const creed = document.getElementById('faction-creed-input').value.trim();
       const color = document.getElementById('faction-color-input').value;
+      const styleRaw = document.getElementById('faction-emblem-style')?.value || getActiveBookStyleForFactionEditor();
+      const emblemStyle = FACTION_EMBLEMS_BY_STYLE[styleRaw] ? styleRaw : getActiveBookStyleForFactionEditor();
+      const pool = getFactionEmblemPoolForStyle(emblemStyle);
+      const presetRaw = Number(document.getElementById('faction-emblem-preset')?.value ?? -1);
+      const emblemPreset = !Number.isNaN(presetRaw) && presetRaw >= 0 && presetRaw < pool.length ? presetRaw : -1;
+      const emblem = emblemPreset >= 0
+        ? buildPresetFactionEmblemSvgDataUrl(emblemPreset, color, emblemStyle)
+        : (document.getElementById('faction-emblem-url')?.value || '').trim();
       const background = document.getElementById('faction-bg-input').value.trim();
-      const editId = document.getElementById('edit-faction-id').value;
-
+      const editId = (document.getElementById('edit-faction-id')?.value || activeFactionEditId || '').trim();
       if (!name) { showNotice('請輸入勢力名稱'); return; }
 
       const leaderSel = document.getElementById('faction-leader-select');
@@ -3494,7 +4371,7 @@
         return t === '首領' || t === '首領／領袖' || t === '領袖';
       });
       if ((leaderCharId || leaderFallbackName) && !hasLeaderInPositions) {
-        positions.unshift({ title: '首領／領袖', charId: leaderCharId, fallbackName: leaderFallbackName });
+        positions.unshift({ title: '首領', charId: leaderCharId, fallbackName: leaderFallbackName });
       }
 
       const fields = [];
@@ -3519,6 +4396,9 @@
           f.territory = territory;
           f.creed = creed;
           f.color = color;
+          f.emblemStyle = emblemStyle;
+          f.emblemPreset = emblemPreset;
+          f.emblem = emblem;
           f.background = background;
           f.fields = fields;
           s.characters.forEach(c => { if (c.factionId === editId) c.color = color; });
@@ -3527,7 +4407,7 @@
         showNotice(`已更新勢力「${name}」`);
       } else {
         const newId = 'f_' + Date.now();
-        s.factions.push({ id: newId, name, leader: leaderNameResolved, leaderCharId, positions, headquarters, territory, creed, color, background, fields });
+        s.factions.push({ id: newId, name, leader: leaderNameResolved, leaderCharId, positions, headquarters, territory, creed, color, emblemStyle, emblemPreset, emblem, background, fields });
         showNotice(`已新增勢力「${name}」`);
       }
 
@@ -3579,24 +4459,12 @@
           ? members.map(m => `<button type="button" class="member-link-btn" style="${(m.status || 'alive') === 'dead' ? 'opacity:0.75; text-decoration:line-through;' : ''}" onclick="openInlineCharEditor('${m.id}', 'characters')">${escapeHtml(m.name)}</button>`).join('')
           : `<span style="font-size:0.76rem; color:var(--text-muted);">暫無成員</span>`;
 
-        const positionsList = Array.isArray(f.positions) ? f.positions : [];
-        const positionsSummary = positionsList
-          .map(pos => {
-            const ch = pos.charId ? s.characters.find(c => c.id === pos.charId) : null;
-            const personName = ch ? ch.name : (pos.fallbackName || '');
-            if (!personName && !pos.title) return '';
-            return `${escapeHtml(pos.title || '職位')}：${escapeHtml(personName || '未指派')}`;
-          })
-          .filter(Boolean)
-          .join(' ｜ ');
-
         const leaderChar = f.leaderCharId ? s.characters.find(c => c.id === f.leaderCharId) : null;
         const leaderDisplay = leaderChar ? leaderChar.name : (f.leader || '');
 
         const coreMetaHtml = [
-          leaderDisplay ? `<div class="compact-field-line"><span class="compact-field-label">首領／領袖:</span><span>${escapeHtml(leaderDisplay)}</span></div>` : '',
-          positionsSummary ? `<div class="compact-field-line"><span class="compact-field-label">職位:</span><span>${positionsSummary}</span></div>` : '',
-          f.headquarters ? `<div class="compact-field-line"><span class="compact-field-label">總部／據點:</span><span>${escapeHtml(f.headquarters)}</span></div>` : '',
+          leaderDisplay ? `<div class="compact-field-line"><span class="compact-field-label">首領:</span><span>${escapeHtml(leaderDisplay)}</span></div>` : '',
+          f.headquarters ? `<div class="compact-field-line"><span class="compact-field-label">總部據點:</span><span>${escapeHtml(f.headquarters)}</span></div>` : '',
           f.territory ? `<div class="compact-field-line"><span class="compact-field-label">勢力範圍:</span><span>${escapeHtml(f.territory)}</span></div>` : '',
           f.creed ? `<div class="compact-field-line"><span class="compact-field-label">核心理念:</span><span>${escapeHtml(f.creed)}</span></div>` : ''
         ].join('');
@@ -3607,13 +4475,21 @@
           </div>
         `).join('');
 
+        const emblemBadgeHtml = f.emblem
+          ? `<div style="width:36px; height:36px; flex-shrink:0; display:flex; align-items:center; justify-content:center;"><img src="${escapeAttr(f.emblem)}" alt="${escapeAttr(f.name)}" style="width:100%; height:100%; object-fit:contain;" /></div>`
+          : `<span class="faction-swatch" style="background:${f.color}"></span>`;
+
+        const pickerEmblemHtml = f.emblem
+          ? `<img src="${escapeAttr(f.emblem)}" alt="${escapeAttr(f.name)}" style="object-fit:contain;" />`
+          : escapeHtml(getDisplayGlyph(f.name));
+
         const orgCard = document.createElement('div');
         orgCard.className = 'org-card';
         orgCard.style.borderLeft = `4px solid ${f.color}`;
         orgCard.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span style="display:inline-flex; align-items:center; gap:6px; font-weight:800; font-size:0.95rem;">
-              <span class="faction-swatch" style="background:${f.color}"></span>
+            <span style="display:inline-flex; align-items:center; gap:7px; font-weight:800; font-size:0.95rem;">
+              ${emblemBadgeHtml}
               <span>${escapeHtml(f.name)}</span>
             </span>
             <div style="display:flex; gap:4px;">
@@ -3638,7 +4514,7 @@
         pickCard.style.borderLeft = `3px solid ${f.color}`;
         pickCard.onclick = () => openFactionFormForEdit(f.id);
         pickCard.innerHTML = `
-          <div class="mini-avatar" style="background:${f.color}">${escapeHtml(getDisplayGlyph(f.name))}</div>
+          <div class="mini-avatar" style="background:${f.emblem ? 'transparent' : f.color}; border-radius:${f.emblem ? '6px' : '50%'};">${pickerEmblemHtml}</div>
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(f.name)}</div>
             <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 · ${(f.fields || []).length} 個自訂欄位</div>
@@ -3760,6 +4636,14 @@
       saveState();
       renderBooksTree();
       renderCharactersSection();
+      if (isFactionEditorOpen) {
+        const presetIdx = Number(document.getElementById('faction-emblem-preset')?.value ?? -1);
+        const styleInput = document.getElementById('faction-emblem-style');
+        if (styleInput && presetIdx >= 0) {
+          styleInput.value = getActiveBookStyleForFactionEditor();
+        }
+        syncFactionBadgePreview();
+      }
       showNotice(`已將《${b.title}》風格設為 ${getBookStyleMeta(newStyle).label}`);
     }
 
@@ -3778,7 +4662,7 @@
         header.innerHTML = `
           <span style="min-width:0; word-break:break-word;">📘 ${escapeHtml(book.title)}（${book.chapters.length}章）</span>
           <div style="flex-shrink:0; display:flex; align-items:center; gap:4px;">
-            <select style="font-size:0.72rem; padding:2px 4px;" title="書目風格（影響角色隨機姓名）" onchange="changeBookStyle('${book.id}', this.value)">
+            <select style="font-size:0.72rem; padding:2px 4px;" title="書目風格（影響角色與勢力隨機名稱）" onchange="changeBookStyle('${book.id}', this.value)">
               <option value="ancient" ${curStyle === 'ancient' ? 'selected' : ''}>🏮古風</option>
               <option value="modern" ${curStyle === 'modern' ? 'selected' : ''}>🏙️現代</option>
               <option value="western" ${curStyle === 'western' ? 'selected' : ''}>🏰歐美</option>
