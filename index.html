@@ -950,6 +950,58 @@
     }
     .faction-editor-box.open { display: flex; }
 
+    .faction-badge-preview {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      min-height: 215px;
+      max-height: 270px;
+      border-radius: 10px;
+      background: #f5efe2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.dark-mode .faction-badge-preview {
+      background: var(--bg-main);
+    }
+
+    .faction-emblem-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      transition: background-color 0.15s;
+    }
+
+    .faction-color-picker-btn {
+      width: 100%;
+      height: 34px;
+      border: 1px solid #d5c7ac;
+      border-radius: 8px;
+      background: #fbf7ee;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    body.dark-mode .faction-color-picker-btn {
+      background: var(--bg-card);
+      border-color: var(--border);
+    }
+
     .orgs-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1326,32 +1378,15 @@
     .dynamic-field-editor.drag-over-bottom {
       box-shadow: 0 2px 0 var(--accent);
     }
-    .field-drag-handle {
-      height: 34px;
-      padding: 0 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: grab;
-      color: var(--text-muted);
-      background: var(--bg-sidebar);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.85rem;
-      user-select: none;
-      flex-shrink: 0;
-    }
-    .field-drag-handle:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-    .field-drag-handle:active {
-      cursor: grabbing;
-    }
     .dynamic-field-editor input.dyn-label,
     .dynamic-field-editor input.fac-dyn-label {
       height: 34px;
       flex-shrink: 0;
+      cursor: grab;
+    }
+    .dynamic-field-editor input.dyn-label:focus,
+    .dynamic-field-editor input.fac-dyn-label:focus {
+      cursor: text;
     }
     .dynamic-field-editor textarea.dyn-value,
     .dynamic-field-editor textarea.fac-dyn-value {
@@ -1501,7 +1536,7 @@
 
       <div class="nav-grid">
         <button class="nav-btn active" data-view="characters" onclick="switchView('characters')">👤 角色卡庫</button>
-        <button class="nav-btn" data-view="factions" onclick="switchView('factions')">🏷️ 組織陣營</button>
+        <button class="nav-btn" data-view="factions" onclick="switchView('factions')">🏷️ 勢力</button>
         <button class="nav-btn" data-view="graph" onclick="switchView('graph')">🕸️ 人物關係圖</button>
         <button class="nav-btn" data-view="timeline" onclick="switchView('timeline')">⏳ 系列時間線</button>
         <button class="nav-btn" style="grid-column: span 2;" data-view="map" onclick="switchView('map')">🗺️ 世界地圖標記</button>
@@ -1562,9 +1597,12 @@
 
               <!-- 編輯角色卡 -->
               <div class="inline-char-editor-panel" id="inline-char-editor">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                   <strong id="inline-char-editor-title" style="font-size:1rem; color:var(--accent);">編輯角色卡</strong>
-                  <button class="icon-btn" onclick="closeInlineCharEditor()">✕ 關閉編輯並返回列表</button>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <button type="button" class="btn-small-accent" onclick="addDynamicFieldRow('', '')">＋ 加欄位</button>
+                    <button class="icon-btn" onclick="closeInlineCharEditor()">✕ 關閉編輯並返回列表</button>
+                  </div>
                 </div>
 
                 <input type="hidden" id="edit-char-id" />
@@ -1584,13 +1622,13 @@
                     <input type="text" id="char-avatar-url" class="char-photo-url-input" placeholder="圖片網址或自動壓縮連結..." oninput="syncCharPhotoPreview()" />
                   </div>
 
-                  <!-- 右側：按指定順序排列欄位 -->
+                  <!-- 右側：對齊欄位列（角色姓名 + 隨機、性別、年齡、身份、性格、立場、存活狀態、所屬勢力、所屬書目） -->
                   <div class="char-form-rows">
                     <div class="char-aligned-row">
                       <label class="char-aligned-label" for="char-name">角色姓名：</label>
                       <div class="char-aligned-control">
-                        <input type="text" id="char-name" placeholder="例如：角色 A" style="flex:1;" />
-                        <button type="button" class="icon-btn" title="根據性別與所屬書目風格隨機生成姓名" onclick="generateRandomCharacterName()">🎲 隨機</button>
+                        <input type="text" id="char-name" placeholder="輸入角色姓名..." style="flex:1; font-weight:700;" />
+                        <button type="button" class="icon-btn" title="依性別與所屬書目風格隨機生成姓名" onclick="generateRandomCharacterName()">🎲 隨機</button>
                       </div>
                     </div>
 
@@ -1609,21 +1647,21 @@
                     <div class="char-aligned-row">
                       <label class="char-aligned-label" for="char-age">年齡：</label>
                       <div class="char-aligned-control">
-                        <input type="text" id="char-age" placeholder="例如：18 歲／不詳" style="flex:1;" />
+                        <input type="text" id="char-age" placeholder="例如：19 歲／不詳..." style="flex:1;" />
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
                       <label class="char-aligned-label" for="char-role">身份：</label>
                       <div class="char-aligned-control">
-                        <input type="text" id="char-role" placeholder="例如：核心主角／定位" style="flex:1;" />
+                        <input type="text" id="char-role" placeholder="例如：核心主角／宗門長老／情報販子..." style="flex:1;" />
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
                       <label class="char-aligned-label" for="char-personality">性格：</label>
                       <div class="char-aligned-control">
-                        <input type="text" id="char-personality" placeholder="例如：冷靜克制，行動前先算後果" style="flex:1;" />
+                        <input type="text" id="char-personality" placeholder="例如：冷靜克制、外冷內熱..." style="flex:1;" />
                       </div>
                     </div>
 
@@ -1639,13 +1677,6 @@
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-faction">組織/陣營：</label>
-                      <div class="char-aligned-control">
-                        <select id="char-faction" onchange="onCharFactionChange()" style="flex:1;"></select>
-                      </div>
-                    </div>
-
-                    <div class="char-aligned-row">
                       <label class="char-aligned-label" for="char-status">角色存活狀態：</label>
                       <div class="char-aligned-control">
                         <select id="char-status" style="flex:1;">
@@ -1654,12 +1685,19 @@
                           <option value="dead">💀 死亡</option>
                           <option value="unknown">❓ 失蹤／未知</option>
                         </select>
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="char-faction">所屬勢力：</label>
+                      <div class="char-aligned-control">
+                        <select id="char-faction" style="flex:1;" onchange="onCharFactionChange()"></select>
                         <input type="hidden" id="char-color" value="#7c3aed" />
                       </div>
                     </div>
 
                     <div class="char-aligned-row" style="align-items:flex-start;">
-                      <span class="char-aligned-label" style="padding-top:6px;">所屬書目：</span>
+                      <label class="char-aligned-label" style="padding-top:6px;">所屬書目：</label>
                       <div class="char-aligned-control" style="flex:1;">
                         <div class="book-checkbox-list" id="char-books-checkboxes" style="width:100%;"></div>
                       </div>
@@ -1667,12 +1705,8 @@
                   </div>
                 </div>
 
-                <!-- 下方：自定欄位區塊（無外框） -->
-                <div class="char-custom-section">
-                  <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <label style="font-size:0.88rem; font-weight:700; color:var(--accent);">自定欄位（可拖曳左側 ⋮⋮ 排序）</label>
-                    <button type="button" class="btn-small-accent" onclick="addDynamicFieldRow('', '')">＋ 加欄位</button>
-                  </div>
+                <!-- 下方：自定欄位區塊（有欄位時才顯示，可直接拖曳欄位名排序） -->
+                <div class="char-custom-section" id="char-custom-section" style="display:none;">
                   <div id="dynamic-fields-container" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
 
@@ -1695,7 +1729,7 @@
                 <div class="filter-bar">
                   <strong>🔎 篩選：</strong>
                   <label style="display:inline-flex; align-items:center; gap:5px;">
-                    組織／陣營：
+                    所屬勢力：
                     <select id="filter-char-faction" style="font-size:0.82rem;" onchange="renderCharactersGrid()"></select>
                   </label>
                   <label style="display:inline-flex; align-items:center; gap:5px;">
@@ -1723,50 +1757,116 @@
         </div>
       </section>
 
-      <!-- 2. 組織陣營分頁 -->
+      <!-- 2. 勢力分頁 -->
       <section id="view-factions" class="view-panel">
         <div class="split-studio">
           <div class="center-main-col">
             <div class="center-inner-paper">
               <div class="panel-header">
                 <div>
-                  <h2 style="font-size: 1.24rem;">🏷️ 組織／陣營與背景</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">檢視現有組織與成員；撳組織嘅「✎」或「＋ 新增組織」進入編輯視圖</p>
+                  <h2 style="font-size: 1.24rem;">🏷️ 勢力與背景設定</h2>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">檢視現有勢力與成員；撳勢力嘅「✎」或「＋ 新增勢力」進入編輯視圖</p>
                 </div>
-                <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openFactionFormForCreate()">＋ 新增組織</button>
+                <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openFactionFormForCreate()">＋ 新增勢力</button>
               </div>
 
               <div class="faction-editor-box" id="faction-form">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <strong id="faction-editor-heading" style="font-size:0.96rem; color:var(--accent);">編輯組織／陣營</strong>
-                  <button class="icon-btn" onclick="closeFactionEditor()">✕ 關閉編輯並返回列表</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong id="faction-editor-heading" style="font-size:1rem; color:var(--accent);">編輯勢力</strong>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <button type="button" class="btn-small-accent" onclick="addFactionFieldRow('', '')">＋ 加欄位</button>
+                    <button class="icon-btn" onclick="closeFactionEditor()">✕ 關閉編輯並返回列表</button>
+                  </div>
                 </div>
 
                 <input type="hidden" id="edit-faction-id" />
 
-                <div class="field-group">
-                  <label class="field-label">組織／陣營名稱與代表色：</label>
-                  <div style="display:flex; gap:8px; align-items:center;">
-                    <input type="text" id="faction-name-input" placeholder="組織／陣營名稱（可隨時改名）..." style="flex:1; font-size:0.86rem; font-weight:700;" />
-                    <input type="color" id="faction-color-input" value="#6366f1" title="組織代表色" style="width:42px; height:32px; border:1px solid var(--border); border-radius:6px; background:none; cursor:pointer;" />
+                <div class="char-editor-top-grid">
+                  <!-- 左側：勢力徽章與代表色預覽框（對齊角色編輯卡左側照片框格式） -->
+                  <div class="char-photo-box">
+                    <div class="faction-badge-preview" id="faction-badge-preview">
+                      <div class="faction-emblem-circle" id="faction-emblem-circle" style="background:#6366f1;">勢</div>
+                      <div id="faction-preview-name" style="font-weight:800; font-size:0.95rem; word-break:break-word; color:var(--text-main);">未命名勢力</div>
+                      <div id="faction-preview-color-code" style="font-size:0.74rem; color:var(--text-muted); font-family:monospace;">#6366F1</div>
+                    </div>
+                    <div class="char-photo-actions">
+                      <input type="color" id="faction-color-input" class="faction-color-picker-btn" value="#6366f1" title="勢力代表色" oninput="syncFactionBadgePreview()" onchange="syncFactionBadgePreview()" />
+                      <button type="button" class="char-photo-btn" onclick="resetFactionColorDefault()">預設色</button>
+                    </div>
+                  </div>
+
+                  <!-- 右側：按角色編輯卡一致對齊行格式排列勢力基本資料欄位 -->
+                  <div class="char-form-rows">
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="faction-name-input">勢力名稱：</label>
+                      <div class="char-aligned-control">
+                        <input type="text" id="faction-name-input" placeholder="勢力名稱（可隨時改名）..." oninput="syncFactionBadgePreview()" style="flex:1; font-weight:700;" />
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="faction-leader-select">首領／領袖：</label>
+                      <div class="char-aligned-control">
+                        <select id="faction-leader-select" style="flex:1;" onchange="onFactionLeaderSelectChange()"></select>
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="faction-hq-input">總部／據點：</label>
+                      <div class="char-aligned-control">
+                        <input type="text" id="faction-hq-input" placeholder="例如：青陽聖殿／帝都議會廳..." style="flex:1;" />
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="faction-territory-input">勢力範圍：</label>
+                      <div class="char-aligned-control">
+                        <input type="text" id="faction-territory-input" placeholder="例如：中州全境及三大附屬城邦..." style="flex:1;" />
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row">
+                      <label class="char-aligned-label" for="faction-creed-input">核心理念：</label>
+                      <div class="char-aligned-control">
+                        <input type="text" id="faction-creed-input" placeholder="例如：維護秩序、暗中執棋、弱肉強食..." style="flex:1;" />
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row" style="align-items:flex-start;">
+                      <label class="char-aligned-label" for="faction-bg-input" style="padding-top:6px;">勢力背景：</label>
+                      <div class="char-aligned-control" style="flex:1;">
+                        <textarea id="faction-bg-input" rows="3" oninput="autoGrowTextarea(this)" placeholder="填寫勢力歷史起源、內部架構或資源實力..." style="width:100%; font-size:0.85rem; line-height:1.45; resize:none; overflow:hidden; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;"></textarea>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div class="field-group">
-                  <label class="field-label" for="faction-bg-input">背景：</label>
-                  <textarea id="faction-bg-input" rows="2" oninput="autoGrowTextarea(this)" placeholder="填寫組織背景、理念、勢力範圍或歷史..." style="font-size:0.85rem; line-height:1.45; resize:none; overflow:hidden; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;"></textarea>
+                <!-- 下方：所屬成員（職位指派 + 按存活狀態分類，無外框） -->
+                <div class="char-custom-section">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <label style="font-size:0.88rem; font-weight:700; color:var(--accent);">所屬成員</label>
+                    <button type="button" class="icon-btn" style="padding:3px 9px; font-size:0.76rem;" onclick="addFactionPositionRow('', '')">＋ 新增職位</button>
+                  </div>
+                  <div style="width:100%; padding:4px 0; display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                      <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">職位：</div>
+                      <div id="faction-positions-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                    </div>
+                    <div style="border-top:1px dashed var(--border); padding-top:8px; display:flex; flex-direction:column; gap:6px;">
+                      <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">存活狀態：</div>
+                      <div id="faction-members-by-status" style="display:flex; flex-direction:column; gap:6px;"></div>
+                    </div>
+                  </div>
                 </div>
 
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <label style="font-size:0.84rem; font-weight:700; color:var(--accent);">組織自訂欄位</label>
-                  <button type="button" class="btn-small-accent" onclick="addFactionFieldRow('', '')">＋ 加欄位</button>
+                <!-- 下方：自定欄位區塊（有欄位時才顯示，可直接拖曳欄位名排序） -->
+                <div class="char-custom-section" id="faction-custom-section" style="display:none;">
+                  <div id="faction-dynamic-fields" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
 
-                <div id="faction-dynamic-fields" style="display:flex; flex-direction:column; gap:6px;"></div>
-
-                <div style="display:flex; gap:6px; justify-content:flex-end;">
+                <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:2px;">
                   <button class="icon-btn" onclick="closeFactionEditor()">取消</button>
-                  <button class="btn-small-accent" style="padding: 7px 14px;" onclick="saveFactionFromSidebar()">儲存組織</button>
+                  <button class="btn-small-accent" style="padding: 7px 14px;" onclick="saveFactionFromSidebar()">儲存勢力</button>
                 </div>
               </div>
 
@@ -1777,7 +1877,7 @@
           <aside class="right-picker-col hidden-col" id="faction-right-picker-col">
             <div class="col-resizer-handle" title="拖曳調整右側欄寬度" onmousedown="startRightColResize(event, 'faction-right-picker-col', 'factionPickerWidth', 220, 560)"></div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:0.88rem;">🏷️ 揀選組織編輯</strong>
+              <strong style="font-size:0.88rem;">🏷️ 揀選勢力編輯</strong>
               <button class="btn-small-accent" onclick="openFactionFormForCreate()">＋ 新增</button>
             </div>
             <div id="faction-right-picker-list" style="display:flex; flex-direction:column; gap:6px;"></div>
@@ -2372,15 +2472,15 @@
       activeBookId: 'b_default',
       activeChapterId: 'c_default',
       columnWidths: {},
-      series: [
+          series: [
         {
           id: 's_default',
           name: '預設奇幻系列',
           defaultFieldLabels: ['背景'],
           factions: [
-            { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', background: '不受宗門或國度約束嘅散修、旅人與自由佣兵。', fields: [] },
-            { id: 'f_dawn', name: '晨曦教團', color: '#d97706', background: '信奉日耀秩序嘅古老組織，駐守中州與各大城邦。', fields: [{ label: '駐地', value: '青陽聖殿' }] },
-            { id: 'f_shadow', name: '夜幕議會', color: '#db2777', background: '活躍於暗影與秘境邊緣嘅情報與秘法勢力。', fields: [{ label: '信條', value: '暗中執棋' }] }
+            { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '無固定首領', headquarters: '四海為家', territory: '無固定疆域', creed: '自由不受拘束', background: '不受宗門或國度約束嘅散修、旅人與自由佣兵。', fields: [] },
+            { id: 'f_dawn', name: '晨曦教團', color: '#d97706', leader: '大主教', headquarters: '青陽聖殿', territory: '中州核心與各大盟邦城鎮', creed: '日耀所照，秩序永存', background: '信奉日耀秩序嘅古老勢力，駐守中州與各大城邦。', fields: [] },
+            { id: 'f_shadow', name: '夜幕議會', color: '#db2777', leader: '七席議長', headquarters: '無光迴廊（秘密據點）', territory: '各國暗巷、黑市與秘境邊緣', creed: '暗中執棋，情報即權柄', background: '活躍於暗影與秘境邊緣嘅情報與秘法勢力。', fields: [] }
           ],
           books: [
             {
@@ -2764,7 +2864,7 @@
     function getStatusMeta(status) {
       if (status === 'dead') return { key: 'dead', label: '💀 死亡', bg: 'rgba(120, 120, 120, 0.22)', color: 'var(--text-muted)' };
       if (status === 'injured') return { key: 'injured', label: '🩹 受傷', bg: 'rgba(234, 88, 12, 0.16)', color: '#ea580c' };
-      if (status === 'unknown') return { key: 'unknown', label: '❓ 失蹤／未知', bg: 'rgba(107, 114, 128, 0.16)', color: 'var(--text-muted)' };
+      if (status === 'unknown') return { key: 'unknown', label: '❓ 未知', bg: 'rgba(107, 114, 128, 0.16)', color: 'var(--text-muted)' };
       return { key: 'alive', label: '🟢 存活', bg: 'rgba(5, 150, 105, 0.15)', color: '#059669' };
     }
 
@@ -2811,38 +2911,58 @@
       document.body.style.userSelect = 'none';
     }
 
-    function startRightColResize(e, elId, stateKey, minW, maxW) {
+    function startRightColResize(e, elId, stateKey, minW = 220, maxW = 560) {
       e.preventDefault();
       e.stopPropagation();
-      const el = document.getElementById(elId);
-      if (!el) return;
+      const colEl = document.getElementById(elId);
+      if (!colEl) return;
       resizingRightCol = {
-        el,
-        handle: e.currentTarget,
+        el: colEl,
         stateKey,
         minW,
-        maxW
+        maxW,
+        handle: e.currentTarget
       };
       colResizeStartMouseX = e.clientX;
-      colResizeStartWidth = el.getBoundingClientRect().width;
-      if (resizingRightCol.handle) {
-        resizingRightCol.handle.classList.add('resizing');
-      }
+      colResizeStartWidth = colEl.getBoundingClientRect().width;
+      e.currentTarget.classList.add('resizing');
       document.body.style.cursor = 'col-resize';
       document.body.style.userSelect = 'none';
     }
 
-    function bindDraggableFieldRow(row, labelClass, valueClass, labelPlaceholder, labelWidth) {
+    function syncCustomFieldsSectionVisibility(containerId, sectionId) {
+      const container = document.getElementById(containerId);
+      const section = document.getElementById(sectionId);
+      if (!container || !section) return;
+      section.style.display = container.children.length > 0 ? 'flex' : 'none';
+    }
+
+    function bindDraggableFieldRow(row, labelClass, valueClass, labelPlaceholder, labelWidth, sectionId) {
       row.setAttribute('draggable', 'true');
       row.innerHTML = `
-        <span class="field-drag-handle" title="拖曳調整欄位順序">⋮⋮</span>
-        <input type="text" class="${labelClass}" placeholder="${escapeAttr(labelPlaceholder)}" style="width: ${labelWidth}px; font-size: 0.85rem;" />
+        <input type="text" class="${labelClass}" title="按住拖曳欄位名可調整順序；點擊可編輯名稱" placeholder="${escapeAttr(labelPlaceholder)}" style="width: ${labelWidth}px; font-size: 0.85rem;" />
         <textarea class="${valueClass}" rows="1" placeholder="內容..." oninput="autoGrowTextarea(this)" style="flex: 1; font-size: 0.85rem; line-height: 1.45; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;"></textarea>
-        <button type="button" class="icon-btn danger" onclick="this.parentElement.remove()">✕</button>
+        <button type="button" class="icon-btn danger">✕</button>
       `;
 
+      const labelInput = row.querySelector(`.${labelClass}`);
+      const valueTextarea = row.querySelector(`.${valueClass}`);
+      const removeBtn = row.querySelector('button.icon-btn.danger');
+
+      removeBtn.onclick = () => {
+        const container = row.parentElement;
+        row.remove();
+        if (container && sectionId) {
+          syncCustomFieldsSectionVisibility(container.id, sectionId);
+        }
+      };
+
       row.addEventListener('dragstart', (e) => {
-        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+        if (e.target === valueTextarea || e.target === removeBtn) {
+          e.preventDefault();
+          return;
+        }
+        if (e.target === labelInput && document.activeElement === labelInput) {
           e.preventDefault();
           return;
         }
@@ -2999,62 +3119,43 @@
     function getCurrentSeries() {
       const s = state.series.find(item => item.id === state.activeSeriesId) || state.series[0];
       if (!s.defaultFieldLabels) s.defaultFieldLabels = ['背景'];
-      if (!s.factions) s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', background: '', fields: [] }];
+      if (!s.factions) s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', positions: [], fields: [] }];
       s.factions.forEach(f => {
+        if (typeof f.leader !== 'string') f.leader = '';
+        if (typeof f.headquarters !== 'string') f.headquarters = '';
+        if (typeof f.territory !== 'string') f.territory = '';
+        if (typeof f.creed !== 'string') f.creed = '';
+        if (!Array.isArray(f.positions)) {
+          f.positions = f.leader ? [{ title: '首領／領袖', charId: '', fallbackName: f.leader }] : [];
+        }
         if (!Array.isArray(f.fields)) f.fields = [];
       });
       if (!s.timelineSelectedBooks) s.timelineSelectedBooks = ['ALL'];
       if (!s.map) s.map = buildShanHaiPresetMap();
-      if (!s.map.terrainSeed) s.map.terrainSeed = 202612;
-      if (!Array.isArray(s.map.terrainOptions) || !s.map.terrainOptions.length) {
-        s.map.terrainOptions = createDefaultTerrainOptions();
-      }
+      if (!Array.isArray(s.map.terrainOptions)) s.map.terrainOptions = createDefaultTerrainOptions();
       s.map.terrainOptions.forEach(opt => {
-        if (!opt.defaultColor) {
-          opt.defaultColor = opt.color || '#8ec07c';
-        }
+        if (!opt.defaultColor) opt.defaultColor = opt.color || '#8ec07c';
       });
       if (!s.map.paintedTiles) s.map.paintedTiles = {};
-      if (!s.map.customBrushColor) s.map.customBrushColor = '#8ec07c';
       if (!s.map.customBrushColorByKey) s.map.customBrushColorByKey = {};
       if (typeof s.map.paintBrushEnabled !== 'boolean') s.map.paintBrushEnabled = true;
-      (s.books || []).forEach(b => {
-        if (!['ancient', 'modern', 'western', 'japanese'].includes(b.style)) {
-          b.style = 'ancient';
-        }
-      });
-      s.characters.forEach(c => {
-        c.bookIds = normalizeCharacterBooks(c, s);
-        if (!['ally', 'enemy', 'neutral'].includes(c.stance)) {
-          c.stance = 'neutral';
-        }
-        if (!['alive', 'injured', 'dead', 'unknown'].includes(c.status)) {
-          c.status = 'alive';
-        }
-        if (typeof c.bannerPosX !== 'number' || Number.isNaN(c.bannerPosX)) {
-          c.bannerPosX = 50;
-        }
-        if (typeof c.bannerPosY !== 'number' || Number.isNaN(c.bannerPosY)) {
-          c.bannerPosY = 50;
-        }
-      });
       return s;
     }
 
     function getCurrentBook() {
       const s = getCurrentSeries();
-      return s.books.find(b => b.id === state.activeBookId) || s.books[0];
+      return s.books.find(b => b.id === state.activeBookId) || s.books[0] || null;
     }
 
     function getCurrentChapter() {
       const b = getCurrentBook();
       if (!b) return null;
-      return b.chapters.find(c => c.id === state.activeChapterId) || b.chapters[0];
+      return b.chapters.find(c => c.id === state.activeChapterId) || b.chapters[0] || null;
     }
 
     function getFactionById(factionId) {
       const s = getCurrentSeries();
-      return (s.factions || []).find(f => f.id === factionId) || null;
+      return (s.factions || []).find(f => f.id === factionId) || (s.factions || [])[0] || null;
     }
 
     function switchView(viewName) {
@@ -3065,26 +3166,217 @@
         panel.classList.toggle('active', panel.id === 'view-' + viewName);
       });
 
-      if (viewName === 'factions') {
-        closeFactionEditor();
-      }
-      if (viewName === 'editor') renderEditorRightPanel();
       if (viewName === 'characters') renderCharactersSection();
-      if (viewName === 'graph') renderRelationGraph();
-      if (viewName === 'timeline') renderTimeline();
-      if (viewName === 'map') renderMap();
+      else if (viewName === 'factions') renderFactionsPage();
+      else if (viewName === 'editor') loadChapterEditor();
+      else if (viewName === 'graph') renderRelationGraph();
+      else if (viewName === 'timeline') renderTimeline();
+      else if (viewName === 'map') renderMap();
     }
 
-    // --- 組織陣營分頁 ---
+    // --- 勢力分頁 ---
+    function syncFactionBadgePreview() {
+      const nameInput = document.getElementById('faction-name-input');
+      const colorInput = document.getElementById('faction-color-input');
+      const circleEl = document.getElementById('faction-emblem-circle');
+      const nameEl = document.getElementById('faction-preview-name');
+      const codeEl = document.getElementById('faction-preview-color-code');
+      if (!circleEl || !nameEl || !codeEl) return;
+
+      const nameVal = (nameInput?.value || '').trim();
+      const colorVal = colorInput?.value || '#6366f1';
+      circleEl.style.background = colorVal;
+      circleEl.textContent = getDisplayGlyph(nameVal || '勢');
+      nameEl.textContent = nameVal || '未命名勢力';
+      codeEl.textContent = colorVal.toUpperCase();
+    }
+
+    function resetFactionColorDefault() {
+      const colorInput = document.getElementById('faction-color-input');
+      if (colorInput) {
+        colorInput.value = '#6366f1';
+        syncFactionBadgePreview();
+      }
+    }
+
+    function getFactionMembersList(factionId) {
+      if (!factionId) return [];
+      const s = getCurrentSeries();
+      return (s.characters || []).filter(c => (c.factionId || 'f_none') === factionId);
+    }
+
+    function buildFactionMemberSelectOptions(factionId, selectedCharId = '', fallbackName = '') {
+      const members = getFactionMembersList(factionId);
+      let opts = `<option value="">（選擇此勢力成員...）</option>`;
+      members.forEach(m => {
+        const sel = m.id === selectedCharId ? 'selected' : '';
+        opts += `<option value="${escapeAttr(m.id)}" ${sel}>${escapeHtml(m.name)}</option>`;
+      });
+      if (!selectedCharId && fallbackName) {
+        opts += `<option value="__legacy__" selected>${escapeHtml(fallbackName)}（舊紀錄）</option>`;
+      }
+      return opts;
+    }
+
+    function renderFactionLeaderSelect(factionId, selectedCharId = '', fallbackName = '') {
+      const sel = document.getElementById('faction-leader-select');
+      if (!sel) return;
+      sel.dataset.fallback = fallbackName || '';
+      sel.innerHTML = buildFactionMemberSelectOptions(factionId, selectedCharId, fallbackName);
+    }
+
+    function syncLeaderRowInPositions(charId, fallbackName = '') {
+      const list = document.getElementById('faction-positions-list');
+      if (!list) return;
+      const rows = Array.from(list.querySelectorAll('.faction-position-row'));
+      let leaderRow = rows.find(row => {
+        const t = (row.querySelector('.fac-pos-title')?.value || '').trim();
+        return t === '首領' || t === '首領／領袖' || t === '領袖';
+      });
+
+      if (!charId && !fallbackName) {
+        if (leaderRow) {
+          const sel = leaderRow.querySelector('.fac-pos-member');
+          if (sel) {
+            sel.value = '';
+            sel.dataset.fallback = '';
+          }
+        }
+        return;
+      }
+
+      if (!leaderRow) {
+        addFactionPositionRow('首領／領袖', charId, fallbackName);
+      } else {
+        const sel = leaderRow.querySelector('.fac-pos-member');
+        if (sel) {
+          sel.dataset.fallback = fallbackName || '';
+          sel.innerHTML = buildFactionMemberSelectOptions(activeFactionEditId, charId, fallbackName);
+        }
+      }
+    }
+
+    function onFactionLeaderSelectChange() {
+      const sel = document.getElementById('faction-leader-select');
+      if (!sel) return;
+      const rawVal = sel.value || '';
+      const fallbackName = rawVal === '__legacy__' ? (sel.dataset.fallback || '') : '';
+      const charId = rawVal && rawVal !== '__legacy__' ? rawVal : '';
+      syncLeaderRowInPositions(charId, fallbackName);
+    }
+
+    function onFactionPositionRowChange(row) {
+      if (!row) return;
+      const title = (row.querySelector('.fac-pos-title')?.value || '').trim();
+      if (title === '首領' || title === '首領／領袖' || title === '領袖') {
+        const sel = row.querySelector('.fac-pos-member');
+        const rawVal = sel?.value || '';
+        const fallbackName = rawVal === '__legacy__' ? (sel?.dataset.fallback || '') : '';
+        const charId = rawVal && rawVal !== '__legacy__' ? rawVal : '';
+        renderFactionLeaderSelect(activeFactionEditId, charId, fallbackName);
+      }
+    }
+
+    function addFactionPositionRow(title = '', charId = '', fallbackName = '') {
+      const list = document.getElementById('faction-positions-list');
+      if (!list) return;
+      const emptyHint = list.querySelector('.faction-pos-empty');
+      if (emptyHint) emptyHint.remove();
+
+      const row = document.createElement('div');
+      row.className = 'faction-position-row';
+      row.style.cssText = 'display:flex; gap:6px; align-items:center; flex-wrap:wrap;';
+      row.innerHTML = `
+        <input type="text" class="fac-pos-title" value="${escapeAttr(title)}" placeholder="職位名稱（如：首領／長老）..." style="width:155px; font-size:0.83rem; height:32px;" />
+        <span style="font-size:0.82rem; color:var(--text-muted);">:</span>
+        <select class="fac-pos-member" data-fallback="${escapeAttr(fallbackName)}" style="flex:1; min-width:150px; font-size:0.83rem; height:32px;">
+          ${buildFactionMemberSelectOptions(activeFactionEditId, charId, fallbackName)}
+        </select>
+        <button type="button" class="icon-btn danger" style="height:32px;" title="移除此職位" onclick="removeFactionPositionRow(this)">✕</button>
+      `;
+      const titleInp = row.querySelector('.fac-pos-title');
+      const memberSel = row.querySelector('.fac-pos-member');
+      if (titleInp) titleInp.addEventListener('input', () => onFactionPositionRowChange(row));
+      if (memberSel) memberSel.addEventListener('change', () => onFactionPositionRowChange(row));
+      list.appendChild(row);
+    }
+
+    function removeFactionPositionRow(btn) {
+      const row = btn.closest('.faction-position-row');
+      const list = document.getElementById('faction-positions-list');
+      if (row) row.remove();
+      if (list && list.querySelectorAll('.faction-position-row').length === 0) {
+        list.innerHTML = `<span class="faction-pos-empty" style="font-size:0.78rem; color:var(--text-muted);">暫未設定職位（可按右上角「＋ 新增職位」指派此勢力成員）</span>`;
+      }
+    }
+
+    function renderFactionEditorPositions(factionId, positions = []) {
+      const list = document.getElementById('faction-positions-list');
+      if (!list) return;
+      list.innerHTML = '';
+      if (!Array.isArray(positions) || positions.length === 0) {
+        list.innerHTML = `<span class="faction-pos-empty" style="font-size:0.78rem; color:var(--text-muted);">暫未設定職位（可按右上角「＋ 新增職位」指派此勢力成員）</span>`;
+        return;
+      }
+      positions.forEach(pos => {
+        addFactionPositionRow(pos.title || '', pos.charId || '', pos.fallbackName || '');
+      });
+    }
+
+    function renderFactionEditorMembers(factionId) {
+      const wrap = document.getElementById('faction-members-by-status');
+      if (!wrap) return;
+
+      if (!factionId) {
+        wrap.innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">儲存勢力並喺角色卡指派所屬勢力後，成員會自動按存活狀態分類顯示於此。</span>`;
+        return;
+      }
+
+      const members = getFactionMembersList(factionId);
+
+      if (!members.length) {
+        wrap.innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">暫無所屬成員（可到「角色卡庫」編輯角色並選擇此勢力）</span>`;
+        return;
+      }
+
+      const statusGroups = [
+        { key: 'alive', label: '存活', badge: '🟢', bg: 'rgba(5, 150, 105, 0.14)', color: '#059669' },
+        { key: 'injured', label: '受傷', badge: '🩹', bg: 'rgba(234, 88, 12, 0.15)', color: '#ea580c' },
+        { key: 'dead', label: '死亡', badge: '💀', bg: 'rgba(120, 120, 120, 0.2)', color: 'var(--text-muted)' },
+        { key: 'unknown', label: '未知', badge: '❓', bg: 'rgba(107, 114, 128, 0.15)', color: 'var(--text-muted)' }
+      ];
+
+      const visibleGroups = statusGroups
+        .map(grp => ({
+          ...grp,
+          list: members.filter(m => (m.status || 'alive') === grp.key)
+        }))
+        .filter(grp => grp.list.length > 0);
+
+      wrap.innerHTML = visibleGroups.map(grp => {
+        const badgesHtml = grp.list
+          .map(m => `<button type="button" class="member-link-btn" style="${grp.key === 'dead' ? 'opacity:0.75; text-decoration:line-through;' : ''}" title="點擊前往編輯角色卡" onclick="openInlineCharEditor('${m.id}', 'characters')">${escapeHtml(m.name)} ✎</button>`)
+          .join('');
+
+        return `
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.76rem; font-weight:700; padding:2px 8px; border-radius:999px; background:${grp.bg}; color:${grp.color}; white-space:nowrap;">${grp.badge} ${grp.label}：</span>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; flex:1; align-items:center;">${badgesHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function addFactionFieldRow(label = '', value = '') {
       const container = document.getElementById('faction-dynamic-fields');
       const row = document.createElement('div');
       row.className = 'dynamic-field-editor';
-      bindDraggableFieldRow(row, 'fac-dyn-label', 'fac-dyn-value', '欄位名（如：駐地／信條）', 145);
+      bindDraggableFieldRow(row, 'fac-dyn-label', 'fac-dyn-value', '欄位名（拖曳可排序）', 145, 'faction-custom-section');
       row.querySelector('.fac-dyn-label').value = label;
       const ta = row.querySelector('.fac-dyn-value');
       ta.value = value;
       container.appendChild(row);
+      syncCustomFieldsSectionVisibility('faction-dynamic-fields', 'faction-custom-section');
       autoGrowTextarea(ta);
     }
 
@@ -3094,14 +3386,21 @@
 
       isFactionEditorOpen = true;
       activeFactionEditId = null;
-      document.getElementById('faction-editor-heading').textContent = '新增組織／陣營';
+      document.getElementById('faction-editor-heading').textContent = '新增勢力';
       document.getElementById('edit-faction-id').value = '';
       document.getElementById('faction-name-input').value = '';
+      renderFactionLeaderSelect(null, '', '');
+      document.getElementById('faction-hq-input').value = '';
+      document.getElementById('faction-territory-input').value = '';
+      document.getElementById('faction-creed-input').value = '';
       document.getElementById('faction-color-input').value = '#6366f1';
+      syncFactionBadgePreview();
       const bgEl = document.getElementById('faction-bg-input');
       bgEl.value = '';
+      renderFactionEditorPositions(null, []);
+      renderFactionEditorMembers(null);
       document.getElementById('faction-dynamic-fields').innerHTML = '';
-      addFactionFieldRow('', '');
+      syncCustomFieldsSectionVisibility('faction-dynamic-fields', 'faction-custom-section');
       renderFactionsPage();
       expandEditorTextareasAfterRender(['faction-form', 'faction-bg-input', 'faction-dynamic-fields']);
       document.getElementById('faction-name-input').focus();
@@ -3115,20 +3414,42 @@
       if (!f) return;
       isFactionEditorOpen = true;
       activeFactionEditId = f.id;
-      document.getElementById('faction-editor-heading').textContent = `編輯組織：${f.name}`;
+      document.getElementById('faction-editor-heading').textContent = `編輯勢力：${f.name}`;
       document.getElementById('edit-faction-id').value = f.id;
       document.getElementById('faction-name-input').value = f.name;
+
+      const positionsList = Array.isArray(f.positions) ? [...f.positions] : [];
+      let leaderPos = positionsList.find(p => {
+        const t = String(p.title || '').trim();
+        return t === '首領' || t === '首領／領袖' || t === '領袖';
+      });
+      if (!leaderPos && f.leader) {
+        leaderPos = { title: '首領／領袖', charId: f.leaderCharId || '', fallbackName: f.leader };
+        positionsList.unshift(leaderPos);
+      }
+
+      renderFactionLeaderSelect(
+        f.id,
+        leaderPos?.charId || f.leaderCharId || '',
+        leaderPos?.fallbackName || (!leaderPos?.charId ? f.leader : '')
+      );
+
+      document.getElementById('faction-hq-input').value = f.headquarters || '';
+      document.getElementById('faction-territory-input').value = f.territory || '';
+      document.getElementById('faction-creed-input').value = f.creed || '';
       document.getElementById('faction-color-input').value = f.color || '#6366f1';
+      syncFactionBadgePreview();
       const bgEl = document.getElementById('faction-bg-input');
       bgEl.value = f.background || '';
+      renderFactionEditorPositions(f.id, positionsList);
+      renderFactionEditorMembers(f.id);
 
       const dynWrap = document.getElementById('faction-dynamic-fields');
       dynWrap.innerHTML = '';
       if (Array.isArray(f.fields) && f.fields.length) {
         f.fields.forEach(item => addFactionFieldRow(item.label, item.value));
-      } else {
-        addFactionFieldRow('', '');
       }
+      syncCustomFieldsSectionVisibility('faction-dynamic-fields', 'faction-custom-section');
       renderFactionsPage();
       expandEditorTextareasAfterRender(['faction-form', 'faction-bg-input', 'faction-dynamic-fields']);
     }
@@ -3142,11 +3463,39 @@
 
     function saveFactionFromSidebar() {
       const name = document.getElementById('faction-name-input').value.trim();
+      const headquarters = document.getElementById('faction-hq-input').value.trim();
+      const territory = document.getElementById('faction-territory-input').value.trim();
+      const creed = document.getElementById('faction-creed-input').value.trim();
       const color = document.getElementById('faction-color-input').value;
       const background = document.getElementById('faction-bg-input').value.trim();
       const editId = document.getElementById('edit-faction-id').value;
 
-      if (!name) { showNotice('請輸入組織／陣營名稱'); return; }
+      if (!name) { showNotice('請輸入勢力名稱'); return; }
+
+      const leaderSel = document.getElementById('faction-leader-select');
+      const leaderRawVal = leaderSel?.value || '';
+      const leaderFallbackName = leaderRawVal === '__legacy__' ? (leaderSel?.dataset.fallback || '') : '';
+      const leaderCharId = leaderRawVal && leaderRawVal !== '__legacy__' ? leaderRawVal : '';
+
+      const positions = [];
+      document.querySelectorAll('#faction-positions-list .faction-position-row').forEach(row => {
+        const title = row.querySelector('.fac-pos-title')?.value.trim() || '';
+        const sel = row.querySelector('.fac-pos-member');
+        const rawVal = sel?.value || '';
+        const fallbackName = rawVal === '__legacy__' ? (sel?.dataset.fallback || '') : '';
+        const charId = rawVal && rawVal !== '__legacy__' ? rawVal : '';
+        if (title || charId || fallbackName) {
+          positions.push({ title: title || '職位', charId, fallbackName });
+        }
+      });
+
+      const hasLeaderInPositions = positions.some(p => {
+        const t = String(p.title || '').trim();
+        return t === '首領' || t === '首領／領袖' || t === '領袖';
+      });
+      if ((leaderCharId || leaderFallbackName) && !hasLeaderInPositions) {
+        positions.unshift({ title: '首領／領袖', charId: leaderCharId, fallbackName: leaderFallbackName });
+      }
 
       const fields = [];
       document.querySelectorAll('#faction-dynamic-fields .dynamic-field-editor').forEach(row => {
@@ -3156,21 +3505,30 @@
       });
 
       const s = getCurrentSeries();
+      const leaderCharObj = leaderCharId ? s.characters.find(c => c.id === leaderCharId) : null;
+      const leaderNameResolved = leaderCharObj ? leaderCharObj.name : leaderFallbackName;
+
       if (editId) {
         const f = s.factions.find(item => item.id === editId);
         if (f) {
           f.name = name;
+          f.leader = leaderNameResolved;
+          f.leaderCharId = leaderCharId;
+          f.positions = positions;
+          f.headquarters = headquarters;
+          f.territory = territory;
+          f.creed = creed;
           f.color = color;
           f.background = background;
           f.fields = fields;
           s.characters.forEach(c => { if (c.factionId === editId) c.color = color; });
           (s.map?.pins || []).forEach(p => { if (p.factionId === editId) p.color = color; });
         }
-        showNotice(`已更新組織「${name}」`);
+        showNotice(`已更新勢力「${name}」`);
       } else {
         const newId = 'f_' + Date.now();
-        s.factions.push({ id: newId, name, color, background, fields });
-        showNotice(`已新增組織「${name}」`);
+        s.factions.push({ id: newId, name, leader: leaderNameResolved, leaderCharId, positions, headquarters, territory, creed, color, background, fields });
+        showNotice(`已新增勢力「${name}」`);
       }
 
       saveState();
@@ -3194,7 +3552,7 @@
       renderRelationGraph();
       renderMapPinFactionOptions();
       renderMap();
-      showNotice('已刪除組織');
+      showNotice('已刪除勢力');
     }
 
     function renderFactionsPage() {
@@ -3208,14 +3566,40 @@
       rightWrap.style.display = isFactionEditorOpen ? 'none' : 'grid';
       pickerCol.classList.toggle('hidden-col', !isFactionEditorOpen);
 
+      if (isFactionEditorOpen) {
+        renderFactionEditorMembers(activeFactionEditId);
+      }
+
       rightWrap.innerHTML = '';
       pickerWrap.innerHTML = '';
 
       (s.factions || []).forEach(f => {
-        const members = s.characters.filter(c => (c.factionId || 'f_none') === f.id);
+        const members = getFactionMembersList(f.id);
         const membersHtml = members.length
-          ? members.map(m => `<button type="button" class="member-link-btn" title="撳一下去角色卡編輯" onclick="openInlineCharEditor('${m.id}', 'characters')">${escapeHtml(m.name)} ✎</button>`).join('')
+          ? members.map(m => `<button type="button" class="member-link-btn" style="${(m.status || 'alive') === 'dead' ? 'opacity:0.75; text-decoration:line-through;' : ''}" onclick="openInlineCharEditor('${m.id}', 'characters')">${escapeHtml(m.name)}</button>`).join('')
           : `<span style="font-size:0.76rem; color:var(--text-muted);">暫無成員</span>`;
+
+        const positionsList = Array.isArray(f.positions) ? f.positions : [];
+        const positionsSummary = positionsList
+          .map(pos => {
+            const ch = pos.charId ? s.characters.find(c => c.id === pos.charId) : null;
+            const personName = ch ? ch.name : (pos.fallbackName || '');
+            if (!personName && !pos.title) return '';
+            return `${escapeHtml(pos.title || '職位')}：${escapeHtml(personName || '未指派')}`;
+          })
+          .filter(Boolean)
+          .join(' ｜ ');
+
+        const leaderChar = f.leaderCharId ? s.characters.find(c => c.id === f.leaderCharId) : null;
+        const leaderDisplay = leaderChar ? leaderChar.name : (f.leader || '');
+
+        const coreMetaHtml = [
+          leaderDisplay ? `<div class="compact-field-line"><span class="compact-field-label">首領／領袖:</span><span>${escapeHtml(leaderDisplay)}</span></div>` : '',
+          positionsSummary ? `<div class="compact-field-line"><span class="compact-field-label">職位:</span><span>${positionsSummary}</span></div>` : '',
+          f.headquarters ? `<div class="compact-field-line"><span class="compact-field-label">總部／據點:</span><span>${escapeHtml(f.headquarters)}</span></div>` : '',
+          f.territory ? `<div class="compact-field-line"><span class="compact-field-label">勢力範圍:</span><span>${escapeHtml(f.territory)}</span></div>` : '',
+          f.creed ? `<div class="compact-field-line"><span class="compact-field-label">核心理念:</span><span>${escapeHtml(f.creed)}</span></div>` : ''
+        ].join('');
 
         const extraFieldsHtml = (f.fields || []).map(item => `
           <div class="compact-field-line">
@@ -3233,10 +3617,11 @@
               <span>${escapeHtml(f.name)}</span>
             </span>
             <div style="display:flex; gap:4px;">
-              <button class="icon-btn" title="編輯組織與背景" onclick="openFactionFormForEdit('${f.id}')">✎</button>
-              ${f.id !== 'f_none' ? `<button class="icon-btn danger" title="刪除組織" onclick="deleteFaction('${f.id}')">✕</button>` : ''}
+              <button class="icon-btn" title="編輯勢力與背景" onclick="openFactionFormForEdit('${f.id}')">✎</button>
+              ${f.id !== 'f_none' ? `<button class="icon-btn danger" title="刪除勢力" onclick="deleteFaction('${f.id}')">✕</button>` : ''}
             </div>
           </div>
+          ${coreMetaHtml}
           <div class="compact-field-line">
             <span class="compact-field-label">背景:</span><span>${escapeHtml(f.background || '未填寫')}</span>
           </div>
@@ -3323,7 +3708,7 @@
           id: 's_' + Date.now(),
           name,
           defaultFieldLabels: ['背景'],
-          factions: [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', background: '', fields: [] }],
+          factions: [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', positions: [], fields: [] }],
           books: [{
             id: 'b_' + Date.now(),
             title: '第一本',
@@ -3700,7 +4085,7 @@
       const prevFac = facSel.value || 'ALL';
       const prevBook = bookSel.value || 'ALL';
 
-      facSel.innerHTML = `<option value="ALL">全部組織／陣營</option>`;
+      facSel.innerHTML = `<option value="ALL">全部勢力</option>`;
       (s.factions || []).forEach(f => {
         facSel.innerHTML += `<option value="${f.id}">${escapeHtml(f.name)}</option>`;
       });
@@ -4221,11 +4606,12 @@
       const container = document.getElementById('dynamic-fields-container');
       const row = document.createElement('div');
       row.className = 'dynamic-field-editor';
-      bindDraggableFieldRow(row, 'dyn-label', 'dyn-value', '欄位名（如：背景）', 135);
+      bindDraggableFieldRow(row, 'dyn-label', 'dyn-value', '欄位名（拖曳可排序）', 145, 'char-custom-section');
       row.querySelector('.dyn-label').value = label;
       const ta = row.querySelector('.dyn-value');
       ta.value = value;
       container.appendChild(row);
+      syncCustomFieldsSectionVisibility('dynamic-fields-container', 'char-custom-section');
       autoGrowTextarea(ta);
     }
 
@@ -4275,9 +4661,9 @@
         if (colorInput) colorInput.value = defF ? defF.color : '#7c3aed';
         document.getElementById('char-avatar-url').value = '';
         syncCharPhotoPreview();
-        (s.defaultFieldLabels || ['背景']).forEach(lbl => addDynamicFieldRow(lbl, ''));
       }
 
+      syncCustomFieldsSectionVisibility('dynamic-fields-container', 'char-custom-section');
       panel.classList.add('open');
       syncCharacterEditorLayoutState();
       renderCharacterRightPickerList(s);
