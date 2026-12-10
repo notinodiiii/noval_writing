@@ -775,7 +775,7 @@
 
     .compact-field-line {
       font-size: 0.82rem;
-      line-height: 1.32;
+      line-height: 1.38;
       letter-spacing: 0.15px;
       word-break: break-word;
       padding-top: 0;
@@ -1045,29 +1045,120 @@
       border-color: var(--border);
     }
 
+    /* 勢力檔案主頁新卡片版面（對齊參考截圖） */
     .orgs-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+    @media (min-width: 1200px) {
+      .orgs-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
 
     .org-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 11px 13px;
+      border-radius: 14px;
+      padding: 12px 14px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .org-card:hover {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .org-card-top-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .org-card-emblem-frame {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .org-card-emblem-stage {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 185px;
+      border-radius: 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .org-card-emblem-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18));
+    }
+
+    .org-card-glyph-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: #fff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .org-card-name-plate {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      max-width: 100%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .org-card-details-box {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
     }
 
     .member-link-btn {
-      background: rgba(124, 58, 237, 0.12);
+      background: rgba(124, 58, 237, 0.13);
       border: 1px solid rgba(124, 58, 237, 0.35);
       color: var(--text-main);
       border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 0.76rem;
+      padding: 2px 10px;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -1077,7 +1168,7 @@
       border-color: var(--accent);
     }
 
-    /* 人物關係圖 */
+    /* 人物／勢力關係圖 */
     .graph-workspace { flex: 1; display: flex; height: 100%; position: relative; overflow: hidden; }
     .graph-main { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
 
@@ -1138,7 +1229,7 @@
       background-size: 48px 48px;
     }
 
-    #relation-svg { display: block; overflow: visible; }
+    .relation-svg-canvas { display: block; overflow: visible; }
 
     .node-group { cursor: pointer; }
     .node-circle { stroke: #ffffff; stroke-width: 2.5px; }
@@ -1402,8 +1493,6 @@
       word-break: break-word;
     }
 
-    .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
     .dynamic-field-editor {
       display: flex;
       gap: 6px;
@@ -1581,8 +1670,9 @@
         <button class="nav-btn active" data-view="characters" onclick="switchView('characters')">👤 角色卡庫</button>
         <button class="nav-btn" data-view="factions" onclick="switchView('factions')">🏷️ 勢力檔案</button>
         <button class="nav-btn" data-view="graph" onclick="switchView('graph')">🕸️ 人物關係圖</button>
+        <button class="nav-btn" data-view="faction-graph" onclick="switchView('faction-graph')">🏛️ 勢力關係圖</button>
         <button class="nav-btn" data-view="timeline" onclick="switchView('timeline')">⏳ 系列時間線</button>
-        <button class="nav-btn" style="grid-column: span 2;" data-view="map" onclick="switchView('map')">🗺️ 世界地圖標記</button>
+        <button class="nav-btn" data-view="map" onclick="switchView('map')">🗺️ 世界地圖標記</button>
       </div>
 
       <div class="sidebar-section-header">
@@ -1651,7 +1741,7 @@
                 <input type="hidden" id="edit-char-id" />
 
                 <div class="char-editor-top-grid">
-                  <!-- 左側：角色照片框（柔和外框 + 圓角圖 + 橫排按鈕 + 網址列） -->
+                  <!-- 左側：角色照片框 -->
                   <div class="char-photo-box">
                     <div class="char-photo-preview" id="char-photo-preview">
                       <span>🖼️</span>
@@ -1665,7 +1755,7 @@
                     <input type="text" id="char-avatar-url" class="char-photo-url-input" placeholder="圖片網址或自動壓縮連結..." oninput="syncCharPhotoPreview()" />
                   </div>
 
-                  <!-- 右側：對齊欄位列（角色姓名 + 隨機、性別、年齡、身份、性格、立場、存活狀態、所屬勢力、所屬書目） -->
+                  <!-- 右側：對齊欄位列 -->
                   <div class="char-form-rows">
                     <div class="char-aligned-row">
                       <label class="char-aligned-label" for="char-name">角色姓名：</label>
@@ -1748,7 +1838,7 @@
                   </div>
                 </div>
 
-                <!-- 下方：自定欄位區塊（有欄位時才顯示，可直接拖曳欄位名排序） -->
+                <!-- 下方：自定欄位區塊 -->
                 <div class="char-custom-section" id="char-custom-section" style="display:none;">
                   <div id="dynamic-fields-container" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
@@ -1761,7 +1851,6 @@
 
               <!-- 瀏覽列表區 -->
               <div id="char-browse-area" style="display:flex; flex-direction:column; gap:14px;">
-                <!-- 同伴／敵人快速分類標籤列 -->
                 <div class="stance-tabs-bar" id="char-stance-tabs">
                   <button type="button" class="stance-tab-btn active" data-stance="ALL" onclick="selectCharStanceFilter('ALL')">👥 全部角色</button>
                   <button type="button" class="stance-tab-btn" data-stance="ally" onclick="selectCharStanceFilter('ally')">🤝 同伴／友方</button>
@@ -1808,7 +1897,7 @@
               <div class="panel-header">
                 <div>
                   <h2 style="font-size: 1.24rem;">🏷️ 勢力檔案與背景設定</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">檢視現有勢力與成員；撳勢力嘅「✎」或「＋ 新增勢力」進入編輯視圖</p>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">檢視現有勢力圖徽、理念與成員；撳勢力嘅「✎」或「＋ 新增勢力」進入編輯視圖</p>
                 </div>
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openFactionFormForCreate()">＋ 新增勢力</button>
               </div>
@@ -1825,7 +1914,7 @@
                 <input type="hidden" id="edit-faction-id" />
 
                 <div class="char-editor-top-grid">
-                  <!-- 左側：勢力徽章預覽框（支援上傳圖徽、10款預設紋章左右挑選、即時變色） -->
+                  <!-- 左側：勢力徽章預覽框 -->
                   <div class="char-photo-box">
                     <div class="faction-badge-preview" id="faction-badge-preview">
                       <button type="button" class="faction-emblem-clear-icon" id="btn-clear-faction-emblem" title="清除圖徽並恢復純色首字" style="display:none;" onclick="clearFactionEmblem()">
@@ -1923,7 +2012,7 @@
                   </div>
                 </div>
 
-                <!-- 下方：自定欄位區塊（有欄位時才顯示，可直接拖曳欄位名排序） -->
+                <!-- 下方：自定欄位區塊 -->
                 <div class="char-custom-section" id="faction-custom-section" style="display:none;">
                   <div id="faction-dynamic-fields" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
@@ -1934,8 +2023,27 @@
                 </div>
               </div>
 
-              <div>
-                <div style="font-size:0.84rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">現有勢力與代表色</div>
+              <!-- 勢力檔案主頁篩選列與卡片列表 -->
+              <div id="factions-browse-area" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="filter-bar" id="factions-filter-bar">
+                  <strong>🔎 篩選：</strong>
+                  <input type="text" id="filter-faction-search" placeholder="搜尋勢力名稱、首領、據點、理念..." style="min-width:210px; flex:1; max-width:300px; font-size:0.82rem;" oninput="renderFactionsPage()" />
+                  <label style="display:inline-flex; align-items:center; gap:5px;">
+                    代表色：
+                    <select id="filter-faction-color" style="font-size:0.82rem;" onchange="renderFactionsPage()"></select>
+                  </label>
+                  <label style="display:inline-flex; align-items:center; gap:5px;">
+                    成員規模：
+                    <select id="filter-faction-members" style="font-size:0.82rem;" onchange="renderFactionsPage()">
+                      <option value="ALL">全部勢力</option>
+                      <option value="HAS_MEMBERS">已有成員（≥1人）</option>
+                      <option value="NO_MEMBERS">暫無成員（0人）</option>
+                    </select>
+                  </label>
+                  <button class="icon-btn" onclick="resetFactionFilters()">重設篩選</button>
+                  <span id="faction-filter-count" style="margin-left:auto; font-size:0.78rem; color:var(--text-muted);"></span>
+                </div>
+
                 <div class="orgs-grid" id="factions-page-orgs"></div>
               </div>
             </div>
@@ -2003,7 +2111,7 @@
             <div class="graph-stage" id="graph-stage" onwheel="onGraphWheelFocus(event)" onmousedown="onGraphStageMouseDown(event)">
               <div class="graph-transform-layer" id="graph-transform-layer">
                 <div class="graph-infinite-grid" id="graph-infinite-grid">
-                  <svg id="relation-svg"></svg>
+                  <svg id="relation-svg" class="relation-svg-canvas"></svg>
                 </div>
               </div>
             </div>
@@ -2016,6 +2124,53 @@
               <button class="icon-btn" onclick="closeDrawer()">✕</button>
             </div>
             <div id="drawer-body" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 4.5 勢力關係圖（套用人物關係圖模版） -->
+      <section id="view-faction-graph" class="view-panel">
+        <div class="graph-workspace">
+          <div class="graph-main">
+            <div class="graph-toolbar">
+              <select id="fac-rel-from" style="font-size:0.82rem;"></select>
+              <select id="fac-rel-dir" style="font-size:0.82rem;">
+                <option value="one">→ 單向指向</option>
+                <option value="both">↔ 雙向關係</option>
+              </select>
+              <select id="fac-rel-to" style="font-size:0.82rem;"></select>
+              <input type="text" id="fac-rel-label" placeholder="勢力關係（如：同盟／世仇／附庸）" style="width:185px; font-size:0.82rem;" />
+              <button class="btn-small-accent" onclick="addFactionRelation()">＋ 連線</button>
+
+              <span style="color:var(--border);">|</span>
+
+              <select id="fac-rel-delete-select" style="max-width:190px; font-size:0.82rem;" title="選擇要刪除嘅勢力關係連線"></select>
+              <button class="btn-small-danger" onclick="deleteSelectedFactionRelation()">刪除關係</button>
+
+              <div class="zoom-controls" style="margin-left:auto;">
+                <button class="zoom-btn" title="縮小" onclick="zoomFactionGraphAtCenter(1/1.2)">－</button>
+                <span class="zoom-label" id="faction-graph-zoom-label">100%</span>
+                <button class="zoom-btn" title="放大" onclick="zoomFactionGraphAtCenter(1.2)">＋</button>
+                <button class="icon-btn" style="padding:2px 6px; font-size:0.74rem;" onclick="resetFactionGraphView()">重設</button>
+              </div>
+            </div>
+
+            <div class="graph-stage" id="faction-graph-stage" onwheel="onFactionGraphWheelFocus(event)" onmousedown="onFactionGraphStageMouseDown(event)">
+              <div class="graph-transform-layer" id="faction-graph-transform-layer">
+                <div class="graph-infinite-grid" id="faction-graph-infinite-grid">
+                  <svg id="faction-relation-svg" class="relation-svg-canvas"></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="char-drawer" id="faction-drawer">
+            <div class="col-resizer-handle" title="拖曳調整側欄寬度" onmousedown="startRightColResize(event, 'faction-drawer', 'factionGraphDrawerWidth', 250, 620)"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:1rem;">勢力詳細檔案</strong>
+              <button class="icon-btn" onclick="closeFactionDrawer()">✕</button>
+            </div>
+            <div id="faction-drawer-body" style="display:flex; flex-direction:column; gap:10px;"></div>
           </aside>
         </div>
       </section>
@@ -2198,7 +2353,7 @@
 
   <script>
     // =========================================================================
-    // 0. Supabase 雲端連線設定（已填入你嘅 Project URL 與 Anon Key）
+    // 0. Supabase 雲端連線設定
     // =========================================================================
     const SUPABASE_URL = 'https://ekrlygtyxkhwmlcibfmy.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmx5Z3R5eGtod21sY2liZm15Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU3MTE0ODksImV4cCI6MjA5MTI4NzQ4OX0.8P67e36R57W-9zU00t44rK2bW1C1-hD0l9c3vA5uY1I';
@@ -2387,26 +2542,26 @@
         if (Array.isArray(s.characters)) {
           for (const c of s.characters) {
             if (c.avatar && extractStoragePathFromUrl(c.avatar)) {
-          const resolved = await resolvePrivateMediaUrl(c.avatar, forceRefresh);
-          if (resolved && resolved !== c.avatar) {
-            c.avatar = resolved;
-            changed = true;
+              const resolved = await resolvePrivateMediaUrl(c.avatar, forceRefresh);
+              if (resolved && resolved !== c.avatar) {
+                c.avatar = resolved;
+                changed = true;
+              }
+            }
           }
         }
-      }
-    }
-    if (Array.isArray(s.factions)) {
-      for (const f of s.factions) {
-        if (f.emblem && extractStoragePathFromUrl(f.emblem)) {
-          const resolvedEmblem = await resolvePrivateMediaUrl(f.emblem, forceRefresh);
-          if (resolvedEmblem && resolvedEmblem !== f.emblem) {
-            f.emblem = resolvedEmblem;
-            changed = true;
+        if (Array.isArray(s.factions)) {
+          for (const f of s.factions) {
+            if (f.emblem && extractStoragePathFromUrl(f.emblem)) {
+              const resolvedEmblem = await resolvePrivateMediaUrl(f.emblem, forceRefresh);
+              if (resolvedEmblem && resolvedEmblem !== f.emblem) {
+                f.emblem = resolvedEmblem;
+                changed = true;
+              }
+            }
           }
         }
-      }
-    }
-    if (s.map && s.map.imageUrl && extractStoragePathFromUrl(s.map.imageUrl)) {
+        if (s.map && s.map.imageUrl && extractStoragePathFromUrl(s.map.imageUrl)) {
           const resolvedMap = await resolvePrivateMediaUrl(s.map.imageUrl, forceRefresh);
           if (resolvedMap && resolvedMap !== s.map.imageUrl) {
             s.map.imageUrl = resolvedMap;
@@ -2532,9 +2687,12 @@
           name: '預設奇幻系列',
           defaultFieldLabels: ['背景', '能力／武學'],
           factions: [
-            { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', leaderCharId: '', headquarters: '', territory: '', creed: '', background: '不隸屬於任何大型勢力的獨行者或自由冒險者。', emblemStyle: 'ancient', emblemPreset: -1, emblem: '', positions: [], fields: [] },
-            { id: 'f_dawn', name: '青陽劍宗', color: '#d97706', leader: '林清風', leaderCharId: 'ch_1', headquarters: '中州青陽山', territory: '中州三郡', creed: '以劍護道，匡扶蒼生', background: '傳承千年的正道劍修大派，鎮守中州靈脈。', emblemStyle: 'ancient', emblemPreset: 0, emblem: '', positions: [{ title: '首領', charId: 'ch_1', fallbackName: '' }], fields: [] },
-            { id: 'f_shadow', name: '歸墟暗閣', color: '#db2777', leader: '夜無痕', leaderCharId: 'ch_2', headquarters: '東海歸墟海眼', territory: '沿海暗市與情報網', creed: '萬物皆有價，情報即權柄', background: '游走於黑白兩道之間的神秘情報與刺客組織。', emblemStyle: 'ancient', emblemPreset: 1, emblem: '', positions: [{ title: '首領', charId: 'ch_2', fallbackName: '' }], fields: [] }
+            { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', leaderCharId: '', headquarters: '', territory: '', creed: '', background: '不隸屬於任何大型勢力的獨行者或自由冒險者。', emblemStyle: 'ancient', emblemPreset: -1, emblem: '', x: 320, y: 260, positions: [], fields: [] },
+            { id: 'f_dawn', name: '青陽劍宗', color: '#d97706', leader: '林清風', leaderCharId: 'ch_1', headquarters: '中州青陽山', territory: '中州三郡', creed: '以劍護道，匡扶蒼生', background: '傳承千年的正道劍修大派，鎮守中州靈脈。', emblemStyle: 'ancient', emblemPreset: 1, emblem: '', x: 560, y: 380, positions: [{ title: '首領', charId: 'ch_1', fallbackName: '' }], fields: [] },
+            { id: 'f_shadow', name: '歸墟暗閣', color: '#db2777', leader: '夜無痕', leaderCharId: 'ch_2', headquarters: '東海歸墟海眼', territory: '沿海暗市與情報網', creed: '萬物皆有價，情報即權柄', background: '游走於黑白兩道之間的神秘情報與刺客組織。', emblemStyle: 'ancient', emblemPreset: 2, emblem: '', x: 840, y: 340, positions: [{ title: '首領', charId: 'ch_2', fallbackName: '' }], fields: [] }
+          ],
+          factionRelations: [
+            { id: 'frel_1', from: 'f_dawn', to: 'f_shadow', dir: 'both', label: '明爭暗鬥' }
           ],
           books: [
             {
@@ -2636,7 +2794,7 @@
     let seriesFormMode = 'create';
     let pendingSidebarAction = null;
 
-    // 畫布縮放與拖曳狀態
+    // 人物關係圖畫布縮放與拖曳狀態
     let graphScale = 1;
     let graphPanX = 24;
     let graphPanY = 24;
@@ -2650,6 +2808,21 @@
     let lastNodeMouseY = 0;
     let nodeDragTotalDist = 0;
 
+    // 勢力關係圖畫布縮放與拖曳狀態
+    let factionGraphScale = 1;
+    let factionGraphPanX = 24;
+    let factionGraphPanY = 24;
+    let isPanningFactionGraph = false;
+    let factionGraphPanStartMouseX = 0;
+    let factionGraphPanStartMouseY = 0;
+    let factionGraphPanStartX = 0;
+    let factionGraphPanStartY = 0;
+    let draggingFactionNode = null;
+    let lastFactionNodeMouseX = 0;
+    let lastFactionNodeMouseY = 0;
+    let factionNodeDragTotalDist = 0;
+
+    // 世界地圖縮放與拖曳狀態
     let mapScale = 0.65;
     let mapPanX = 24;
     let mapPanY = 24;
@@ -2700,8 +2873,9 @@
         state.activeSeriesId = s.id;
       }
       if (!Array.isArray(s.factions) || s.factions.length === 0) {
-        s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', positions: [], fields: [] }];
+        s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', x: 360, y: 280, positions: [], fields: [] }];
       }
+      if (!Array.isArray(s.factionRelations)) s.factionRelations = [];
       if (!Array.isArray(s.books) || s.books.length === 0) {
         s.books = [{ id: 'b_' + Date.now(), title: '第一本', style: 'ancient', chapters: [{ id: 'c_' + Date.now(), title: '第一章', content: '' }] }];
       }
@@ -3047,6 +3221,7 @@
       else if (viewName === 'factions') renderFactionsPage();
       else if (viewName === 'editor') loadChapterEditor();
       else if (viewName === 'graph') renderRelationGraph();
+      else if (viewName === 'faction-graph') renderFactionRelationGraph();
       else if (viewName === 'timeline') renderTimeline();
       else if (viewName === 'map') renderMap();
     }
@@ -3120,6 +3295,10 @@
       if (w.graphDrawerWidth) {
         const el = document.getElementById('char-drawer');
         if (el) el.style.width = `${w.graphDrawerWidth}px`;
+      }
+      if (w.factionGraphDrawerWidth) {
+        const el = document.getElementById('faction-drawer');
+        if (el) el.style.width = `${w.factionGraphDrawerWidth}px`;
       }
     }
 
@@ -3202,7 +3381,7 @@
     }
 
     // =========================================================================
-    // 4. 勢力名稱隨機生成（四大風格各 300+ 前綴＋系列去重）與 40 款風格圖徽
+    // 4. 勢力名稱隨機生成與 40 款風格圖徽
     // =========================================================================
     const FACTION_NAME_POOLS = {
       ancient: {
@@ -3421,19 +3600,16 @@
         const suffix = pickRandom(pool.suffixes);
 
         if (modeRoll < 0.55) {
-          // 模式 A：雙字前綴 + 後綴
           const pre = pickRandom(candidatePrefixes);
           chosenPrefix = pre;
           finalName = `${pre}${suffix}`;
         } else if (modeRoll < 0.80) {
-          // 模式 B：單字 + 單字 + 後綴
           const c1 = pickRandom(pool.singleChars);
           let c2 = pickRandom(pool.singleChars);
           if (c1 === c2) c2 = pickRandom(pool.singleChars);
           chosenPrefix = `${c1}${c2}`;
           finalName = `${c1}${c2}${suffix}`;
         } else {
-          // 模式 C：單字 + 雙字前綴 + 後綴
           const c1 = pickRandom(pool.singleChars);
           const pre = pickRandom(candidatePrefixes);
           chosenPrefix = pre;
@@ -3896,6 +4072,16 @@
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
     }
 
+    function getResolvedFactionEmblemUrl(f) {
+      if (!f) return '';
+      const presetIdx = typeof f.emblemPreset === 'number' && !Number.isNaN(f.emblemPreset) ? f.emblemPreset : -1;
+      if (presetIdx >= 0) {
+        const styleKey = (f.emblemStyle && FACTION_EMBLEMS_BY_STYLE[f.emblemStyle]) ? f.emblemStyle : 'ancient';
+        return buildPresetFactionEmblemSvgDataUrl(presetIdx, f.color || '#6366f1', styleKey);
+      }
+      return (f.emblem || '').trim();
+    }
+
     function updateFactionPresetButtonLabel(presetIdx, styleKey = 'ancient') {
       const prevBtn = document.getElementById('btn-faction-emblem-prev');
       const nextBtn = document.getElementById('btn-faction-emblem-next');
@@ -3960,7 +4146,6 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const btn = document.getElementById('btn-upload-faction-emblem');
-      const oldText = btn ? btn.textContent : '📁 上傳圖片';
       if (btn) {
         btn.disabled = true;
         btn.textContent = '⏳ 上傳中...';
@@ -4407,7 +4592,10 @@
         showNotice(`已更新勢力「${name}」`);
       } else {
         const newId = 'f_' + Date.now();
-        s.factions.push({ id: newId, name, leader: leaderNameResolved, leaderCharId, positions, headquarters, territory, creed, color, emblemStyle, emblemPreset, emblem, background, fields });
+        const angle = (s.factions || []).length * 1.15;
+        const x = Math.round(520 + Math.cos(angle) * 200);
+        const y = Math.round(360 + Math.sin(angle) * 160);
+        s.factions.push({ id: newId, name, leader: leaderNameResolved, leaderCharId, positions, headquarters, territory, creed, color, emblemStyle, emblemPreset, emblem, background, fields, x, y });
         showNotice(`已新增勢力「${name}」`);
       }
 
@@ -4415,6 +4603,7 @@
       closeFactionEditor();
       renderCharactersSection();
       renderRelationGraph();
+      renderFactionRelationGraph();
       renderMapPinFactionOptions();
       renderMap();
     }
@@ -4423,41 +4612,119 @@
       if (factionId === 'f_none') return;
       const s = getCurrentSeries();
       s.factions = s.factions.filter(f => f.id !== factionId);
+      s.factionRelations = (s.factionRelations || []).filter(r => r.from !== factionId && r.to !== factionId);
       s.characters.forEach(c => { if (c.factionId === factionId) c.factionId = 'f_none'; });
       (s.map?.pins || []).forEach(p => { if (p.factionId === factionId) p.factionId = 'f_none'; });
       if (activeFactionEditId === factionId) closeFactionEditor();
+      closeFactionDrawer();
       saveState();
       renderFactionsPage();
       renderCharactersSection();
       renderRelationGraph();
+      renderFactionRelationGraph();
       renderMapPinFactionOptions();
       renderMap();
       showNotice('已刪除勢力');
     }
 
+    function renderFactionFilters(s) {
+      const colorSel = document.getElementById('filter-faction-color');
+      if (!colorSel) return;
+      const prevColor = colorSel.value || 'ALL';
+      const uniqueColors = Array.from(new Set((s.factions || []).map(f => (f.color || '#7c3aed').toLowerCase())));
+
+      colorSel.innerHTML = `<option value="ALL">全部代表色</option>`;
+      uniqueColors.forEach(hex => {
+        const matchingNames = (s.factions || [])
+          .filter(f => (f.color || '#7c3aed').toLowerCase() === hex)
+          .map(f => f.name)
+          .slice(0, 2)
+          .join('、');
+        const opt = document.createElement('option');
+        opt.value = hex;
+        opt.textContent = `● ${hex.toUpperCase()}（${matchingNames}）`;
+        colorSel.appendChild(opt);
+      });
+
+      if (Array.from(colorSel.options).some(o => o.value === prevColor)) {
+        colorSel.value = prevColor;
+      }
+    }
+
+    function resetFactionFilters() {
+      const searchEl = document.getElementById('filter-faction-search');
+      const colorEl = document.getElementById('filter-faction-color');
+      const memberEl = document.getElementById('filter-faction-members');
+      if (searchEl) searchEl.value = '';
+      if (colorEl) colorEl.value = 'ALL';
+      if (memberEl) memberEl.value = 'ALL';
+      renderFactionsPage();
+    }
+
     function renderFactionsPage() {
       const s = getCurrentSeries();
       const editorBox = document.getElementById('faction-form');
+      const browseArea = document.getElementById('factions-browse-area');
       const rightWrap = document.getElementById('factions-page-orgs');
       const pickerCol = document.getElementById('faction-right-picker-col');
       const pickerWrap = document.getElementById('faction-right-picker-list');
 
       editorBox.classList.toggle('open', isFactionEditorOpen);
-      rightWrap.style.display = isFactionEditorOpen ? 'none' : 'grid';
+      if (browseArea) browseArea.style.display = isFactionEditorOpen ? 'none' : 'flex';
       pickerCol.classList.toggle('hidden-col', !isFactionEditorOpen);
 
       if (isFactionEditorOpen) {
         renderFactionEditorMembers(activeFactionEditId);
       }
 
+      renderFactionFilters(s);
+
+      const searchKw = (document.getElementById('filter-faction-search')?.value || '').trim().toLowerCase();
+      const colorFilter = (document.getElementById('filter-faction-color')?.value || 'ALL').toLowerCase();
+      const memberFilter = document.getElementById('filter-faction-members')?.value || 'ALL';
+
+      const allFactions = s.factions || [];
+      const filteredFactions = allFactions.filter(f => {
+        const members = getFactionMembersList(f.id);
+        const fColor = (f.color || '#7c3aed').toLowerCase();
+        if (colorFilter !== 'all' && fColor !== colorFilter) return false;
+        if (memberFilter === 'HAS_MEMBERS' && members.length === 0) return false;
+        if (memberFilter === 'NO_MEMBERS' && members.length > 0) return false;
+        if (searchKw) {
+          const leaderChar = f.leaderCharId ? s.characters.find(c => c.id === f.leaderCharId) : null;
+          const leaderName = leaderChar ? leaderChar.name : (f.leader || '');
+          const hay = [
+            f.name,
+            leaderName,
+            f.headquarters,
+            f.territory,
+            f.creed,
+            f.background,
+            ...(f.fields || []).map(x => `${x.label} ${x.value}`),
+            ...members.map(m => m.name)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(searchKw)) return false;
+        }
+        return true;
+      });
+
+      const countEl = document.getElementById('faction-filter-count');
+      if (countEl) {
+        countEl.textContent = `顯示 ${filteredFactions.length} / ${allFactions.length} 個勢力`;
+      }
+
       rightWrap.innerHTML = '';
       pickerWrap.innerHTML = '';
 
-      (s.factions || []).forEach(f => {
+      if (!filteredFactions.length) {
+        rightWrap.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding: 32px 16px; color: var(--text-muted); background: var(--bg-card); border: 1px dashed var(--border); border-radius: 12px;">目前篩選條件下暫無符合的勢力檔案</div>`;
+      }
+
+      filteredFactions.forEach(f => {
         const members = getFactionMembersList(f.id);
         const membersHtml = members.length
           ? members.map(m => `<button type="button" class="member-link-btn" style="${(m.status || 'alive') === 'dead' ? 'opacity:0.75; text-decoration:line-through;' : ''}" onclick="openInlineCharEditor('${m.id}', 'characters')">${escapeHtml(m.name)}</button>`).join('')
-          : `<span style="font-size:0.76rem; color:var(--text-muted);">暫無成員</span>`;
+          : `<span style="font-size:0.78rem; color:var(--text-muted);">暫無成員</span>`;
 
         const leaderChar = f.leaderCharId ? s.characters.find(c => c.id === f.leaderCharId) : null;
         const leaderDisplay = leaderChar ? leaderChar.name : (f.leader || '');
@@ -4475,46 +4742,56 @@
           </div>
         `).join('');
 
-        const emblemBadgeHtml = f.emblem
-          ? `<div style="width:36px; height:36px; flex-shrink:0; display:flex; align-items:center; justify-content:center;"><img src="${escapeAttr(f.emblem)}" alt="${escapeAttr(f.name)}" style="width:100%; height:100%; object-fit:contain;" /></div>`
-          : `<span class="faction-swatch" style="background:${f.color}"></span>`;
-
-        const pickerEmblemHtml = f.emblem
-          ? `<img src="${escapeAttr(f.emblem)}" alt="${escapeAttr(f.name)}" style="object-fit:contain;" />`
-          : escapeHtml(getDisplayGlyph(f.name));
+        const resolvedEmblem = getResolvedFactionEmblemUrl(f);
+        const emblemVisualHtml = resolvedEmblem
+          ? `<img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" />`
+          : `<div class="org-card-glyph-circle" style="background:${f.color || '#7c3aed'};">${escapeHtml(getDisplayGlyph(f.name))}</div>`;
 
         const orgCard = document.createElement('div');
         orgCard.className = 'org-card';
-        orgCard.style.borderLeft = `4px solid ${f.color}`;
+        orgCard.style.borderTop = `4px solid ${f.color || '#7c3aed'}`;
         orgCard.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span style="display:inline-flex; align-items:center; gap:7px; font-weight:800; font-size:0.95rem;">
-              ${emblemBadgeHtml}
-              <span>${escapeHtml(f.name)}</span>
-            </span>
-            <div style="display:flex; gap:4px;">
-              <button class="icon-btn" title="編輯勢力與背景" onclick="openFactionFormForEdit('${f.id}')">✎</button>
-              ${f.id !== 'f_none' ? `<button class="icon-btn danger" title="刪除勢力" onclick="deleteFaction('${f.id}')">✕</button>` : ''}
+          <div class="org-card-top-actions">
+            <button class="icon-btn" title="編輯勢力與背景" onclick="openFactionFormForEdit('${f.id}')">✎</button>
+            ${f.id !== 'f_none' ? `<button class="icon-btn danger" title="刪除勢力" onclick="deleteFaction('${f.id}')">✕</button>` : ''}
+          </div>
+          <div class="org-card-emblem-frame">
+            <div class="org-card-emblem-stage">
+              ${emblemVisualHtml}
+            </div>
+            <div class="org-card-name-plate">
+              <span class="faction-swatch" style="background:${f.color || '#7c3aed'}"></span>
+              <span style="word-break:break-word;">${escapeHtml(f.name)}</span>
             </div>
           </div>
-          ${coreMetaHtml}
-          <div class="compact-field-line">
-            <span class="compact-field-label">背景:</span><span>${escapeHtml(f.background || '未填寫')}</span>
-          </div>
-          ${extraFieldsHtml}
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:2px;">
-            <span style="font-size:0.76rem; color:var(--text-muted);">成員（${members.length}）:</span>
-            ${membersHtml}
+          <div class="org-card-details-box">
+            ${coreMetaHtml}
+            <div class="compact-field-line">
+              <span class="compact-field-label">背景:</span><span>${escapeHtml(f.background || '未填寫')}</span>
+            </div>
+            ${extraFieldsHtml}
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:4px; padding-top:4px; border-top:1px dashed var(--border);">
+              <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">成員（${members.length}）:</span>
+              ${membersHtml}
+            </div>
           </div>
         `;
         rightWrap.appendChild(orgCard);
+      });
+
+      allFactions.forEach(f => {
+        const members = getFactionMembersList(f.id);
+        const resolvedEmblem = getResolvedFactionEmblemUrl(f);
+        const pickerEmblemHtml = resolvedEmblem
+          ? `<img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="object-fit:contain;" />`
+          : escapeHtml(getDisplayGlyph(f.name));
 
         const pickCard = document.createElement('div');
         pickCard.className = `picker-item-card ${activeFactionEditId === f.id ? 'selected-item' : ''}`;
         pickCard.style.borderLeft = `3px solid ${f.color}`;
         pickCard.onclick = () => openFactionFormForEdit(f.id);
         pickCard.innerHTML = `
-          <div class="mini-avatar" style="background:${f.emblem ? 'transparent' : f.color}; border-radius:${f.emblem ? '6px' : '50%'};">${pickerEmblemHtml}</div>
+          <div class="mini-avatar" style="background:${resolvedEmblem ? 'transparent' : f.color}; border-radius:${resolvedEmblem ? '6px' : '50%'};">${pickerEmblemHtml}</div>
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(f.name)}</div>
             <div style="font-size:0.72rem; color:var(--text-muted);">成員 ${members.length} 人 · ${(f.fields || []).length} 個自訂欄位</div>
@@ -4551,6 +4828,7 @@
       isFactionEditorOpen = false;
       activeFactionEditId = null;
       closeDrawer();
+      closeFactionDrawer();
       closeInlineCharEditor();
       saveState();
       refreshAll();
@@ -4584,7 +4862,8 @@
           id: 's_' + Date.now(),
           name,
           defaultFieldLabels: ['背景'],
-          factions: [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', positions: [], fields: [] }],
+          factions: [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', leader: '', headquarters: '', territory: '', creed: '', background: '', x: 360, y: 280, positions: [], fields: [] }],
+          factionRelations: [],
           books: [{
             id: 'b_' + Date.now(),
             title: '第一本',
@@ -5203,7 +5482,7 @@
       }
     }
 
-    // --- 動態上萬組合角色隨機姓名生成器（依性別與書目風格） ---
+    // --- 動態上萬組合角色隨機姓名生成器 ---
     const NAME_POOLS = {
       ancient: {
         surnames: [
@@ -6014,6 +6293,382 @@
       document.getElementById('char-drawer').classList.remove('open');
     }
 
+    // --- 勢力關係圖（套用人物關係圖模版） ---
+    function ensureFactionGraphCoords(s) {
+      (s.factions || []).forEach((f, idx) => {
+        if (typeof f.x !== 'number' || Number.isNaN(f.x)) {
+          const angle = idx * 1.15;
+          f.x = Math.round(520 + Math.cos(angle) * 200);
+        }
+        if (typeof f.y !== 'number' || Number.isNaN(f.y)) {
+          const angle = idx * 1.15;
+          f.y = Math.round(360 + Math.sin(angle) * 160);
+        }
+      });
+    }
+
+    function getFactionGraphBounds(s) {
+      let minX = -300;
+      let minY = -300;
+      let maxX = 1600;
+      let maxY = 1100;
+      (s.factions || []).forEach(f => {
+        if ((f.x || 0) - 320 < minX) minX = (f.x || 0) - 320;
+        if ((f.y || 0) - 320 < minY) minY = (f.y || 0) - 320;
+        if ((f.x || 0) + 320 > maxX) maxX = (f.x || 0) + 320;
+        if ((f.y || 0) + 320 > maxY) maxY = (f.y || 0) + 320;
+      });
+      return { minX, minY, w: maxX - minX, h: maxY - minY };
+    }
+
+    function applyFactionGraphTransform() {
+      const layer = document.getElementById('faction-graph-transform-layer');
+      if (!layer) return;
+      layer.style.transform = `translate(${factionGraphPanX}px, ${factionGraphPanY}px) scale(${factionGraphScale})`;
+      const lbl = document.getElementById('faction-graph-zoom-label');
+      if (lbl) lbl.textContent = `${Math.round(factionGraphScale * 100)}%`;
+    }
+
+    function resetFactionGraphView() {
+      factionGraphScale = 1;
+      factionGraphPanX = 24;
+      factionGraphPanY = 24;
+      applyFactionGraphTransform();
+    }
+
+    function zoomFactionGraphAtPoint(factor, clientX, clientY) {
+      const stage = document.getElementById('faction-graph-stage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+
+      const nextScale = clamp(Number((factionGraphScale * factor).toFixed(3)), 0.1, 3);
+      const ratio = nextScale / factionGraphScale;
+
+      factionGraphPanX = px - (px - factionGraphPanX) * ratio;
+      factionGraphPanY = py - (py - factionGraphPanY) * ratio;
+      factionGraphScale = nextScale;
+      applyFactionGraphTransform();
+    }
+
+    function zoomFactionGraphAtCenter(factor) {
+      const stage = document.getElementById('faction-graph-stage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      zoomFactionGraphAtPoint(factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    function onFactionGraphWheelFocus(e) {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      zoomFactionGraphAtPoint(factor, e.clientX, e.clientY);
+    }
+
+    function onFactionGraphStageMouseDown(e) {
+      if (e.target.closest('.node-group')) return;
+      isPanningFactionGraph = true;
+      factionGraphPanStartMouseX = e.clientX;
+      factionGraphPanStartMouseY = e.clientY;
+      factionGraphPanStartX = factionGraphPanX;
+      factionGraphPanStartY = factionGraphPanY;
+      document.getElementById('faction-graph-stage')?.classList.add('panning');
+    }
+
+    function renderFactionRelationDeleteSelect(s) {
+      const sel = document.getElementById('fac-rel-delete-select');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = '';
+
+      const rels = s.factionRelations || [];
+      if (!rels.length) {
+        sel.innerHTML = `<option value="">（暫無已建立勢力關係）</option>`;
+        return;
+      }
+
+      rels.forEach(r => {
+        const f1 = getFactionById(r.from);
+        const f2 = getFactionById(r.to);
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = `${f1?.name || '?'} — ${f2?.name || '?'}（${r.label}）`;
+        sel.appendChild(opt);
+      });
+
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function deleteSelectedFactionRelation() {
+      const relId = document.getElementById('fac-rel-delete-select')?.value;
+      if (!relId) { showNotice('請先選擇要刪除嘅勢力關係'); return; }
+      const s = getCurrentSeries();
+      const target = (s.factionRelations || []).find(r => r.id === relId);
+      s.factionRelations = (s.factionRelations || []).filter(r => r.id !== relId);
+      saveState();
+      renderFactionRelationGraph();
+      showNotice(target ? `已刪除勢力關係「${target.label}」` : '已刪除勢力關係');
+    }
+
+    function renderFactionRelationGraph() {
+      const s = getCurrentSeries();
+      ensureFactionGraphCoords(s);
+      const { minX, minY, w, h } = getFactionGraphBounds(s);
+      const gridEl = document.getElementById('faction-graph-infinite-grid');
+      const svg = document.getElementById('faction-relation-svg');
+      if (!gridEl || !svg) return;
+
+      gridEl.style.left = minX + 'px';
+      gridEl.style.top = minY + 'px';
+      gridEl.style.width = w + 'px';
+      gridEl.style.height = h + 'px';
+
+      svg.setAttribute('viewBox', `${minX} ${minY} ${w} ${h}`);
+      svg.setAttribute('width', w);
+      svg.setAttribute('height', h);
+      svg.style.width = w + 'px';
+      svg.style.height = h + 'px';
+
+      applyFactionGraphTransform();
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="fac-arrow-end" viewBox="0 0 10 10" refX="33" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8b5cf6" />
+          </marker>
+          <marker id="fac-arrow-start" viewBox="0 0 10 10" refX="-23" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 9 1.5 L 0 5 L 9 8.5 z" fill="#8b5cf6" />
+          </marker>
+        </defs>
+      `;
+
+      const fromSel = document.getElementById('fac-rel-from');
+      const toSel = document.getElementById('fac-rel-to');
+      const prevFrom = fromSel.value;
+      const prevTo = toSel.value;
+      fromSel.innerHTML = '';
+      toSel.innerHTML = '';
+      (s.factions || []).forEach(f => {
+        fromSel.innerHTML += `<option value="${f.id}">${escapeHtml(f.name)}</option>`;
+        toSel.innerHTML += `<option value="${f.id}">${escapeHtml(f.name)}</option>`;
+      });
+      if (prevFrom) fromSel.value = prevFrom;
+      if (prevTo) toSel.value = prevTo;
+
+      renderFactionRelationDeleteSelect(s);
+
+      const pairGroups = {};
+      (s.factionRelations || []).forEach(rel => {
+        const key = [rel.from, rel.to].sort().join('__');
+        if (!pairGroups[key]) pairGroups[key] = [];
+        pairGroups[key].push(rel);
+      });
+
+      Object.values(pairGroups).forEach(group => {
+        const count = group.length;
+        group.forEach((rel, idx) => {
+          const f1 = getFactionById(rel.from);
+          const f2 = getFactionById(rel.to);
+          if (!f1 || !f2) return;
+
+          const dx = f2.x - f1.x;
+          const dy = f2.y - f1.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+
+          const offsetIndex = idx - (count - 1) / 2;
+          const curveBend = offsetIndex * 38;
+
+          const midX = (f1.x + f2.x) / 2 + nx * curveBend;
+          const midY = (f1.y + f2.y) / 2 + ny * curveBend;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', `M ${f1.x} ${f1.y} Q ${midX} ${midY} ${f2.x} ${f2.y}`);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', '#8b5cf6');
+          path.setAttribute('stroke-width', '2.2');
+          path.setAttribute('marker-end', 'url(#fac-arrow-end)');
+          if (rel.dir === 'both') path.setAttribute('marker-start', 'url(#fac-arrow-start)');
+          svg.appendChild(path);
+
+          const labelX = midX;
+          const labelY = midY + (idx % 2 === 0 ? -21 : 23) + (offsetIndex * 8);
+          const textContent = rel.label;
+          const labelWidth = Math.max(48, textContent.length * 11 + 14);
+
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', labelX - labelWidth / 2);
+          rect.setAttribute('y', labelY - 11);
+          rect.setAttribute('width', labelWidth);
+          rect.setAttribute('height', 22);
+          rect.setAttribute('class', 'edge-label-bg');
+
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', labelX);
+          text.setAttribute('y', labelY);
+          text.setAttribute('class', 'edge-label');
+          text.textContent = textContent;
+
+          svg.appendChild(rect);
+          svg.appendChild(text);
+        });
+      });
+
+      (s.factions || []).forEach(f => {
+        const effColor = f.color || '#7c3aed';
+        const resolvedEmblem = getResolvedFactionEmblemUrl(f);
+        const clipId = `faction-clip-${f.id}`;
+
+        const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+        clipPath.setAttribute('id', clipId);
+        const clipCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        clipCircle.setAttribute('r', '26');
+        clipPath.appendChild(clipCircle);
+        svg.appendChild(clipPath);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'node-group');
+        g.setAttribute('transform', `translate(${f.x}, ${f.y})`);
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', '28');
+        circle.setAttribute('fill', resolvedEmblem ? 'var(--bg-card)' : effColor);
+        circle.setAttribute('class', 'node-circle');
+        g.appendChild(circle);
+
+        if (resolvedEmblem) {
+          const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+          imgEl.setAttribute('href', resolvedEmblem);
+          imgEl.setAttribute('x', '-24');
+          imgEl.setAttribute('y', '-24');
+          imgEl.setAttribute('width', '48');
+          imgEl.setAttribute('height', '48');
+          imgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+          imgEl.setAttribute('clip-path', `url(#${clipId})`);
+          g.appendChild(imgEl);
+        } else {
+          const initial = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          initial.setAttribute('y', '6');
+          initial.setAttribute('class', 'node-label');
+          initial.setAttribute('fill', '#ffffff');
+          initial.setAttribute('font-size', '16px');
+          initial.textContent = getDisplayGlyph(f.name);
+          g.appendChild(initial);
+        }
+
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('y', '45');
+        label.setAttribute('class', 'node-label');
+        label.textContent = f.name;
+        g.appendChild(label);
+
+        g.onmousedown = (e) => {
+          e.stopPropagation();
+          draggingFactionNode = f;
+          lastFactionNodeMouseX = e.clientX;
+          lastFactionNodeMouseY = e.clientY;
+          factionNodeDragTotalDist = 0;
+        };
+        g.onmouseup = () => {
+          if (factionNodeDragTotalDist < 5) openFactionDrawer(f.id);
+        };
+
+        svg.appendChild(g);
+      });
+    }
+
+    function addFactionRelation() {
+      const from = document.getElementById('fac-rel-from')?.value;
+      const to = document.getElementById('fac-rel-to')?.value;
+      const dir = document.getElementById('fac-rel-dir')?.value || 'one';
+      const label = (document.getElementById('fac-rel-label')?.value || '').trim();
+      if (!from || !to || from === to) { showNotice('請選擇兩個唔同勢力'); return; }
+      if (!label) { showNotice('請輸入勢力關係名稱'); return; }
+
+      const s = getCurrentSeries();
+      if (!Array.isArray(s.factionRelations)) s.factionRelations = [];
+      s.factionRelations.push({ id: 'frel_' + Date.now(), from, to, dir, label });
+      document.getElementById('fac-rel-label').value = '';
+      saveState();
+      renderFactionRelationGraph();
+    }
+
+    function openFactionDrawer(factionId) {
+      const s = getCurrentSeries();
+      const f = getFactionById(factionId);
+      if (!f) return;
+
+      const effColor = f.color || '#7c3aed';
+      const resolvedEmblem = getResolvedFactionEmblemUrl(f);
+      const members = getFactionMembersList(f.id);
+      const leaderChar = f.leaderCharId ? s.characters.find(c => c.id === f.leaderCharId) : null;
+      const leaderDisplay = leaderChar ? leaderChar.name : (f.leader || '');
+
+      const emblemHeaderBlock = resolvedEmblem
+        ? `<div style="width:100%; height:130px; border-radius:8px; background:var(--bg-card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; padding:12px;"><img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="max-width:100%; max-height:100%; object-fit:contain;" /></div>`
+        : '';
+
+      const avatarInner = resolvedEmblem
+        ? `<img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="object-fit:contain; background:var(--bg-card);" />`
+        : `<span>${escapeHtml(getDisplayGlyph(f.name))}</span>`;
+
+      const metaBlock = [
+        leaderDisplay ? `<div class="compact-field-line" style="background:var(--bg-card); padding:7px 9px; border-radius:6px;"><span class="compact-field-label">首領:</span><span>${escapeHtml(leaderDisplay)}</span></div>` : '',
+        f.headquarters ? `<div class="compact-field-line" style="background:var(--bg-card); padding:7px 9px; border-radius:6px;"><span class="compact-field-label">總部據點:</span><span>${escapeHtml(f.headquarters)}</span></div>` : '',
+        f.territory ? `<div class="compact-field-line" style="background:var(--bg-card); padding:7px 9px; border-radius:6px;"><span class="compact-field-label">勢力範圍:</span><span>${escapeHtml(f.territory)}</span></div>` : '',
+        f.creed ? `<div class="compact-field-line" style="background:var(--bg-card); padding:7px 9px; border-radius:6px;"><span class="compact-field-label">核心理念:</span><span>${escapeHtml(f.creed)}</span></div>` : '',
+        `<div class="compact-field-line" style="background:var(--bg-card); padding:7px 9px; border-radius:6px;"><span class="compact-field-label">背景:</span><span>${escapeHtml(f.background || '未填寫')}</span></div>`
+      ].join('');
+
+      const fieldsBlock = (f.fields || []).map(item => `
+        <div class="compact-field-line" style="background:var(--bg-card); padding:7px 9px; border-radius:6px;">
+          <span class="compact-field-label">${escapeHtml(item.label || '欄位')}:</span><span>${escapeHtml(item.value || '無')}</span>
+        </div>
+      `).join('');
+
+      const related = (s.factionRelations || [])
+        .filter(r => r.from === factionId || r.to === factionId)
+        .map(r => {
+          const isFrom = r.from === factionId;
+          const other = getFactionById(isFrom ? r.to : r.from);
+          const arrowText = r.dir === 'both' ? '↔ 雙向' : (isFrom ? '→ 單向指向' : '← 單向來自');
+          return `• ${arrowText} <strong>${escapeHtml(other?.name || '')}</strong>：${escapeHtml(r.label)}`;
+        }).join('<br>') || '暫無建立勢力關係線';
+
+      const membersText = members.length
+        ? members.map(m => escapeHtml(m.name)).join('、')
+        : '暫無成員';
+
+      const drawer = document.getElementById('faction-drawer');
+      document.getElementById('faction-drawer-body').innerHTML = `
+        ${emblemHeaderBlock}
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="avatar-box" style="background:${resolvedEmblem ? 'var(--bg-card)' : effColor}">${avatarInner}</div>
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:1.1rem; font-weight:700; word-break:break-word;">${escapeHtml(f.name)}</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">成員共 ${members.length} 人</div>
+          </div>
+        </div>
+        ${metaBlock}
+        ${fieldsBlock}
+        <div style="background:var(--bg-card); padding:8px 10px; border-radius:6px; font-size:0.82rem; line-height:1.5; word-break:break-word;">
+          <strong>旗下成員：</strong>${membersText}
+        </div>
+        <div style="background:var(--bg-card); padding:8px 10px; border-radius:6px; font-size:0.82rem; line-height:1.5; word-break:break-word;">
+          <strong>勢力外交網：</strong><br>${related}
+        </div>
+        <button class="btn-small-accent" style="padding:7px;" onclick="openFactionFormForEdit('${f.id}')">✎ 喺勢力檔案編輯</button>
+      `;
+      drawer.classList.add('open');
+    }
+
+    function closeFactionDrawer() {
+      document.getElementById('faction-drawer')?.classList.remove('open');
+    }
+
     // --- 系列時間線 ---
     function parseDateSortKey(dateStr) {
       const raw = String(dateStr || '').trim();
@@ -6806,6 +7461,12 @@
         applyGraphTransform();
       }
 
+      if (isPanningFactionGraph) {
+        factionGraphPanX = factionGraphPanStartX + (e.clientX - factionGraphPanStartMouseX);
+        factionGraphPanY = factionGraphPanStartY + (e.clientY - factionGraphPanStartMouseY);
+        applyFactionGraphTransform();
+      }
+
       if (draggingNode) {
         const deltaX = (e.clientX - lastNodeMouseX) / graphScale;
         const deltaY = (e.clientY - lastNodeMouseY) / graphScale;
@@ -6815,6 +7476,17 @@
         draggingNode.x = Math.round(draggingNode.x + deltaX);
         draggingNode.y = Math.round(draggingNode.y + deltaY);
         renderRelationGraph();
+      }
+
+      if (draggingFactionNode) {
+        const deltaX = (e.clientX - lastFactionNodeMouseX) / factionGraphScale;
+        const deltaY = (e.clientY - lastFactionNodeMouseY) / factionGraphScale;
+        lastFactionNodeMouseX = e.clientX;
+        lastFactionNodeMouseY = e.clientY;
+        factionNodeDragTotalDist += Math.hypot(e.movementX || 0, e.movementY || 0);
+        draggingFactionNode.x = Math.round(draggingFactionNode.x + deltaX);
+        draggingFactionNode.y = Math.round(draggingFactionNode.y + deltaY);
+        renderFactionRelationGraph();
       }
 
       if (resizingBlock) {
@@ -6898,10 +7570,19 @@
         isPanningGraph = false;
         document.getElementById('graph-stage').classList.remove('panning');
       }
+      if (isPanningFactionGraph) {
+        isPanningFactionGraph = false;
+        document.getElementById('faction-graph-stage')?.classList.remove('panning');
+      }
       if (draggingNode) {
         draggingNode = null;
         saveState();
         renderRelationGraph();
+      }
+      if (draggingFactionNode) {
+        draggingFactionNode = null;
+        saveState();
+        renderFactionRelationGraph();
       }
       if (resizingBlock) {
         resizingBlock = null;
@@ -7421,6 +8102,7 @@
       loadChapterEditor();
       renderCharactersSection();
       renderRelationGraph();
+      renderFactionRelationGraph();
       renderTimeline();
       renderMap();
     }
