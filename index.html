@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界觀小說創作台 v16</title>
+  <title>世界觀小說創作台</title>
   <!-- 引入 Supabase 官方 JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -1021,18 +1021,23 @@
       padding: 4px;
     }
     .faction-emblem-circle.has-uploaded-square {
-      flex: 1 !important;
+      flex: 0 0 auto !important;
       width: 100% !important;
+      flex: 1 1 auto !important;
       height: auto !important;
-      min-height: 0 !important;
+      min-height: 0;
+      aspect-ratio: auto;
       margin: 0 !important;
-      padding: 4px !important;
+      padding: 14px !important;
       border-radius: 10px;
       border: 1px solid rgba(128, 128, 128, 0.22) !important;
       background: rgba(128, 128, 128, 0.06) !important;
       box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.05) !important;
       overflow: hidden;
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: grab;
       user-select: none;
     }
@@ -1040,11 +1045,16 @@
       cursor: grabbing;
     }
     .faction-emblem-circle.has-uploaded-square img {
-      width: 100% !important;
-      height: 100% !important;
-      border-radius: 7px;
+      width: 148px !important;
+      height: 148px !important;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
       object-fit: cover !important;
-      filter: none !important;
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      filter: none;
       pointer-events: none;
       user-select: none;
     }
@@ -1637,12 +1647,12 @@
   <section class="landing-screen" id="landing-screen">
     <div class="landing-card">
       <div class="landing-top-bar">
-        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO v16</span>
+        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO v0.0.1</span>
         <button class="icon-btn" id="theme-toggle-landing" onclick="toggleDarkMode()">🌙 切換夜間模式</button>
       </div>
 
       <div>
-        <h1 class="landing-title">世界觀小說創作台</h1>
+        <h1 class="landing-title" id="landing-app-title">世界觀小說創作台</h1>
         <p class="landing-sub">
           支援大容量本機 IndexedDB（突破 5MB 限制）、多用戶雲端帳號跨手機／電腦即時同步、圖片自動壓縮上傳 Supabase 雲端儲存。
         </p>
@@ -1694,8 +1704,9 @@
     <aside class="sidebar" id="main-sidebar">
       <div class="sidebar-resizer-handle" title="拖曳調整左側欄寬度" onmousedown="startLeftSidebarResize(event)"></div>
       <div class="brand">
-        <span>世界觀創作台</span>
+        <span id="sidebar-app-title">世界觀創作台</span>
         <div class="brand-controls">
+          <span class="save-badge" id="version-badge">v0.0.1</span>
           <button class="icon-btn" title="返回首頁" onclick="backToLanding()">🏠</button>
           <button class="icon-btn" id="theme-toggle-sidebar" title="切換淺米色／夜間模式" onclick="toggleDarkMode()">🌙</button>
           <span class="save-badge" id="save-badge">已儲存</span>
@@ -2094,14 +2105,13 @@
                         <div id="faction-books-checkboxes" class="book-checkbox-list" style="width:100%;"></div>
                       </div>
                     </div>
-
-                    <div class="char-aligned-row" style="align-items:flex-start;">
-                      <label class="char-aligned-label" for="faction-bg-input" style="padding-top:6px;">背景簡介：</label>
-                      <div class="char-aligned-control" style="flex:1;">
-                        <textarea id="faction-bg-input" rows="3" placeholder="輸入勢力起源、歷史沿革與現況..." style="width:100%; height:78px; resize:none; line-height:1.45;"></textarea>
-                      </div>
-                    </div>
                   </div>
+                </div>
+
+                <!-- 背景簡介（所屬成員上方） -->
+                <div style="display:flex; flex-direction:column; gap:6px; padding-top:6px;">
+                  <strong style="font-size:0.9rem; color:var(--accent);">背景簡介</strong>
+                  <textarea id="faction-bg-input" rows="3" placeholder="輸入勢力起源、歷史沿革與現況..." style="width:100%; height:78px; resize:none; line-height:1.45;"></textarea>
                 </div>
 
                 <!-- 所屬成員：職位指派 + 存活狀態分類 -->
@@ -2462,8 +2472,21 @@
 
   <script>
     // =========================================================================
-    // 0. Supabase 雲端連線設定
+    // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
+    const APP_VERSION = "v0.0.1";
+
+    function applyAppVersionBranding() {
+      const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
+      document.title = fullTitle;
+      const landingTitleEl = document.getElementById('landing-app-title');
+      if (landingTitleEl) landingTitleEl.textContent = fullTitle;
+      const sidebarTitleEl = document.getElementById('sidebar-app-title');
+      if (sidebarTitleEl) sidebarTitleEl.textContent = `世界觀創作台 ${APP_VERSION}`;
+      const versionBadgeEl = document.getElementById('version-badge');
+      if (versionBadgeEl) versionBadgeEl.textContent = APP_VERSION;
+    }
+
     const SUPABASE_URL = 'https://ekrlygtyxkhwmlcibfmy.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcmx5Z3R5eGtod21sY2liZm15Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU3MTE0ODksImV4cCI6MjA5MTI4NzQ4OX0.8P67e36R57W-9zU00t44rK2bW1C1-hD0l9c3vA5uY1I';
     const STORAGE_BUCKET = 'studio-media';
@@ -2481,15 +2504,16 @@
     // =========================================================================
     // 1. 大容量本機 IndexedDB + 圖片自動壓縮上傳 Supabase Storage
     // =========================================================================
-    const STORAGE_KEY = 'world_novel_studio_v16';
+    const STORAGE_KEY = 'world_novel_studio_v0_0_1';
     const LEGACY_KEYS = [
+      'world_novel_studio_v16',
       'world_novel_studio_v15', 'world_novel_studio_v14', 'world_novel_studio_v13',
       'world_novel_studio_v12', 'world_novel_studio_v11', 'world_novel_studio_v10',
       'world_novel_studio_v9', 'world_novel_studio_v8', 'world_novel_studio_v7',
       'world_novel_studio_v6', 'world_novel_studio_v5', 'world_novel_studio_v4',
       'world_novel_studio_v3', 'world_novel_studio_v2', 'world_novel_studio_v1'
     ];
-    const IDB_NAME = 'WorldNovelStudioDB_v16';
+    const IDB_NAME = 'WorldNovelStudioDB_v0_0_1';
     const IDB_STORE = 'studio_state';
     const IDB_KEY = 'main_state';
 
@@ -4559,7 +4583,7 @@
       if (emblemUrl) {
         circleEl.classList.add('has-custom-emblem');
         circleEl.classList.toggle('has-uploaded-square', isUploadedSquare);
-        circleEl.style.background = 'transparent';
+        circleEl.style.background = '';
         circleEl.title = isUploadedSquare ? '按住拖曳調整正方形圖徽顯示位置' : '';
         if (isUploadedSquare) {
           circleEl.innerHTML = `<img src="${escapeAttr(emblemUrl)}" alt="${escapeAttr(nameVal || '勢力圖徽')}" style="object-fit:cover; object-position:${posX}% ${posY}%;" onerror="this.parentElement.classList.remove('has-custom-emblem','has-uploaded-square'); this.parentElement.style.background='${escapeJs(colorVal)}'; this.parentElement.textContent='${escapeJs(glyph)}'" /><span class="char-banner-drag-hint">✥ 拖曳調位</span>`;
@@ -8546,6 +8570,7 @@
     }
 
     function refreshAll() {
+      applyAppVersionBranding();
       applySavedColumnWidths();
       renderSeriesSelector();
       renderFactionsPage();
@@ -8558,11 +8583,10 @@
       renderMap();
     }
 
-    // =========================================================================
-    // 5. 啟動初始化：先載入 IndexedDB 大容量紀錄，再恢復 Supabase 登入狀態
-    // =========================================================================
     async function bootstrapApp() {
       applyTheme();
+      applyAppVersionBranding();
+      applySavedColumnWidths();
       syncScreenVisibility();
       refreshAll();
 
@@ -8570,6 +8594,8 @@
       if (savedInIDB && Array.isArray(savedInIDB.series) && savedInIDB.series.length > 0) {
         state = savedInIDB;
         applyTheme();
+        applyAppVersionBranding();
+        applySavedColumnWidths();
         syncScreenVisibility();
         refreshAll();
       } else {
@@ -8577,6 +8603,11 @@
       }
 
       if (supabaseClient) {
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          currentCloudUser = session?.user || null;
+          updateCloudAuthUI();
+        });
+
         const { data } = await supabaseClient.auth.getSession();
         if (data?.session?.user) {
           currentCloudUser = data.session.user;
@@ -8585,10 +8616,14 @@
         } else {
           updateCloudAuthUI();
         }
+      } else {
+        updateCloudAuthUI();
       }
     }
 
-    bootstrapApp();
+    window.addEventListener('DOMContentLoaded', () => {
+      bootstrapApp();
+    });
   </script>
 </body>
 </html>
