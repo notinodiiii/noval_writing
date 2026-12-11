@@ -68,7 +68,76 @@
       font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
 
-    /* 首頁畫面 */
+    /* 強制全螢幕登入遮罩畫面 */
+    .auth-gate-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(124, 58, 237, 0.11), transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(180, 130, 70, 0.16), transparent 50%),
+        var(--bg-main);
+      overflow-y: auto;
+    }
+    .auth-gate-screen.hidden { display: none !important; }
+
+    .auth-gate-card {
+      max-width: 440px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .auth-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .auth-field-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .auth-gate-input {
+      width: 100%;
+      padding: 10px 12px !important;
+      font-size: 0.94rem !important;
+      border-radius: 9px !important;
+    }
+
+    .auth-gate-msg {
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(124, 58, 237, 0.12);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      line-height: 1.45;
+      display: none;
+    }
+    .auth-gate-msg.show { display: block; }
+    .auth-gate-msg.error {
+      background: rgba(220, 38, 38, 0.12);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* 首頁畫面（登入後顯示） */
     .landing-screen {
       width: 100vw;
       height: 100vh;
@@ -83,7 +152,7 @@
         var(--bg-main);
       overflow-y: auto;
     }
-    .landing-screen.hidden { display: none; }
+    .landing-screen.hidden { display: none !important; }
 
     .landing-card {
       max-width: 760px;
@@ -125,6 +194,7 @@
       cursor: pointer;
     }
     .btn-primary-lg:hover { background: var(--accent-hover); }
+    .btn-primary-lg:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* 雲端帳號面板 */
     .cloud-box {
@@ -155,7 +225,7 @@
       color: var(--success);
     }
 
-    /* 主工作台 Layout */
+    /* 主工作台 Layout（預設隱藏，登入驗證通過後才會加上 .active） */
     .app-shell { display: none; width: 100vw; height: 100vh; overflow: hidden; }
     .app-shell.active { display: flex; }
 
@@ -1640,8 +1710,44 @@
 </head>
 <body>
 
-  <!-- 獨立首頁 -->
-  <section class="landing-screen" id="landing-screen">
+  <!-- 全螢幕強制登入／註冊遮罩（未登入前唯一顯示畫面） -->
+  <section class="auth-gate-screen" id="auth-gate-screen">
+    <div class="auth-gate-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span style="font-size:0.8rem; font-weight:800; color:var(--accent);">🔒 帳號驗證 • v0.0.2</span>
+        <button type="button" class="icon-btn" id="theme-toggle-gate" onclick="toggleDarkMode()">🌙 切換夜間模式</button>
+      </div>
+
+      <div>
+        <h1 id="gate-app-title" style="font-size:1.55rem; font-weight:800; letter-spacing:0.4px;">世界觀小說創作台</h1>
+        <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.55; margin-top:4px;">
+          本創作台採用雲端帳號保護機制，請先登入或註冊新帳號以同步並管理您的系列設定、角色卡庫與小說手稿。
+        </p>
+      </div>
+
+      <form onsubmit="event.preventDefault(); handleCloudLogin('gate');" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="auth-field-group">
+          <label class="auth-field-label" for="gate-auth-email">電子郵件（Email）</label>
+          <input type="email" id="gate-auth-email" class="auth-gate-input" placeholder="name@example.com" required autocomplete="email" />
+        </div>
+
+        <div class="auth-field-group">
+          <label class="auth-field-label" for="gate-auth-pass">登入密碼（至少 6 位字元）</label>
+          <input type="password" id="gate-auth-pass" class="auth-gate-input" placeholder="請輸入密碼..." required autocomplete="current-password" />
+        </div>
+
+        <div id="gate-auth-msg" class="auth-gate-msg"></div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+          <button type="submit" id="btn-gate-login" class="btn-primary-lg" style="width:100%;">🔑 登入並載入雲端創作台</button>
+          <button type="button" id="btn-gate-signup" class="icon-btn" style="width:100%; padding:10px; font-size:0.88rem; font-weight:700;" onclick="handleCloudSignUp('gate')">✨ 註冊新帳號</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 登入後首頁總覽 -->
+  <section class="landing-screen hidden" id="landing-screen">
     <div class="landing-card">
       <div class="landing-top-bar">
         <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO v0.0.2</span>
@@ -1655,21 +1761,14 @@
         </p>
       </div>
 
-      <!-- 首頁雲端同步與登入區塊 -->
+      <!-- 首頁雲端同步與帳號管理區塊 -->
       <div class="cloud-box" id="landing-cloud-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <strong>☁️ 跨裝置雲端同步（手機 / 電腦共用）</strong>
-          <span class="cloud-status-pill" id="landing-cloud-pill">本機大容量模式</span>
+          <span class="cloud-status-pill online" id="landing-cloud-pill">🟢 雲端即時同步中</span>
         </div>
 
-        <div id="landing-auth-logged-out" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <input type="email" id="landing-auth-email" placeholder="輸入 Email..." style="flex:1; min-width:160px;" />
-          <input type="password" id="landing-auth-pass" placeholder="密碼（至少 6 位）" style="width:150px;" />
-          <button class="btn-small-accent" onclick="handleCloudLogin('landing')">登入</button>
-          <button class="icon-btn" onclick="handleCloudSignUp('landing')">註冊新帳號</button>
-        </div>
-
-        <div id="landing-auth-logged-in" style="display:none; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div id="landing-auth-logged-in" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <span>已登入：<strong id="landing-user-email"></strong></span>
           <div style="display:flex; gap:6px;">
             <button class="icon-btn" onclick="manualCloudPull()">⬇️ 從雲端拉取最新</button>
@@ -1688,7 +1787,7 @@
       <div class="landing-stats-grid" id="landing-stats-grid"></div>
 
       <div class="landing-actions">
-        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB • 登入後手機與電腦自動同步</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">已驗證雲端帳號 • 手機與電腦變更自動同步</span>
         <button class="btn-primary-lg" onclick="enterWorkspace()">🚀 進入創作工作台</button>
       </div>
     </div>
@@ -1706,7 +1805,7 @@
           <span class="save-badge" id="version-badge">v0.0.2</span>
           <button class="icon-btn" title="返回首頁" onclick="backToLanding()">🏠</button>
           <button class="icon-btn" id="theme-toggle-sidebar" title="切換淺米色／夜間模式" onclick="toggleDarkMode()">🌙</button>
-          <span class="save-badge" id="save-badge">已儲存</span>
+          <span class="save-badge" id="save-badge">☁️ 已同步</span>
         </div>
       </div>
 
@@ -1716,21 +1815,10 @@
       <div class="series-box" style="padding:7px 9px;">
         <div class="series-label">
           <span>☁️ 雲端同步</span>
-          <span class="cloud-status-pill" id="sidebar-cloud-pill" style="font-size:0.68rem;">本機模式</span>
+          <span class="cloud-status-pill online" id="sidebar-cloud-pill" style="font-size:0.68rem;">🟢 已連線</span>
         </div>
 
-        <div id="sidebar-auth-logged-out" style="display:flex; flex-direction:column; gap:5px;">
-          <div style="display:flex; gap:4px;">
-            <input type="email" id="sidebar-auth-email" placeholder="Email" style="width:52%; font-size:0.76rem; padding:4px 6px;" />
-            <input type="password" id="sidebar-auth-pass" placeholder="密碼" style="width:48%; font-size:0.76rem; padding:4px 6px;" />
-          </div>
-          <div style="display:flex; gap:5px;">
-            <button class="btn-small-accent" style="flex:1; font-size:0.74rem; padding:4px;" onclick="handleCloudLogin('sidebar')">登入同步</button>
-            <button class="icon-btn" style="flex:1; font-size:0.74rem; padding:4px;" onclick="handleCloudSignUp('sidebar')">註冊</button>
-          </div>
-        </div>
-
-        <div id="sidebar-auth-logged-in" style="display:none; flex-direction:column; gap:5px;">
+        <div id="sidebar-auth-logged-in" style="display:flex; flex-direction:column; gap:5px;">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.74rem;">
             <span id="sidebar-user-email" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:185px;"></span>
             <button class="icon-btn danger" style="padding:2px 6px; font-size:0.7rem;" onclick="handleCloudLogout()">登出</button>
@@ -2476,6 +2564,8 @@
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
       document.title = fullTitle;
+      const gateTitleEl = document.getElementById('gate-app-title');
+      if (gateTitleEl) gateTitleEl.textContent = fullTitle;
       const landingTitleEl = document.getElementById('landing-app-title');
       if (landingTitleEl) landingTitleEl.textContent = fullTitle;
       const sidebarTitleEl = document.getElementById('sidebar-app-title');
@@ -2489,11 +2579,17 @@
     const STORAGE_BUCKET = 'studio-media';
     const SIGNED_URL_TTL_SECONDS = 3600 * 24 * 7;
 
-    const supabaseClient = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+    let supabaseClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function' && SUPABASE_URL && SUPABASE_ANON_KEY) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (initErr) {
+      console.error('Supabase 初始化失敗：', initErr);
+    }
 
     let currentCloudUser = null;
+    let isCloudDataLoaded = false;
     let cloudSyncTimer = null;
     let isSyncingCloud = false;
     const signedMediaUrlCache = new Map();
@@ -2707,41 +2803,40 @@
     }
 
     async function uploadCompressedMedia(file, folderTag = 'misc', maxWidth = 1200) {
+      if (!currentCloudUser || !supabaseClient) {
+        throw new Error('請先登入帳號後再上傳圖片');
+      }
       const compressedBlob = await compressImageToBlob(file, maxWidth, 0.82);
 
-      if (supabaseClient && currentCloudUser) {
-        const filePath = `${currentCloudUser.id}/${folderTag}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.webp`;
-        const { error: uploadError } = await supabaseClient.storage
-          .from(STORAGE_BUCKET)
-          .upload(filePath, compressedBlob, {
-            contentType: 'image/webp',
-            upsert: true
-          });
+      const filePath = `${currentCloudUser.id}/${folderTag}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.webp`;
+      const { error: uploadError } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, compressedBlob, {
+          contentType: 'image/webp',
+          upsert: true
+        });
 
-        if (uploadError) {
-          throw uploadError;
-        }
-
-        const { data: signData, error: signError } = await supabaseClient.storage
-          .from(STORAGE_BUCKET)
-          .createSignedUrl(filePath, SIGNED_URL_TTL_SECONDS);
-
-        if (!signError && signData?.signedUrl) {
-          signedMediaUrlCache.set(filePath, {
-            signedUrl: signData.signedUrl,
-            expiresAt: Date.now() + SIGNED_URL_TTL_SECONDS * 1000
-          });
-          return signData.signedUrl;
-        }
-
-        const { data: pubData } = supabaseClient.storage
-          .from(STORAGE_BUCKET)
-          .getPublicUrl(filePath);
-
-        return pubData.publicUrl;
+      if (uploadError) {
+        throw uploadError;
       }
 
-      return await blobToDataURL(compressedBlob);
+      const { data: signData, error: signError } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .createSignedUrl(filePath, SIGNED_URL_TTL_SECONDS);
+
+      if (!signError && signData?.signedUrl) {
+        signedMediaUrlCache.set(filePath, {
+          signedUrl: signData.signedUrl,
+          expiresAt: Date.now() + SIGNED_URL_TTL_SECONDS * 1000
+        });
+        return signData.signedUrl;
+      }
+
+      const { data: pubData } = supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filePath);
+
+      return pubData.publicUrl;
     }
 
     // =========================================================================
@@ -2894,24 +2989,16 @@
     // =========================================================================
     // 3. 全域互動狀態與核心資料存取函式
     // =========================================================================
-    function loadLegacyLocalStorageSnapshot() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.series) && parsed.series.length > 0) return parsed;
-        }
-        for (const k of LEGACY_KEYS) {
-          const oldRaw = localStorage.getItem(k);
-          if (oldRaw) {
-            const parsedOld = JSON.parse(oldRaw);
-            if (parsedOld && Array.isArray(parsedOld.series) && parsedOld.series.length > 0) return parsedOld;
-          }
-        }
-      } catch (e) {
-        console.warn('讀取舊 localStorage 快取失敗：', e);
-      }
-      return null;
+    function createEmptyLockedState(preserveDarkMode = false) {
+      return {
+        darkMode: Boolean(preserveDarkMode),
+        onLanding: true,
+        activeSeriesId: '',
+        activeBookId: null,
+        activeChapterId: null,
+        columnWidths: {},
+        series: []
+      };
     }
 
     function migrateFactionPositions(dataObj) {
@@ -2950,7 +3037,7 @@
       return charObj ? charObj.name : '';
     }
 
-    let state = JSON.parse(JSON.stringify(defaultData));
+    let state = createEmptyLockedState(false);
     let editorSelectedCharId = null;
     let activeCharStanceFilter = 'ALL';
     let editingTimelineId = null;
@@ -3036,7 +3123,7 @@
     let emblemDragMoved = false;
 
     // =========================================================================
-    // 3.1 基礎 UI 切換、儲存、雲端同步與通用輔助函式
+    // 3.1 強制驗證閘門、基礎 UI 切換、儲存與雲端同步
     // =========================================================================
     let noticeTimer = null;
     function showNotice(msg) {
@@ -3053,8 +3140,10 @@
     function applyTheme() {
       const isDark = Boolean(state.darkMode);
       document.body.classList.toggle('dark-mode', isDark);
+      const btnGate = document.getElementById('theme-toggle-gate');
       const btnLanding = document.getElementById('theme-toggle-landing');
       const btnSidebar = document.getElementById('theme-toggle-sidebar');
+      if (btnGate) btnGate.textContent = isDark ? '☀️ 切換淺米色模式' : '🌙 切換夜間模式';
       if (btnLanding) btnLanding.textContent = isDark ? '☀️ 切換淺米色模式' : '🌙 切換夜間模式';
       if (btnSidebar) btnSidebar.textContent = isDark ? '☀️' : '🌙';
     }
@@ -3062,18 +3151,36 @@
     function toggleDarkMode() {
       state.darkMode = !state.darkMode;
       applyTheme();
-      saveState();
+      if (currentCloudUser && isCloudDataLoaded) {
+        saveState();
+      }
     }
 
     function syncScreenVisibility() {
+      const gateScreen = document.getElementById('auth-gate-screen');
       const landing = document.getElementById('landing-screen');
       const shell = document.getElementById('app-shell');
+
+      const isAuthenticatedReady = Boolean(currentCloudUser && isCloudDataLoaded);
+
+      if (!isAuthenticatedReady) {
+        if (gateScreen) gateScreen.classList.remove('hidden');
+        if (landing) landing.classList.add('hidden');
+        if (shell) shell.classList.remove('active');
+        return;
+      }
+
+      if (gateScreen) gateScreen.classList.add('hidden');
       const onLanding = Boolean(state.onLanding);
       if (landing) landing.classList.toggle('hidden', !onLanding);
       if (shell) shell.classList.toggle('active', onLanding === false);
     }
 
     function enterWorkspace() {
+      if (!currentCloudUser || !isCloudDataLoaded) {
+        syncScreenVisibility();
+        return;
+      }
       state.onLanding = false;
       syncScreenVisibility();
       saveState();
@@ -3081,6 +3188,10 @@
     }
 
     function backToLanding() {
+      if (!currentCloudUser || !isCloudDataLoaded) {
+        syncScreenVisibility();
+        return;
+      }
       state.onLanding = true;
       syncScreenVisibility();
       saveState();
@@ -3088,6 +3199,7 @@
     }
 
     function switchView(viewName) {
+      if (!currentCloudUser || !isCloudDataLoaded) return;
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === viewName);
       });
@@ -3105,6 +3217,7 @@
     }
 
     function renderLanding() {
+      if (!currentCloudUser || !isCloudDataLoaded) return;
       const s = getCurrentSeries();
       const sel = document.getElementById('landing-series-select');
       if (sel) {
@@ -3329,12 +3442,13 @@
     }
 
     function saveState() {
+      if (!currentCloudUser || !isCloudDataLoaded) return;
       state.updatedAt = Date.now();
       idbSetState(state);
 
       const badge = document.getElementById('save-badge');
       if (badge) {
-        badge.textContent = currentCloudUser ? '同步中...' : '已儲存';
+        badge.textContent = '同步中...';
       }
 
       if (supabaseClient && currentCloudUser) {
@@ -3345,6 +3459,19 @@
       }
     }
 
+    function setGateBusy(busy, buttonLabel = '') {
+      const loginBtn = document.getElementById('btn-gate-login');
+      const signupBtn = document.getElementById('btn-gate-signup');
+      if (loginBtn) {
+        loginBtn.disabled = busy;
+        if (buttonLabel) loginBtn.textContent = buttonLabel;
+        else if (!busy) loginBtn.textContent = '🔑 登入並載入雲端創作台';
+      }
+      if (signupBtn) {
+        signupBtn.disabled = busy;
+      }
+    }
+
     function updateCloudAuthUI() {
       const isOnline = Boolean(currentCloudUser);
       const email = currentCloudUser?.email || '';
@@ -3352,103 +3479,192 @@
       const landingPill = document.getElementById('landing-cloud-pill');
       const sidebarPill = document.getElementById('sidebar-cloud-pill');
       if (landingPill) {
-        landingPill.textContent = isOnline ? '🟢 雲端即時同步中' : '本機大容量模式';
+        landingPill.textContent = isOnline ? '🟢 雲端即時同步中' : '未登入';
         landingPill.classList.toggle('online', isOnline);
       }
       if (sidebarPill) {
-        sidebarPill.textContent = isOnline ? '🟢 已連線' : '本機模式';
+        sidebarPill.textContent = isOnline ? '🟢 已連線' : '未登入';
         sidebarPill.classList.toggle('online', isOnline);
       }
 
-      const lOut = document.getElementById('landing-auth-logged-out');
-      const lIn = document.getElementById('landing-auth-logged-in');
       const lUser = document.getElementById('landing-user-email');
-      if (lOut) lOut.style.display = isOnline ? 'none' : 'flex';
-      if (lIn) lIn.style.display = isOnline ? 'flex' : 'none';
       if (lUser) lUser.textContent = email;
 
-      const sOut = document.getElementById('sidebar-auth-logged-out');
-      const sIn = document.getElementById('sidebar-auth-logged-in');
       const sUser = document.getElementById('sidebar-user-email');
-      if (sOut) sOut.style.display = isOnline ? 'none' : 'flex';
-      if (sIn) sIn.style.display = isOnline ? 'flex' : 'none';
       if (sUser) sUser.textContent = email;
     }
 
-    function showAuthMsg(source, msg) {
+    function showAuthMsg(source, msg, isError = false) {
+      if (source === 'gate') {
+        const gateMsg = document.getElementById('gate-auth-msg');
+        if (gateMsg) {
+          gateMsg.textContent = msg;
+          gateMsg.classList.toggle('error', isError);
+          gateMsg.classList.toggle('show', Boolean(msg));
+        }
+        return;
+      }
       if (source === 'landing') {
         const el = document.getElementById('landing-auth-msg');
         if (el) {
           el.textContent = msg;
-          el.style.display = 'block';
+          el.style.display = msg ? 'block' : 'none';
         }
       }
-      showNotice(msg);
+      if (msg) showNotice(msg);
     }
 
-    async function handleCloudLogin(source) {
+    async function handleCloudLogin(source = 'gate') {
       if (!supabaseClient) {
-        showAuthMsg(source, '尚未載入 Supabase SDK');
+        showAuthMsg(source, '尚未載入 Supabase SDK，請檢查網路連線', true);
         return;
       }
       const email = document.getElementById(`${source}-auth-email`)?.value.trim() || '';
       const password = document.getElementById(`${source}-auth-pass`)?.value || '';
       if (!email || !password) {
-        showAuthMsg(source, '請輸入 Email 同密碼');
+        showAuthMsg(source, '請輸入電子郵件同密碼', true);
         return;
       }
-      showAuthMsg(source, '⏳ 正在登入雲端帳號...');
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        showAuthMsg(source, `登入失敗：${error.message}`);
-        return;
+
+      setGateBusy(true, '⏳ 正在驗證帳號與讀取雲端資料...');
+      showAuthMsg(source, '⏳ 正在登入並連線至雲端資料庫...', false);
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          setGateBusy(false);
+          showAuthMsg(source, `登入失敗：${error.message}`, true);
+          return;
+        }
+        currentCloudUser = data.user;
+        updateCloudAuthUI();
+        showAuthMsg(source, '✅ 驗證成功，正在讀取雲端創作資料...', false);
+        await syncOnLogin();
+        setGateBusy(false);
+        showAuthMsg('gate', '', false);
+      } catch (err) {
+        setGateBusy(false);
+        showAuthMsg(source, `登入發生異常：${err?.message || '請稍後再試'}`, true);
       }
-      currentCloudUser = data.user;
-      updateCloudAuthUI();
-      showAuthMsg(source, '✅ 登入成功，正在同步雲端資料...');
-      await syncOnLogin();
     }
 
-    async function handleCloudSignUp(source) {
+    async function handleCloudSignUp(source = 'gate') {
       if (!supabaseClient) {
-        showAuthMsg(source, '尚未載入 Supabase SDK');
+        showAuthMsg(source, '尚未載入 Supabase SDK，請檢查網路連線', true);
         return;
       }
       const email = document.getElementById(`${source}-auth-email`)?.value.trim() || '';
       const password = document.getElementById(`${source}-auth-pass`)?.value || '';
       if (!email || password.length < 6) {
-        showAuthMsg(source, '請輸入有效 Email 同至少 6 位數密碼');
+        showAuthMsg(source, '請輸入有效電子郵件同至少 6 位數密碼', true);
         return;
       }
-      showAuthMsg(source, '⏳ 正在註冊帳號...');
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) {
-        showAuthMsg(source, `註冊失敗：${error.message}`);
-        return;
+
+      setGateBusy(true, '⏳ 正在建立雲端帳號...');
+      showAuthMsg(source, '⏳ 正在註冊新帳號...', false);
+
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        if (error) {
+          setGateBusy(false);
+          showAuthMsg(source, `註冊失敗：${error.message}`, true);
+          return;
+        }
+        if (data?.session && data?.user) {
+          currentCloudUser = data.user;
+          updateCloudAuthUI();
+          const keepDark = Boolean(state.darkMode);
+          state = JSON.parse(JSON.stringify(defaultData));
+          state.darkMode = keepDark;
+          isCloudDataLoaded = true;
+          await idbSetState(state);
+          await pushStateToCloud(true);
+          applyTheme();
+          syncScreenVisibility();
+          refreshAll();
+          setGateBusy(false);
+          showAuthMsg('gate', '', false);
+        } else {
+          setGateBusy(false);
+          showAuthMsg(source, '✅ 註冊成功！請前往信箱完成驗證後，再使用此帳號登入。', false);
+        }
+      } catch (err) {
+        setGateBusy(false);
+        showAuthMsg(source, `註冊發生異常：${err?.message || '請稍後再試'}`, true);
       }
-      if (data?.user) {
-        currentCloudUser = data.user;
-        updateCloudAuthUI();
-        await pushStateToCloud(false);
-        showAuthMsg(source, '✅ 註冊並同步完成！');
-      } else {
-        showAuthMsg(source, '✅ 註冊成功，請檢查信箱驗證後登入');
-      }
+    }
+
+    function clearWorkspaceDOMOnLogout() {
+      const selectorsToClear = [
+        'landing-series-select',
+        'landing-stats-grid',
+        'series-select',
+        'books-tree',
+        'char-cards-grid',
+        'char-right-picker-list',
+        'factions-page-orgs',
+        'faction-right-picker-list',
+        'editor-right-content',
+        'relation-svg',
+        'faction-relation-svg',
+        'timeline-track',
+        'map-blocks-layer',
+        'map-pins-layer'
+      ];
+      selectorsToClear.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
+      const titleInp = document.getElementById('editor-title');
+      const contentInp = document.getElementById('editor-content');
+      if (titleInp) titleInp.value = '';
+      if (contentInp) contentInp.value = '';
     }
 
     async function handleCloudLogout() {
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut();
+      if (cloudSyncTimer) {
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = null;
       }
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (err) {
+          console.warn('登出請求異常：', err);
+        }
+      }
+
+      const keepDark = Boolean(state.darkMode);
       currentCloudUser = null;
+      isCloudDataLoaded = false;
+      signedMediaUrlCache.clear();
+      editorSelectedCharId = null;
+      activeCharStanceFilter = 'ALL';
+      editingTimelineId = null;
+      isFactionEditorOpen = false;
+      activeFactionEditId = null;
+
+      closeDrawer();
+      closeFactionDrawer();
+      closeInlineCharEditor();
+      closeFactionEditor();
+
+      // 立即清空記憶體與畫面資料並鎖回登入遮罩
+      state = createEmptyLockedState(keepDark);
+      await idbSetState(state);
+      clearWorkspaceDOMOnLogout();
+
+      const gatePass = document.getElementById('gate-auth-pass');
+      if (gatePass) gatePass.value = '';
+      showAuthMsg('gate', '已安全登出，請重新登入以存取創作台。', false);
+
       updateCloudAuthUI();
-      const badge = document.getElementById('save-badge');
-      if (badge) badge.textContent = '已儲存';
-      showNotice('已登出雲端帳號，切換為本機 IndexedDB 模式');
+      syncScreenVisibility();
     }
 
     async function pushStateToCloud(silent = false) {
-      if (!supabaseClient || !currentCloudUser || isSyncingCloud) return;
+      if (!supabaseClient || !currentCloudUser || !isCloudDataLoaded || isSyncingCloud) return;
       isSyncingCloud = true;
       const badge = document.getElementById('save-badge');
       try {
@@ -3465,7 +3681,7 @@
         if (!silent) showNotice('☁️ 已成功將最新進度上傳至雲端！');
       } catch (err) {
         console.warn('雲端上傳失敗：', err);
-        if (badge) badge.textContent = '⚠️ 僅存本機';
+        if (badge) badge.textContent = '⚠️ 同步異常';
         if (!silent) showNotice(`雲端同步失敗：${err.message || '請檢查網絡或資料表權限'}`);
       } finally {
         isSyncingCloud = false;
@@ -3485,6 +3701,7 @@
         if (data?.studio_data && Array.isArray(data.studio_data.series) && data.studio_data.series.length > 0) {
           state = data.studio_data;
           migrateFactionPositions(state);
+          isCloudDataLoaded = true;
           await idbSetState(state);
           await refreshAllPrivateMediaUrls(false);
           applyTheme();
@@ -3506,15 +3723,25 @@
     async function syncOnLogin() {
       const pulled = await pullStateFromCloud(true);
       if (!pulled) {
+        const keepDark = Boolean(state.darkMode);
+        state = JSON.parse(JSON.stringify(defaultData));
+        state.darkMode = keepDark;
+        isCloudDataLoaded = true;
+        await idbSetState(state);
         await pushStateToCloud(true);
+        applyTheme();
+        syncScreenVisibility();
+        refreshAll();
       }
     }
 
     async function manualCloudPull() {
+      if (!currentCloudUser) return;
       await pullStateFromCloud(false);
     }
 
     async function manualCloudPush() {
+      if (!currentCloudUser || !isCloudDataLoaded) return;
       await pushStateToCloud(false);
     }
     // =========================================================================
@@ -4484,7 +4711,7 @@
         if (posXInput) posXInput.value = '50';
         if (posYInput) posYInput.value = '50';
         syncFactionBadgePreview();
-        showNotice(currentCloudUser ? '勢力圖徽已壓縮並上傳至雲端！可拖曳正方形調整位置並按「儲存勢力」' : '已上傳勢力圖徽（可拖曳正方形調整位置）');
+        showNotice('勢力圖徽已壓縮並上傳至雲端！可拖曳正方形調整位置並按「儲存勢力」');
       } catch (err) {
         console.error('勢力圖徽上傳失敗：', err);
         showNotice(`圖徽上傳失敗：${err.message || '請稍後再試'}`);
@@ -6042,7 +6269,7 @@
           '光', '星', '月', '雪', '花', '櫻', '桃', '梅', '蘭', '菊',
           '椿', '百合', '撫子', '紫陽花', '鈴蘭', '彼岸花', '紅葉', '若葉', '翠', '碧',
           '雫', '霞', '霧', '露', '霜', '冰', '炎', '風', '空', '海',
-          '凪', '澪', '栞', '梓', '梢', '梢', '遙', '瞳', '晶', '雅',
+          '凪', '澪', '栞', '梓', '梢', '遙', '瞳', '晶', '雅',
           '靜香', '巴', '義經', '卑彌呼', '輝夜', '玉藻', '雪女', '座敷', '狐', '鶴'
         ]
       }
@@ -6146,7 +6373,7 @@
         const resultUrl = await uploadCompressedMedia(file, 'char', 900);
         document.getElementById('char-avatar-url').value = resultUrl;
         syncCharPhotoPreview();
-        showNotice(currentCloudUser ? '已壓縮並上傳至雲端 Storage！記得按「儲存」' : '已壓縮圖片（本機模式）');
+        showNotice('已壓縮並上傳至雲端 Storage！記得按「儲存」');
       } catch (err) {
         console.error('角色圖片上載失敗：', err);
         showNotice(`圖片上載失敗：${err.message || '請稍後再試'}`);
@@ -8414,7 +8641,7 @@
         s.map.imageUrl = resultUrl;
         saveState();
         renderMap();
-        showNotice(currentCloudUser ? '地圖底圖已壓縮並上傳至雲端 Storage！' : '地圖底圖已壓縮並套用（本機模式）');
+        showNotice('地圖底圖已壓縮並上傳至雲端 Storage！');
       } catch (err) {
         console.error('地圖底圖上載失敗：', err);
         showNotice(`底圖上載失敗：${err.message || '請稍後再試'}`);
@@ -8527,7 +8754,7 @@
             });
           }
 
-          showNotice(currentCloudUser ? '全系列資料還原成功，正在同步至雲端...' : '全系列資料已還原至本機 IndexedDB');
+          showNotice('全系列資料還原成功，正在同步至雲端...');
         } catch (err) {
           console.error('還原資料時發生例外錯誤：', err);
           showNotice(`還原失敗：${err?.message || '未知錯誤'}`);
@@ -8560,6 +8787,10 @@
     }
 
     function refreshAll() {
+      if (!currentCloudUser || !isCloudDataLoaded) {
+        syncScreenVisibility();
+        return;
+      }
       applyAppVersionBranding();
       applySavedColumnWidths();
       renderSeriesSelector();
@@ -8575,42 +8806,55 @@
 
     async function bootstrapApp() {
       const savedInIDB = await idbGetState();
-      if (savedInIDB && Array.isArray(savedInIDB.series) && savedInIDB.series.length > 0) {
-        state = savedInIDB;
-        if (migrateFactionPositions(state)) {
-          await idbSetState(state);
-        }
-      } else {
-        const legacySnapshot = loadLegacyLocalStorageSnapshot();
-        if (legacySnapshot) {
-          state = legacySnapshot;
-        }
-        migrateFactionPositions(state);
-        await idbSetState(state);
+      if (savedInIDB && typeof savedInIDB.darkMode === 'boolean') {
+        state.darkMode = savedInIDB.darkMode;
       }
 
       applyTheme();
       applyAppVersionBranding();
-      applySavedColumnWidths();
       syncScreenVisibility();
-      refreshAll();
 
       if (supabaseClient) {
-        supabaseClient.auth.onAuthStateChange((_event, session) => {
-          currentCloudUser = session?.user || null;
-          updateCloudAuthUI();
-        });
+        try {
+          supabaseClient.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_OUT' || !session?.user) {
+              currentCloudUser = null;
+              isCloudDataLoaded = false;
+              updateCloudAuthUI();
+              syncScreenVisibility();
+            } else {
+              currentCloudUser = session.user;
+              updateCloudAuthUI();
+            }
+          });
 
-        const { data } = await supabaseClient.auth.getSession();
-        if (data?.session?.user) {
-          currentCloudUser = data.session.user;
+          const { data, error } = await supabaseClient.auth.getSession();
+          if (error) throw error;
+          if (data?.session?.user) {
+            currentCloudUser = data.session.user;
+            updateCloudAuthUI();
+            showAuthMsg('gate', '⏳ 偵測到已登入工作階段，正在讀取您的雲端創作資料...', false);
+            await syncOnLogin();
+            showAuthMsg('gate', '', false);
+          } else {
+            currentCloudUser = null;
+            isCloudDataLoaded = false;
+            updateCloudAuthUI();
+            syncScreenVisibility();
+          }
+        } catch (err) {
+          console.error('Supabase 會話檢查異常：', err);
+          currentCloudUser = null;
+          isCloudDataLoaded = false;
           updateCloudAuthUI();
-          await syncOnLogin();
-        } else {
-          updateCloudAuthUI();
+          syncScreenVisibility();
         }
       } else {
+        currentCloudUser = null;
+        isCloudDataLoaded = false;
         updateCloudAuthUI();
+        syncScreenVisibility();
+        showAuthMsg('gate', '⚠️ 無法連線至驗證伺服器，請檢查網路後重新整理頁面。', true);
       }
     }
 
