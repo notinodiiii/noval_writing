@@ -2861,16 +2861,7 @@
       return Math.floor(Math.random() * 900000) + 100000;
     }
 
-    function buildShanHaiPresetMap(seed = generateTerrainSeed(), style = 'shan-hai-map') {
-      const rng = createSeededRng(seed);
-      const landCenters = [
-        { x: 640 + Math.round((rng() - 0.5) * 240), y: 520 + Math.round((rng() - 0.5) * 160), label: '北荒山域' },
-        { x: 1180 + Math.round((rng() - 0.5) * 260), y: 840 + Math.round((rng() - 0.5) * 180), label: '中州神木原' },
-        { x: 1840 + Math.round((rng() - 0.5) * 240), y: 660 + Math.round((rng() - 0.5) * 160), label: '東海群島' },
-        { x: 960 + Math.round((rng() - 0.5) * 240), y: 1290 + Math.round((rng() - 0.5) * 150), label: '南疆幽林' },
-        { x: 1560 + Math.round((rng() - 0.5) * 220), y: 1220 + Math.round((rng() - 0.5) * 150), label: '歸墟深海' }
-      ];
-
+    function buildShanHaiPresetMap(seed = 0, style = 'shan-hai-map') {
       return {
         style,
         terrainSeed: seed,
@@ -2883,18 +2874,8 @@
         imageUrl: '',
         showNotes: true,
         pinsLocked: false,
-        blocks: [
-          { id: 'sh_blk_1', type: 'mountains', label: landCenters[0].label, x: landCenters[0].x, y: landCenters[0].y, w: 300, h: 160 },
-          { id: 'sh_blk_2', type: 'continent', label: landCenters[1].label, x: landCenters[1].x, y: landCenters[1].y, w: 340, h: 190 },
-          { id: 'sh_blk_3', type: 'archipelago', label: landCenters[2].label, x: landCenters[2].x, y: landCenters[2].y, w: 280, h: 170 },
-          { id: 'sh_blk_4', type: 'forest', label: landCenters[3].label, x: landCenters[3].x, y: landCenters[3].y, w: 310, h: 165 },
-          { id: 'sh_blk_5', type: 'sea', label: landCenters[4].label, x: landCenters[4].x, y: landCenters[4].y, w: 290, h: 160 }
-        ],
-        pins: [
-          { id: 'sh_p_1', x: landCenters[0].x, y: landCenters[0].y, icon: '⛰️', factionId: 'f_none', color: '#7c3aed', name: '天柱關', desc: '山海交界古關隘' },
-          { id: 'sh_p_2', x: landCenters[1].x, y: landCenters[1].y, icon: '🏰', factionId: 'f_dawn', color: '#d97706', name: '青陽都城', desc: '中州核心重鎮' },
-          { id: 'sh_p_3', x: landCenters[2].x, y: landCenters[2].y, icon: '🔮', factionId: 'f_shadow', color: '#db2777', name: '歸墟海眼', desc: '潮汐異象與秘境入口' }
-        ]
+        blocks: [],
+        pins: []
       };
     }
 
@@ -7536,17 +7517,6 @@
     }
 
     // --- 世界地圖 ---
-    function createSeededRng(seed) {
-      let a = (seed >>> 0) || 123456;
-      return function () {
-        a |= 0;
-        a = (a + 0x6D2B79F5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
     function getStylePalette(styleName, terrainOptions) {
       const optMap = {};
       (terrainOptions || []).forEach(o => { optMap[o.key] = o.color; });
@@ -7731,77 +7701,9 @@
       showNotice(`已刪除「${opt.label}」`);
     }
 
-function createSmoothNoise2D(seed) {
-  const rng = createSeededRng(seed);
-  const offsetX = rng() * 1000;
-  const offsetY = rng() * 1000;
-
-  function hash(x, y) {
-    const n = Math.sin((x + offsetX) * 127.1 + (y + offsetY) * 311.7) * 43758.5453123;
-    return n - Math.floor(n);
-  }
-  function smooth(t) {
-    return t * t * (3 - 2 * t);
-  }
-  function valueNoise(x, y) {
-    const xi = Math.floor(x), yi = Math.floor(y);
-    const xf = smooth(x - xi), yf = smooth(y - yi);
-    const v00 = hash(xi, yi),     v10 = hash(xi + 1, yi);
-    const v01 = hash(xi, yi + 1), v11 = hash(xi + 1, yi + 1);
-    const x1 = v00 + (v10 - v00) * xf;
-    const x2 = v01 + (v11 - v01) * xf;
-    return x1 + (x2 - x1) * yf;
-  }
-  return function fbm(x, y, octaves = 4) {
-    let sum = 0, amp = 0.5, freq = 1, maxAmp = 0;
-    for (let i = 0; i < octaves; i++) {
-      sum += valueNoise(x * freq, y * freq) * amp;
-      maxAmp += amp;
-      amp *= 0.5;
-      freq *= 2.02;
+    function generateGridTileMap(seed) {
+      return {};
     }
-    return sum / maxAmp;
-  };
-}
-
-const MIN_X = -50, MAX_X = 50;
-const MIN_Y = -35, MAX_Y = 35;
-
-function generateGridTileMap(seed) {
-  const elevNoise = createSmoothNoise2D(seed);
-  const moistNoise = createSmoothNoise2D(seed + 7919);
-  const scale = 0.085;
-
-  const tiles = {};
-  for (let gx = MIN_X; gx < MAX_X; gx++) {
-    for (let gy = MIN_Y; gy < MAX_Y; gy++) {
-      // 保留左右大陸、中間偏海峽嘅結構，貼近圖2
-      const nx = gx / MAX_X;
-      const straitDip = Math.exp(-Math.pow((nx - 0.12) * 2.3, 2)) * 0.16;
-
-      const e = elevNoise(gx * scale, gy * scale, 4) - straitDip;
-      const m = moistNoise(gx * scale * 1.35, gy * scale * 1.35, 3);
-      const key = `${gx},${gy}`;
-
-      if (e < 0.35) {
-        tiles[key] = 'deepSea';
-      } else if (e < 0.43) {
-        tiles[key] = 'sea';
-      } else if (e < 0.48) {
-        tiles[key] = 'shallow';
-      } else if (e < 0.52) {
-        tiles[key] = 'sand';
-      } else if (e < 0.68) {
-        tiles[key] = m > 0.54 ? 'forest' : 'grass';
-      } else if (e < 0.79) {
-        tiles[key] = 'mountain';
-      } else {
-        tiles[key] = 'snow';
-      }
-    }
-  }
-  return tiles;
-}
 
 // 簡易可設種子 2D Value Noise + fBm（多層疊加）
 function createNoise2D(seed = 12345) {
@@ -7854,7 +7756,7 @@ function createNoise2D(seed = 12345) {
       svg.style.width = bounds.w + 'px';
       svg.style.height = bounds.h + 'px';
 
-      let html = `<rect x="${bounds.minX}" y="${bounds.minY}" width="${bounds.w}" height="${bounds.h}" fill="${pal.sea}" />`;
+      let html = `<rect x="${bounds.minX}" y="${bounds.minY}" width="${bounds.w}" height="${bounds.h}" fill="#ffffff" />`;
 
       for (let gx = startGx; gx < endGx; gx++) {
         for (let gy = startGy; gy < endGy; gy++) {
@@ -8111,6 +8013,11 @@ function createNoise2D(seed = 12345) {
       };
     }
 
+     let pinDragStartX = 0;
+     let pinDragStartY = 0;
+     let pinDragOriginGX = 0;
+     let pinDragOriginGY = 0;
+
     window.addEventListener('mousemove', (e) => {
       if (draggingFactionEmblem) {
         const dx = e.clientX - emblemDragStartMouseX;
@@ -8237,18 +8144,16 @@ function createNoise2D(seed = 12345) {
         renderMapBlocks();
       }
 
-      if (draggedPin) {
-      const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
-      const dx = (e.clientX - lastPinMouseX) / mapScale;
-      const dy = (e.clientY - lastPinMouseY) / mapScale;
-      lastPinMouseX = e.clientX;
-      lastPinMouseY = e.clientY;
-      pinDragTotalDist += Math.hypot(e.movementX || 0, e.movementY || 0);
-      if (pinDragTotalDist > 5) {
-        pinDragMoved = true;
-        draggedPin.x = Math.round(draggedPin.x + dx / tileSize);
-        draggedPin.y = Math.round(draggedPin.y + dy / tileSize);
-        renderMapPins();
+       if (draggedPin) {
+        const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
+        const totalDx = (e.clientX - pinDragStartX) / mapScale;
+        const totalDy = (e.clientY - pinDragStartY) / mapScale;
+        pinDragTotalDist = Math.hypot(e.clientX - pinDragStartX, e.clientY - pinDragStartY);
+        if (pinDragTotalDist > 4) {
+          pinDragMoved = true;
+          draggedPin.x = pinDragOriginGX + totalDx / tileSize;
+          draggedPin.y = pinDragOriginGY + totalDy / tileSize;
+          renderMapPins();
         }
       }
     });
@@ -8342,7 +8247,12 @@ function createNoise2D(seed = 12345) {
         renderMap();
       }
       if (draggedPin) {
+        const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
         const wasMoved = pinDragMoved;
+        if (wasMoved) {
+          draggedPin.x = Math.round(draggedPin.x);
+          draggedPin.y = Math.round(draggedPin.y);
+        }
         draggedPin = null;
         if (wasMoved) {
           saveState();
@@ -8351,7 +8261,7 @@ function createNoise2D(seed = 12345) {
         pinDragMoved = false;
       }
     });
-
+    
     function togglePinLock() {
       const s = getCurrentSeries();
       s.map.pinsLocked = !s.map.pinsLocked;
@@ -8517,8 +8427,10 @@ function createNoise2D(seed = 12345) {
           e.stopPropagation();
           if (isLocked) return;
           draggedPin = pin;
-          lastPinMouseX = e.clientX;
-          lastPinMouseY = e.clientY;
+          pinDragStartX = e.clientX;
+          pinDragStartY = e.clientY;
+          pinDragOriginGX = Number(pin.x || 0);
+          pinDragOriginGY = Number(pin.y || 0);
           pinDragTotalDist = 0;
           pinDragMoved = false;
         };
