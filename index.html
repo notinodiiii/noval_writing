@@ -1619,43 +1619,64 @@
     }
 
     .map-text-label {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      z-index: 22;
-      padding: 3px 8px;
-      border-radius: 5px;
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #1f2937;
-      background: rgba(255, 255, 255, 0.72);
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
-      cursor: move;
-      white-space: nowrap;
-      user-select: none;
-    }
+  position: absolute !important;
+  transform: translate(-50%, -50%) !important;
+  width: max-content !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  padding: 4px 10px !important;
+  border-radius: 6px !important;
+  background: rgba(255, 255, 255, 0.32) !important;
+  backdrop-filter: blur(1.5px);
+  color: #111827 !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05) !important;
+  cursor: grab;
+  user-select: none;
+}
 
-    .map-text-label.selected {
-      outline: 1.5px dashed #6366f1;
-    }
+.map-text-label-input {
+  position: fixed !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 99999 !important;
+  padding: 4px 10px !important;
+  border: 1.5px solid #8b5cf6 !important;
+  border-radius: 6px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(2px);
+  color: #111827 !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.22) !important;
+  outline: none !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  pointer-events: auto !important;
+  cursor: text !important;
+}
 
-    .map-text-label-input {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      z-index: 99;
-      min-width: 140px;
-      padding: 4px 9px;
-      border: 1.5px solid #6366f1;
-      border-radius: 6px;
-      background: #fff;
-      color: #111827;
-      font-size: 1.35rem;
-      font-weight: 700;
-      outline: none;
-      user-select: text !important;
-      -webkit-user-select: text !important;
-      pointer-events: auto !important;
-      cursor: text !important;
-    }
+.map-text-label-resize {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #8b5cf6;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: nwse-resize;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 2;
+}
+
+.map-text-label:hover .map-text-label-resize {
+  opacity: 1;
+}
 
     .ms-paint-a {
       font-family: Georgia, "Times New Roman", serif;
@@ -1746,47 +1767,6 @@
       stroke-linejoin: round;
       fill: none;
     }
-
-    .map-blocks-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-
-    .map-block {
-      position: absolute;
-      pointer-events: auto;
-      cursor: move;
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      border: 1.5px dashed rgba(255, 255, 255, 0.55);
-    }
-
-    .map-block:hover { box-shadow: 0 0 0 2px var(--accent); z-index: 4; }
-
-    .map-block-label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 5px;
-      background: rgba(25, 22, 18, 0.78);
-      color: #fff;
-      margin-top: 4px;
-      pointer-events: none;
-    }
-
-    .block-resize-handle {
-      position: absolute;
-      right: 3px;
-      bottom: 3px;
-      width: 14px;
-      height: 14px;
-      border-right: 3px solid rgba(255, 255, 255, 0.85);
-      border-bottom: 3px solid rgba(255, 255, 255, 0.85);
-      cursor: nwse-resize;
-      opacity: 0.75;
-    }
-    .block-resize-handle:hover { opacity: 1; border-color: #f59e0b; }
 
     .map-pins-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 
@@ -3266,15 +3246,6 @@
     let isPaintingTiles = false;
     let lastPaintedKey = '';
     let paintStrokeMoved = false;
-    let resizingBlock = null;
-    let resizeStartMouseX = 0;
-    let resizeStartMouseY = 0;
-    let resizeStartW = 0;
-    let resizeStartH = 0;
-    let draggedBlock = null;
-    let lastBlockMouseX = 0;
-    let lastBlockMouseY = 0;
-    let blockDragMoved = false;
     let draggedPin = null;
     let lastPinMouseX = 0;
     let lastPinMouseY = 0;
@@ -8089,51 +8060,71 @@ function updatePaintBrushButton() {
   if (panBtn) panBtn.classList.toggle('active-tool', !painting);
   if (stage) stage.classList.toggle('painting', painting);
   updateBrushModeButtons(painting ? mode : 'none');
+  activePaintStrokeRecorded = false;
 }
 
     function paintTileAtClientPos(clientX, clientY) {
-      const s = getCurrentSeries();
-      if (!s.map?.paintBrushEnabled) return false;
-      if (s.map?.imageUrl) return false;
+  const s = getCurrentSeries();
+  if (!s.map?.paintBrushEnabled) return false;
+  if (s.map?.imageUrl) return false;
 
-      const pt = clientToWorldCoord(clientX, clientY);
-      const gx = pt.x;
-      const gy = pt.y;
-      const brushSize = Number(document.getElementById('paint-brush-size')?.value || 1);
-      const brush = document.getElementById('paint-terrain-type').value || 'grass';
-      const activeColor = getActiveBrushColor(s);
-      const key = `${gx},${gy}_${brushSize}_${brush}_${activeColor}`;
-      if (key === lastPaintedKey) return false;
-      lastPaintedKey = key;
+  const pt = clientToWorldCoord(clientX, clientY);
+  const gx = pt.x;
+  const gy = pt.y;
+  const brushSize = Number(document.getElementById('paint-brush-size')?.value || 1);
+  const brush = document.getElementById('paint-terrain-type').value || 'grass';
+  const activeColor = getActiveBrushColor(s);
+  const key = `${gx},${gy}_${brushSize}_${brush}_${activeColor}`;
+  if (key === lastPaintedKey) return false;
+  lastPaintedKey = key;
 
-      if (!s.map.paintedTiles) s.map.paintedTiles = {};
-      beginMapPaintStroke(s);
-      const offsetStart = -Math.floor((brushSize - 1) / 2);
-      const offsetEnd = Math.ceil((brushSize - 1) / 2);
+  if (!s.map.paintedTiles) s.map.paintedTiles = {};
+  if (!activePaintStrokeRecorded) {
+    if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
+    activePaintStrokeRecorded = true;
+  }
 
-         for (let dx = offsetStart; dx <= offsetEnd; dx++) {
-          for (let dy = offsetStart; dy <= offsetEnd; dy++) {
-          const cellKey = `${gx + dx},${gy + dy}`;
-          if (brush === 'erase') {
-            delete s.map.paintedTiles[cellKey];
-          } else {
-            s.map.paintedTiles[cellKey] = { key: brush, color: activeColor };
-          }
-        }
+  const offsetStart = -Math.floor((brushSize - 1) / 2);
+  const offsetEnd = Math.ceil((brushSize - 1) / 2);
+
+  for (let dx = offsetStart; dx <= offsetEnd; dx++) {
+    for (let dy = offsetStart; dy <= offsetEnd; dy++) {
+      const cellKey = `${gx + dx},${gy + dy}`;
+      if (brush === 'erase') {
+        delete s.map.paintedTiles[cellKey];
+      } else {
+        s.map.paintedTiles[cellKey] = { key: brush, color: activeColor };
       }
-
-      renderMap();
-      return true;
     }
+  }
+
+  if (!isPaintingTiles) {
+    renderMap();
+  }
+  return true;
+}
 
     function clearPaintedTiles() {
-      const s = getCurrentSeries();
-      beginMapPaintStroke(s);
-      s.map.paintedTiles = {};
-      saveState();
-      renderMap();
-      showNotice('已清除手繪填色格子');
-    }
+  const s = getCurrentSeries();
+  if (!s || !s.map) return;
+
+  if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
+  s.map.paintedTiles = {};
+  s.map.textLabels = [];
+
+  if (Array.isArray(s.map.pins)) s.map.pins = [];
+  if (Array.isArray(s.map.markers)) s.map.markers = [];
+
+  if (typeof removeElementsSafely === 'function') {
+    removeElementsSafely('.map-text-label-input', document.body);
+  }
+
+  saveState();
+  renderMap();
+  if (typeof renderMapTextLabels === 'function') renderMapTextLabels();
+  if (typeof renderMapPins === 'function') renderMapPins();
+  showNotice('已重設地圖並清除所有旗仔及文字標籤');
+}
 
     const mapPaintUndoStack = [];
 const mapPaintRedoStack = [];
@@ -8143,31 +8134,63 @@ function clonePaintedTiles(tiles) {
   return JSON.parse(JSON.stringify(tiles || {}));
 }
 
-function beginMapPaintStroke(s) {
-  if (!s || !s.map || activePaintStrokeRecorded) return;
-  mapPaintUndoStack.push(clonePaintedTiles(s.map.paintedTiles));
-  if (mapPaintUndoStack.length > 40) mapPaintUndoStack.shift();
-  mapPaintRedoStack.length = 0;
-  activePaintStrokeRecorded = true;
+function cloneMapSnapshot(mapObj) {
+  const m = mapObj || {};
+  return {
+    paintedTiles: typeof clonePaintedTiles === 'function'
+      ? clonePaintedTiles(m.paintedTiles)
+      : JSON.parse(JSON.stringify(m.paintedTiles || {})),
+    textLabels: Array.isArray(m.textLabels)
+      ? m.textLabels.map((lbl) => ({ ...lbl }))
+      : [],
+    pins: Array.isArray(m.pins)
+      ? m.pins.map((pin) => ({ ...pin }))
+      : [],
+    markers: Array.isArray(m.markers)
+      ? m.markers.map((mk) => ({ ...mk }))
+      : [],
+  };
 }
 
-window.addEventListener('pointerup', () => {
-  if (!activePaintStrokeRecorded) return;
+function applyMapSnapshot(mapObj, snap) {
+  if (!mapObj || !snap) return;
+  mapObj.paintedTiles = typeof clonePaintedTiles === 'function'
+    ? clonePaintedTiles(snap.paintedTiles)
+    : JSON.parse(JSON.stringify(snap.paintedTiles || {}));
+  mapObj.textLabels = Array.isArray(snap.textLabels)
+    ? snap.textLabels.map((lbl) => ({ ...lbl }))
+    : [];
+  mapObj.pins = Array.isArray(snap.pins)
+    ? snap.pins.map((pin) => ({ ...pin }))
+    : [];
+  mapObj.markers = Array.isArray(snap.markers)
+    ? snap.markers.map((mk) => ({ ...mk }))
+    : [];
+}
+
+function pushMapUndoSnapshot() {
+  const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+  if (!s || !s.map) return;
+  mapPaintUndoStack.push(cloneMapSnapshot(s.map));
+  if (mapPaintUndoStack.length > 40) mapPaintUndoStack.shift();
+  mapPaintRedoStack.length = 0;
   activePaintStrokeRecorded = false;
-  saveState();
-});
+}
 
 function undoMapPaint() {
   const s = getCurrentSeries();
+  console.log('STACK LENGTH:', mapPaintUndoStack.length, mapPaintUndoStack);
   if (!s || !s.map || mapPaintUndoStack.length === 0) {
     showNotice('已經係最早一步');
     return;
   }
-  mapPaintRedoStack.push(clonePaintedTiles(s.map.paintedTiles));
-  s.map.paintedTiles = mapPaintUndoStack.pop();
+  mapPaintRedoStack.push(cloneMapSnapshot(s.map));
+  applyMapSnapshot(s.map, mapPaintUndoStack.pop());
   activePaintStrokeRecorded = false;
-  saveState();
-  renderMap();
+  if (typeof saveState === 'function') saveState();
+  if (typeof renderMap === 'function') renderMap();
+  if (typeof renderMapPins === 'function') renderMapPins();
+  if (typeof renderMapTextLabels === 'function') renderMapTextLabels();
   showNotice('已返回上一步');
 }
 
@@ -8177,11 +8200,13 @@ function redoMapPaint() {
     showNotice('冇可以撤銷嘅返回');
     return;
   }
-  mapPaintUndoStack.push(clonePaintedTiles(s.map.paintedTiles));
-  s.map.paintedTiles = mapPaintRedoStack.pop();
+  mapPaintUndoStack.push(cloneMapSnapshot(s.map));
+  applyMapSnapshot(s.map, mapPaintRedoStack.pop());
   activePaintStrokeRecorded = false;
-  saveState();
-  renderMap();
+  if (typeof saveState === 'function') saveState();
+  if (typeof renderMap === 'function') renderMap();
+  if (typeof renderMapPins === 'function') renderMapPins();
+  if (typeof renderMapTextLabels === 'function') renderMapTextLabels();
   showNotice('已撤銷返回上一步');
 }
 
@@ -8307,7 +8332,7 @@ function redoMapPaint() {
     }
 
     function onMapStageMouseDown(e) {
-      if (e.target.closest('.map-pin') || e.target.closest('.map-text-label') || e.target.closest('.map-block') || e.target.closest('.block-resize-handle')) return;
+      if (e.target.closest('.map-pin') || e.target.closest('.map-text-label')) return;
       const s = getCurrentSeries();
       if (typeof isTextLabelMode !== 'undefined' && isTextLabelMode) return;
       if (s.map?.paintBrushEnabled && !s.map?.imageUrl && e.button === 0 && !e.shiftKey) {
@@ -8453,23 +8478,6 @@ function redoMapPaint() {
         renderFactionRelationGraph();
       }
 
-      if (resizingBlock) {
-        const dx = (e.clientX - resizeStartMouseX) / mapScale;
-        const dy = (e.clientY - resizeStartMouseY) / mapScale;
-        resizingBlock.w = Math.max(80, Math.round(resizeStartW + dx));
-        resizingBlock.h = Math.max(60, Math.round(resizeStartH + dy));
-        renderMapBlocks();
-      } else if (draggedBlock) {
-        const dx = (e.clientX - lastBlockMouseX) / mapScale;
-        const dy = (e.clientY - lastBlockMouseY) / mapScale;
-        lastBlockMouseX = e.clientX;
-        lastBlockMouseY = e.clientY;
-        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) blockDragMoved = true;
-        draggedBlock.x = Math.round(draggedBlock.x + dx);
-        draggedBlock.y = Math.round(draggedBlock.y + dy);
-        renderMapBlocks();
-      }
-
        if (draggedPin) {
         const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
         const totalDx = (e.clientX - pinDragStartX) / mapScale;
@@ -8538,7 +8546,9 @@ function redoMapPaint() {
         isPaintingTiles = false;
         lastPaintedKey = '';
         saveState();
+        renderMap();
         setTimeout(() => { paintStrokeMoved = false; }, 50);
+        activePaintStrokeRecorded = false;
       }
       if (isPanningMap) {
         isPanningMap = false;
@@ -8561,16 +8571,6 @@ function redoMapPaint() {
         draggingFactionNode = null;
         saveState();
         renderFactionRelationGraph();
-      }
-      if (resizingBlock) {
-        resizingBlock = null;
-        saveState();
-        renderMap();
-      }
-      if (draggedBlock) {
-        draggedBlock = null;
-        saveState();
-        renderMap();
       }
       if (draggedPin) {
         const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
@@ -8622,99 +8622,6 @@ function redoMapPaint() {
       const fid = document.getElementById('new-pin-faction').value;
       const f = getFactionById(fid);
       if (f) document.getElementById('new-pin-color').value = f.color;
-    }
-
-    function getBlockVisual(type) {
-      switch (type) {
-        case 'continent': return { symbol: '🏝️', bg: 'rgba(132, 169, 114, 0.36)', border: 'rgba(132, 169, 114, 0.85)', w: 280, h: 180 };
-        case 'archipelago': return { symbol: '⚓', bg: 'rgba(148, 163, 184, 0.34)', border: 'rgba(148, 163, 184, 0.85)', w: 210, h: 135 };
-        case 'mountains': return { symbol: '⛰️⛰️', bg: 'rgba(120, 113, 108, 0.38)', border: 'rgba(168, 162, 158, 0.85)', w: 260, h: 150 };
-        case 'forest': return { symbol: '🌲🌲🌲', bg: 'rgba(22, 101, 52, 0.36)', border: 'rgba(74, 222, 128, 0.75)', w: 260, h: 150 };
-        case 'sea': return { symbol: '🌊🌊', bg: 'rgba(14, 116, 144, 0.28)', border: 'rgba(56, 189, 248, 0.85)', w: 290, h: 170 };
-        case 'compass': return { symbol: '🧭', bg: 'rgba(245, 158, 11, 0.24)', border: 'rgba(251, 191, 36, 0.9)', w: 150, h: 150 };
-        case 'scroll-banner': return { symbol: '📜', bg: 'rgba(180, 130, 70, 0.36)', border: 'rgba(217, 167, 96, 0.9)', w: 280, h: 100 };
-        default: return { symbol: '🧩', bg: 'rgba(124, 58, 237, 0.25)', border: 'rgba(124, 58, 237, 0.8)', w: 220, h: 140 };
-      }
-    }
-
-    function addMapBlock() {
-      const type = document.getElementById('new-block-type').value;
-      const customLabel = document.getElementById('new-block-label').value.trim();
-      const s = getCurrentSeries();
-      if (!s.map.blocks) s.map.blocks = [];
-
-      const vis = getBlockVisual(type);
-      const defaultLabels = {
-        continent: '新大陸', archipelago: '群島港灣', mountains: '山脈',
-        forest: '林地', sea: '海域', compass: '方位', 'scroll-banner': '疆域'
-      };
-
-      s.map.blocks.push({
-        id: 'blk_' + Date.now(),
-        type,
-        label: customLabel || defaultLabels[type] || '地形塊',
-        x: 700 + (s.map.blocks.length % 5) * 140,
-        y: 500 + (s.map.blocks.length % 4) * 130,
-        w: vis.w,
-        h: vis.h
-      });
-
-      document.getElementById('new-block-label').value = '';
-      saveState();
-      renderMap();
-    }
-
-    function renderMapBlocks() {
-      const s = getCurrentSeries();
-      const wrapper = document.getElementById('map-wrapper');
-      const minX = Number(wrapper.dataset.minX || 0);
-      const minY = Number(wrapper.dataset.minY || 0);
-      const layer = document.getElementById('map-blocks-layer');
-      layer.innerHTML = '';
-
-      (s.map.blocks || []).forEach(blk => {
-        const vis = getBlockVisual(blk.type);
-        const w = blk.w || vis.w;
-        const h = blk.h || vis.h;
-        const fontSizeRem = clamp(Number((Math.min(w, h) / 72).toFixed(2)), 1.1, 4.5);
-
-        const el = document.createElement('div');
-        el.className = 'map-block';
-        el.style.left = (blk.x - minX) + 'px';
-        el.style.top = (blk.y - minY) + 'px';
-        el.style.width = w + 'px';
-        el.style.height = h + 'px';
-        el.style.background = vis.bg;
-        el.style.borderColor = vis.border;
-        el.style.transform = 'translate(-50%, -50%)';
-
-        el.innerHTML = `
-          <div style="font-size:${fontSizeRem}rem; line-height:1.15; pointer-events:none;">${vis.symbol}</div>
-          <div class="map-block-label">${escapeHtml(blk.label)}</div>
-          <div class="block-resize-handle" title="拖曳自由調大小"></div>
-        `;
-
-        const handle = el.querySelector('.block-resize-handle');
-        handle.onmousedown = (e) => {
-          e.stopPropagation();
-          resizingBlock = blk;
-          resizeStartMouseX = e.clientX;
-          resizeStartMouseY = e.clientY;
-          resizeStartW = w;
-          resizeStartH = h;
-        };
-
-        el.onmousedown = (e) => {
-          if (e.target.closest('.block-resize-handle')) return;
-          e.stopPropagation();
-          draggedBlock = blk;
-          lastBlockMouseX = e.clientX;
-          lastBlockMouseY = e.clientY;
-          blockDragMoved = false;
-        };
-
-        layer.appendChild(el);
-      });
     }
 
 function renderFactionEmblemHtml(faction, fallbackIcon) {
@@ -8802,6 +8709,7 @@ function renderFactionEmblemHtml(faction, fallbackIcon) {
         el.onmousedown = (e) => {
           e.stopPropagation();
           if (isLocked) return;
+          if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
           draggedPin = pin;
           pinDragStartX = e.clientX;
           pinDragStartY = e.clientY;
@@ -8821,6 +8729,7 @@ function renderFactionEmblemHtml(faction, fallbackIcon) {
         pinsLayer.appendChild(el);
       });
       applyMapTransform();
+      if (typeof renderMapTextLabels === 'function') renderMapTextLabels();
     }
 
 function renderHallownestParchmentLayer(
@@ -8934,7 +8843,6 @@ function renderHallownestParchmentLayer(
         renderProceduralTerrainSvg(mapStyle, terrainSeed, s.map.terrainOptions, s.map.paintedTiles, showGrid, bounds, s.map.customBrushColorByKey);
       }
 
-        renderMapBlocks();
         renderMapPins();
         renderMapTextLabels();
 
@@ -8985,6 +8893,7 @@ function renderHallownestParchmentLayer(
     desc
   };
 
+if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
   s.map.pins.push(newPin);
   if (typeof saveState === 'function') saveState();
   if (typeof renderMap === 'function') renderMap();
@@ -9059,6 +8968,8 @@ function renderHallownestParchmentLayer(
       const editId = document.getElementById('edit-pin-id').value;
       if (!editId) return;
       const s = getCurrentSeries();
+      if (!s || !s.map) return;
+      if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
       s.map.pins = (s.map.pins || []).filter(p => p.id !== editId);
       closeInlinePinEditor();
       saveState();
@@ -9096,7 +9007,7 @@ function renderHallownestParchmentLayer(
     }
 
     function onMapCanvasClick(e) {
-  if (e.target.closest('.map-pin') || e.target.closest('.map-text-label') || e.target.closest('.map-block') || e.target.closest('.block-resize-handle')) return;
+  if (e.target.closest('.map-pin') || e.target.closest('.map-text-label')) return;
 
   if (typeof isTextLabelMode !== 'undefined' && isTextLabelMode) {
     const pt = clientToWorldCoord(e.clientX, e.clientY);
@@ -9104,7 +9015,7 @@ function renderHallownestParchmentLayer(
     return;
   }
 
-  if (isPanningMap || blockDragMoved || pinDragMoved || paintStrokeMoved) return;
+  if (isPanningMap || pinDragMoved || paintStrokeMoved) return;
   if (!document.getElementById('toggle-pin-mode').checked) return;
 
   const pt = clientToWorldCoord(e.clientX, e.clientY);
@@ -9192,8 +9103,7 @@ function openMapTextInputAt(worldX, worldY, existingLabel = null) {
 
   const wrapper = document.getElementById('map-wrapper');
   const tileSize = typeof TILE_SIZE === 'number' && TILE_SIZE > 0 ? TILE_SIZE : 40;
-  const minX = Number(wrapper?.dataset.minX || 0);
-  const minY = Number(wrapper?.dataset.minY || 0);
+  const scale = typeof mapScale === 'number' && mapScale > 0 ? mapScale : 1;
   const pos = worldToWrapperPx(worldX, worldY);
 
   let screenLeft = window.innerWidth / 2;
@@ -9201,16 +9111,21 @@ function openMapTextInputAt(worldX, worldY, existingLabel = null) {
 
   if (wrapper) {
     const rect = wrapper.getBoundingClientRect();
-    const scaleX = rect.width / Math.max(1, parseFloat(wrapper.style.width) || tileSize);
-    const scaleY = rect.height / Math.max(1, parseFloat(wrapper.style.height) || tileSize);
-    screenLeft = rect.left + pos.left * scaleX;
+    const baseW = Math.max(1, parseFloat(wrapper.style.width) || tileSize);
+    const baseH = Math.max(1, parseFloat(wrapper.style.height) || tileSize);
+    const scaleX = rect.width / baseW;
+    const scaleY = rect.height / baseH;
+    screenLeft = rect.left + pos.left * scaleX + tileSize * scaleX;
     screenTop = rect.top + pos.top * scaleY;
   }
+
+  const fontPx = Math.max(11, Math.round(21 * scale * scale));
+  const initText = existingLabel && existingLabel.text ? existingLabel.text : '';
 
   const input = document.createElement('input');
   input.type = 'text';
   input.className = 'map-text-label-input';
-  input.value = existingLabel ? existingLabel.text : '';
+  input.value = initText;
   input.placeholder = '輸入地名／區域...';
   input.style.position = 'fixed';
   input.style.left = screenLeft + 'px';
@@ -9220,6 +9135,16 @@ function openMapTextInputAt(worldX, worldY, existingLabel = null) {
   input.style.userSelect = 'text';
   input.style.webkitUserSelect = 'text';
   input.style.pointerEvents = 'auto';
+  input.style.fontSize = fontPx + 'px';
+  input.style.width = Math.max(96, (initText.length || 4) * fontPx * 0.75 + 24) + 'px';
+  input.style.background = 'rgba(255, 255, 255, 0.96)';
+  input.style.color = '#111827';
+  input.style.fontWeight = '700';
+  input.style.lineHeight = '1.25';
+  input.style.padding = '4px 10px';
+  input.style.border = '1.5px solid #8b5cf6';
+  input.style.borderRadius = '6px';
+  input.style.outline = 'none';
 
   ['mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'pointerdown', 'pointerup'].forEach((evName) => {
     input.addEventListener(evName, (e) => {
@@ -9228,58 +9153,72 @@ function openMapTextInputAt(worldX, worldY, existingLabel = null) {
     });
   });
 
-  input.addEventListener('keydown', (e) => {
-    e.stopPropagation();
-    if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      commitText();
-    } else if (e.key === 'Escape') {
-      committed = true;
-      if (input.parentNode) input.parentNode.removeChild(input);
-    }
-  });
-
   let committed = false;
-  function commitText() {
-    if (committed) return;
-    committed = true;
-    const val = input.value.trim();
+  function cleanup() {
+    document.removeEventListener('pointerdown', onOutsideDown, true);
     if (input.parentNode) input.parentNode.removeChild(input);
+  }
 
-    const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
-    if (!s || !s.map) return;
-    if (!Array.isArray(s.map.textLabels)) s.map.textLabels = [];
+  function commitText() {
+  if (committed) return;
+  committed = true;
+  const text = input.value.trim();
+  cleanup();
+
+  const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+  if (!s || !s.map) return;
+  if (!Array.isArray(s.map.textLabels)) s.map.textLabels = [];
+
+  const willChange =
+    (existingLabel && ((!text) || existingLabel.text !== text)) ||
+    (!existingLabel && Boolean(text));
+
+  if (willChange && typeof pushMapUndoSnapshot === 'function') {
+    pushMapUndoSnapshot();
+  }
 
     if (existingLabel) {
-      if (!val) {
-        s.map.textLabels = s.map.textLabels.filter((item) => item.id !== existingLabel.id);
+      if (!text) {
+        s.map.textLabels = s.map.textLabels.filter((item) => item !== existingLabel);
       } else {
-        existingLabel.text = val;
+        existingLabel.text = text;
       }
-    } else if (val) {
+    } else if (text) {
       s.map.textLabels.push({
         id: 'lbl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        text,
         x: worldX,
         y: worldY,
-        text: val
       });
     }
 
     if (typeof saveState === 'function') saveState();
-    if (typeof renderMap === 'function') renderMap();
+    if (typeof renderMapTextLabels === 'function') renderMapTextLabels();
   }
 
-  document.body.appendChild(input);
+  function onOutsideDown(e) {
+    if (e.target === input) return;
+    commitText();
+  }
 
+  input.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitText();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      committed = true;
+      cleanup();
+    }
+  });
+
+  document.body.appendChild(input);
   setTimeout(() => {
-    if (!document.body.contains(input)) return;
     input.focus();
     input.select();
-    input.addEventListener('blur', () => {
-      setTimeout(commitText, 80);
-    });
-  }, 30);
+    document.addEventListener('pointerdown', onOutsideDown, true);
+  }, 0);
 }
 
 function renderMapTextLabels() {
@@ -9294,13 +9233,58 @@ function renderMapTextLabels() {
 
   labels.forEach((lbl) => {
     const pos = worldToWrapperPx(lbl.x || 0, lbl.y || 0);
+    const tileSize = typeof TILE_SIZE === 'number' && TILE_SIZE > 0 ? TILE_SIZE : 40;
+    const baseSize = typeof lbl.fontSize === 'number' && lbl.fontSize >= 10 ? lbl.fontSize : 21;
+
     const el = document.createElement('div');
     el.className = 'map-text-label';
     el.textContent = lbl.text;
-    el.style.left = pos.left + 'px';
+    el.title = '拖曳移動｜雙擊改字｜拖右下角拉大拉細';
+    el.style.left = (pos.left + tileSize) + 'px';
     el.style.top = pos.top + 'px';
+    el.style.fontSize = baseSize + 'px';
     el.style.pointerEvents = 'auto';
     el.style.zIndex = '40';
+
+    const resizeHandle = document.createElement('span');
+    resizeHandle.className = 'map-text-label-resize';
+    resizeHandle.title = '拉動調整字體大小';
+
+    resizeHandle.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startSize = typeof lbl.fontSize === 'number' && lbl.fontSize >= 10 ? lbl.fontSize : 21;
+      const scale = getMapScaleFactor() || 1;
+      let sizeSnapshotSaved = false;
+
+      function onResizeMove(ev) {
+        const delta = ((ev.clientX - startX) + (ev.clientY - startY)) / (2 * scale);
+        const nextSize = Math.max(10, Math.min(140, Math.round(startSize + delta * 0.8)));
+        if (!sizeSnapshotSaved) {
+          pushMapUndoSnapshot();
+          sizeSnapshotSaved = true;
+        }
+        lbl.fontSize = nextSize;
+        el.style.fontSize = nextSize + 'px';
+      }
+
+      function onResizeUp(ev) {
+        ev.stopPropagation();
+        window.removeEventListener('mousemove', onResizeMove, true);
+        window.removeEventListener('mouseup', onResizeUp, true);
+        if (typeof saveState === 'function') saveState();
+      }
+
+      window.addEventListener('mousemove', onResizeMove, true);
+      window.addEventListener('mouseup', onResizeUp, true);
+    });
+
+    el.appendChild(resizeHandle);
 
     el.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
@@ -9329,32 +9313,42 @@ function renderMapTextLabels() {
         ev.stopPropagation();
         window.removeEventListener('mousemove', onMove, true);
         window.removeEventListener('mouseup', onUp, true);
+        if (!moved) return;
 
-        if (moved) {
-          const finalLeft = parseFloat(el.style.left) || 0;
-          const finalTop = parseFloat(el.style.top) || 0;
-          const wrapper = document.getElementById('map-wrapper');
-          const tileSize = typeof TILE_SIZE === 'number' && TILE_SIZE > 0 ? TILE_SIZE : 40;
-          const minX = Number(wrapper?.dataset.minX || 0);
-          const minY = Number(wrapper?.dataset.minY || 0);
+        const tileSize = typeof TILE_SIZE === 'number' && TILE_SIZE > 0 ? TILE_SIZE : 40;
+        const rawLeft = (parseFloat(el.style.left) || 0) - tileSize;
+        const rawTop = parseFloat(el.style.top) || 0;
 
-          lbl.x = (finalLeft + minX) / tileSize;
-          lbl.y = (finalTop + minY) / tileSize;
+        const originPos = worldToWrapperPx(0, 0);
+        const unitXPos = worldToWrapperPx(1, 0);
+        const unitYPos = worldToWrapperPx(0, 1);
 
-          if (typeof saveState === 'function') saveState();
+        const stepX = (unitXPos.left - originPos.left) || tileSize;
+        const stepY = (unitYPos.top - originPos.top) || tileSize;
+
+        const nextX = (rawLeft - originPos.left) / stepX;
+        const nextY = (rawTop - originPos.top) / stepY;
+
+        if (Number.isFinite(nextX) && Number.isFinite(nextY)) {
+          pushMapUndoSnapshot();
+          lbl.x = nextX;
+          lbl.y = nextY;
         }
+
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderMapTextLabels === 'function') renderMapTextLabels();
       }
 
       window.addEventListener('mousemove', onMove, true);
       window.addEventListener('mouseup', onUp, true);
-    }, true);
+    });
 
     el.addEventListener('dblclick', (e) => {
       e.preventDefault();
       e.stopPropagation();
       if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
       openMapTextInputAt(lbl.x || 0, lbl.y || 0, lbl);
-    }, true);
+    });
 
     container.appendChild(el);
   });
