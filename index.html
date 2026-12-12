@@ -2481,8 +2481,22 @@
           <div class="map-subbar">
             <button class="icon-btn active-tool" id="btn-paint-brush" onclick="togglePaintBrushMode()">🖌️ 填色畫筆：開啟</button>
 
-            <select id="paint-terrain-type" style="font-size:0.79rem;" onchange="onPaintBrushSelectChange()"></select>
+<select id="paint-terrain-type" style="display:none;" onchange="onPaintBrushSelectChange()"></select>
 
+<button type="button" class="icon-btn active-tool" id="btn-mode-paint"
+  style="display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:3px 9px; font-size:0.78rem; line-height:1; position:relative;"
+  onclick="handlePaintBtnClick(event)" title="切換自由填色／點擊揀色">
+  <span>🎨</span>
+  <span id="paint-color-bar" style="width:16px; height:3px; border-radius:999px; background:#8ec07c;"></span>
+  <input type="color" id="edit-selected-terrain-color" value="#8ec07c"
+    style="position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;"
+    onchange="onEditSelectedTerrainColor(this.value); syncPaintColorBar(this.value);" />
+</button>
+
+<button type="button" class="icon-btn" id="btn-mode-erase"
+  style="padding:3px 8px; font-size:0.78rem;"
+  onclick="setBrushMode('erase')" title="擦除填色">🧹</button>
+            
             <label style="display:inline-flex; align-items:center; gap:4px;" title="修改目前選取地貌／自訂顏色">
               顏色：
               <input type="color" id="edit-selected-terrain-color" value="#8ec07c" style="width:30px; height:24px; border:none; background:none; cursor:pointer;" onchange="onEditSelectedTerrainColor(this.value)" />
@@ -2881,16 +2895,7 @@
     const TILE_SIZE = 40;
 
     function createDefaultTerrainOptions() {
-      return [
-        { key: 'sea', label: '🌊 深海', color: '#56b4e9', defaultColor: '#56b4e9', kind: 'sea', custom: false },
-        { key: 'shallow', label: '💧 淺海', color: '#7dd3fc', defaultColor: '#7dd3fc', kind: 'shallow', custom: false },
-        { key: 'sand', label: '🏖️ 沙灘', color: '#e3d09b', defaultColor: '#e3d09b', kind: 'sand', custom: false },
-        { key: 'grass', label: '🌿 平原／草地', color: '#8ec07c', defaultColor: '#8ec07c', kind: 'grass', custom: false },
-        { key: 'forest', label: '🌲 森林', color: '#458554', defaultColor: '#458554', kind: 'forest', custom: false },
-        { key: 'mountain', label: '⛰️ 山脈', color: '#78716c', defaultColor: '#78716c', kind: 'mountain', custom: false },
-        { key: 'snow', label: '❄️ 雪山', color: '#ffffff', defaultColor: '#ffffff', kind: 'snow', custom: false },
-        { key: 'desert', label: '🏜️ 荒漠', color: '#d8b473', defaultColor: '#d8b473', kind: 'desert', custom: false }
-      ];
+      return [];
     }
 
     function generateTerrainSeed() {
@@ -7614,12 +7619,10 @@
       const prev = sel.value;
       sel.innerHTML = '';
 
-      (s.map.terrainOptions || []).forEach(opt => {
-        const el = document.createElement('option');
-        el.value = opt.key;
-        el.textContent = opt.label;
-        sel.appendChild(el);
-      });
+      const paintOpt = document.createElement('option');
+      paintOpt.value = 'paint';
+      paintOpt.textContent = '🎨 自由填色';
+      sel.appendChild(paintOpt);
 
       const eraseOpt = document.createElement('option');
       eraseOpt.value = 'erase';
@@ -7629,11 +7632,48 @@
       if (prev && Array.from(sel.options).some(o => o.value === prev)) {
         sel.value = prev;
       } else {
-        sel.value = 'grass';
+        sel.value = 'paint';
       }
 
       syncSelectedTerrainColorPicker(s);
+      updateBrushModeButtons(sel.value);
     }
+
+    function setBrushMode(mode) {
+  const sel = document.getElementById('paint-terrain-type');
+  if (sel) {
+    sel.value = mode === 'erase' ? 'erase' : 'paint';
+    sel.dispatchEvent(new Event('change'));
+  }
+  updateBrushModeButtons(mode === 'erase' ? 'erase' : 'paint');
+}
+
+function syncPaintColorBar(hex) {
+  const bar = document.getElementById('paint-color-bar');
+  if (bar && hex) bar.style.background = hex;
+}
+
+window.handlePaintBtnClick = function () {
+  const sel = document.getElementById('paint-terrain-type');
+  const alreadyPaint = sel && sel.value === 'paint';
+  setBrushMode('paint');
+  if (alreadyPaint) {
+    const inp = document.getElementById('edit-selected-terrain-color');
+    if (inp) {
+      inp.style.pointerEvents = 'auto';
+      inp.click();
+      setTimeout(() => { inp.style.pointerEvents = 'none'; }, 300);
+    }
+  }
+};
+
+
+function updateBrushModeButtons(activeMode) {
+  const paintBtn = document.getElementById('btn-mode-paint');
+  const eraseBtn = document.getElementById('btn-mode-erase');
+  if (paintBtn) paintBtn.classList.toggle('active-tool', activeMode !== 'erase');
+  if (eraseBtn) eraseBtn.classList.toggle('active-tool', activeMode === 'erase');
+}
 
     function getActiveBrushColor(s) {
       const key = document.getElementById('paint-terrain-type')?.value || 'grass';
@@ -7657,6 +7697,7 @@
       colorInp.disabled = false;
       if (resetBtn) resetBtn.disabled = false;
       colorInp.value = getActiveBrushColor(s);
+      syncPaintColorBar(colorInp.value);
     }
 
     function onPaintBrushSelectChange() {
