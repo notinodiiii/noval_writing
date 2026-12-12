@@ -1530,93 +1530,163 @@
     }
 
     .inline-pin-editor {
-  display: none;
-  position: absolute;
-  z-index: 60;
-  width: 240px;
-  background: rgba(24, 24, 27, 0.96);
-  color: #fff;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  border-radius: 10px;
-  padding: 10px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
-  flex-direction: column;
-  align-items: stretch;
-  gap: 7px;
-  font-size: 0.82rem;
-  transform: translate(34px, -24px);
-}
+      display: none;
+      position: absolute;
+      z-index: 60;
+      width: 240px;
+      background: rgba(24, 24, 27, 0.96);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      font-size: 0.82rem;
+      transform: translate(34px, -24px);
+    }
 
-.inline-pin-editor.open {
-  display: flex;
-}
+    .inline-pin-editor.open {
+      display: flex;
+    }
 
-.inline-pin-editor #pin-editor-mode-label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #e4e4e7;
-}
+    .inline-pin-editor #pin-editor-mode-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e4e4e7;
+    }
 
-.inline-pin-editor input[type="text"] {
-  width: 100%;
-  box-sizing: border-box;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
-  color: #fff;
-  padding: 5px 8px;
-  font-size: 0.85rem;
-}
+    .inline-pin-editor input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      color: #fff;
+      padding: 5px 8px;
+      font-size: 0.85rem;
+    }
 
-.pin-popover-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
+    .pin-popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
 
-.inline-pin-editor,
-.inline-pin-editor * {
-  user-select: text !important;
-  -webkit-user-select: text !important;
-  pointer-events: auto !important;
-}
+    .inline-pin-editor,
+    .inline-pin-editor * {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      pointer-events: auto !important;
+    }
 
-.inline-pin-editor input[type="text"] {
-  cursor: text;
-}
+    .inline-pin-editor input[type="text"] {
+      cursor: text;
+    }
 
-.pin-popover-icon-btns {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
+    .pin-popover-icon-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
 
-.pin-icon-btn {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  font-size: 0.85rem;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
+    .pin-icon-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 0.85rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
 
-.pin-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.22);
-}
+    .pin-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
 
-.pin-icon-btn.del:hover {
-  background: rgba(239, 68, 68, 0.35);
-  border-color: rgba(239, 68, 68, 0.6);
-}
+    .pin-icon-btn.del:hover {
+      background: rgba(239, 68, 68, 0.35);
+      border-color: rgba(239, 68, 68, 0.6);
+    }
+
+    .map-text-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 22;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #1f2937;
+      background: rgba(255, 255, 255, 0.72);
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+      cursor: move;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .map-text-label.selected {
+      outline: 1.5px dashed #6366f1;
+    }
+
+    .map-text-label-input {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 99;
+      min-width: 140px;
+      padding: 4px 9px;
+      border: 1.5px solid #6366f1;
+      border-radius: 6px;
+      background: #fff;
+      color: #111827;
+      font-size: 1.35rem;
+      font-weight: 700;
+      outline: none;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      pointer-events: auto !important;
+      cursor: text !important;
+    }
+
+    .ms-paint-a {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 900;
+      font-size: 1.05em;
+      line-height: 1;
+      display: inline-block;
+    }
+
+    #btn-add-text-label {
+      position: relative;
+      z-index: 5;
+      pointer-events: auto;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #btn-add-text-label .text-tool-glyph {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 800;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    #btn-add-text-label.active {
+      background: var(--accent, #7c3aed);
+      color: #fff;
+      border-color: var(--accent, #7c3aed);
+    }
 
     .map-stage {
       flex: 1;
@@ -2588,22 +2658,23 @@
 
           <div class="map-subbar">
             <button type="button" class="icon-btn" id="btn-paint-brush" onclick="setPanMode()" title="移動地圖（關閉畫筆）" style="padding:3px 8px; font-size:0.85rem;">✥</button>
+            <button type="button" class="icon-btn" id="btn-add-text-label" title="新增文字標籤" onclick="toggleTextLabelMode()"><span class="text-tool-glyph">T</span></button>
 
-<select id="paint-terrain-type" style="display:none;" onchange="onPaintBrushSelectChange()"></select>
+            <select id="paint-terrain-type" style="display:none;" onchange="onPaintBrushSelectChange()"></select>
 
-<button type="button" class="icon-btn active-tool" id="btn-mode-paint"
-  style="display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:3px 9px; font-size:0.78rem; line-height:1; position:relative;"
-  onclick="handlePaintBtnClick(event)" title="切換自由填色／點擊揀色">
-  <span>🎨</span>
-  <span id="paint-color-bar" style="width:16px; height:3px; border-radius:999px; background:#8ec07c;"></span>
-  <input type="color" id="edit-selected-terrain-color" value="#8ec07c"
-    style="position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;"
-    onchange="onEditSelectedTerrainColor(this.value); syncPaintColorBar(this.value);" />
-</button>
+            <button type="button" class="icon-btn active-tool" id="btn-mode-paint"
+              style="display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:3px 9px; font-size:0.78rem; line-height:1; position:relative;"
+              onclick="handlePaintBtnClick(event)" title="切換自由填色／點擊揀色">
+              <span>🎨</span>
+              <span id="paint-color-bar" style="width:16px; height:3px; border-radius:999px; background:#8ec07c;"></span>
+              <input type="color" id="edit-selected-terrain-color" value="#8ec07c"
+                style="position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;"
+                onchange="onEditSelectedTerrainColor(this.value); syncPaintColorBar(this.value);" />
+              </button>
 
-<button type="button" class="icon-btn" id="btn-mode-erase"
-  style="padding:3px 8px; font-size:0.78rem;"
-  onclick="setBrushMode('erase')" title="擦除填色">🧹</button>
+            <button type="button" class="icon-btn" id="btn-mode-erase"
+              style="padding:3px 8px; font-size:0.78rem;"
+              onclick="setBrushMode('erase')" title="擦除填色">🧹</button>
             
             <label style="display:inline-flex; align-items:center; gap:4px;" title="修改目前選取地貌／自訂顏色">
               顏色：
@@ -7987,6 +8058,7 @@ function createNoise2D(seed = 12345) {
     }
 
     function setPanMode() {
+      if (typeof setTextLabelMode === 'function') setTextLabelMode(false);
   const s = getCurrentSeries();
   s.map.paintBrushEnabled = false;
   saveState();
@@ -7995,6 +8067,7 @@ function createNoise2D(seed = 12345) {
 }
 
 function activatePaintSubMode(mode) {
+  if (typeof setTextLabelMode === 'function') setTextLabelMode(false);
   const s = getCurrentSeries();
   s.map.paintBrushEnabled = true;
   const sel = document.getElementById('paint-terrain-type');
@@ -8234,8 +8307,9 @@ function redoMapPaint() {
     }
 
     function onMapStageMouseDown(e) {
-      if (e.target.closest('.map-pin') || e.target.closest('.map-block') || e.target.closest('.block-resize-handle')) return;
+      if (e.target.closest('.map-pin') || e.target.closest('.map-text-label') || e.target.closest('.map-block') || e.target.closest('.block-resize-handle')) return;
       const s = getCurrentSeries();
+      if (typeof isTextLabelMode !== 'undefined' && isTextLabelMode) return;
       if (s.map?.paintBrushEnabled && !s.map?.imageUrl && e.button === 0 && !e.shiftKey) {
         isPaintingTiles = true;
         lastPaintedKey = '';
@@ -8861,7 +8935,8 @@ function renderHallownestParchmentLayer(
       }
 
         renderMapBlocks();
-         renderMapPins();
+        renderMapPins();
+        renderMapTextLabels();
 
         const mapStage = document.getElementById('map-stage') || document.getElementById('map-wrapper');
         if (mapStage && mapStage.dataset.contextmenuBound !== '1') {
@@ -8869,6 +8944,16 @@ function renderHallownestParchmentLayer(
           mapStage.addEventListener('contextmenu', (e) => {
             e.preventDefault();
             e.stopPropagation();
+
+        if (typeof isTextLabelMode !== 'undefined' && isTextLabelMode) {
+          const stage = document.getElementById('map-stage');
+          const wrapper = document.getElementById('map-wrapper');
+          if (stage) {
+            stage.classList.remove('panning');
+            stage.style.cursor = 'text';
+          }
+          if (wrapper) wrapper.style.cursor = 'text';
+        }
           });
         }
       } 
@@ -9011,13 +9096,269 @@ function renderHallownestParchmentLayer(
     }
 
     function onMapCanvasClick(e) {
-      if (isPanningMap || blockDragMoved || pinDragMoved || paintStrokeMoved) return;
-      if (!document.getElementById('toggle-pin-mode').checked) return;
-      if (e.target.closest('.map-pin') || e.target.closest('.map-block') || e.target.closest('.block-resize-handle')) return;
+  if (e.target.closest('.map-pin') || e.target.closest('.map-text-label') || e.target.closest('.map-block') || e.target.closest('.block-resize-handle')) return;
 
-      const pt = clientToWorldCoord(e.clientX, e.clientY);
-      openInlinePinEditorForCreate(pt.x, pt.y);
+  if (typeof isTextLabelMode !== 'undefined' && isTextLabelMode) {
+    const pt = clientToWorldCoord(e.clientX, e.clientY);
+    openMapTextInputAt(pt.x, pt.y);
+    return;
+  }
+
+  if (isPanningMap || blockDragMoved || pinDragMoved || paintStrokeMoved) return;
+  if (!document.getElementById('toggle-pin-mode').checked) return;
+
+  const pt = clientToWorldCoord(e.clientX, e.clientY);
+  openInlinePinEditorForCreate(pt.x, pt.y);
+}
+
+let isTextLabelMode = false;
+
+function setTextLabelMode(active) {
+  isTextLabelMode = Boolean(active);
+  const btn = document.getElementById('btn-add-text-label');
+  if (btn) btn.classList.toggle('active-tool', isTextLabelMode);
+
+  const stage = document.getElementById('map-stage');
+  const wrapper = document.getElementById('map-wrapper');
+
+  if (isTextLabelMode) {
+    if (stage) {
+      stage.classList.remove('panning');
+      stage.style.cursor = 'text';
     }
+    if (wrapper) wrapper.style.cursor = 'text';
+
+    document.querySelectorAll('.map-subbar .icon-btn').forEach((el) => {
+      if (el.id !== 'btn-add-text-label') {
+        el.classList.remove('active-tool', 'active');
+      }
+    });
+
+    const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+    if (s && s.map && s.map.paintBrushEnabled) {
+      s.map.paintBrushEnabled = false;
+      if (typeof saveState === 'function') saveState();
+    }
+  } else {
+    if (stage) stage.style.cursor = '';
+    if (wrapper) wrapper.style.cursor = '';
+  }
+}
+
+function toggleTextLabelMode() {
+  setTextLabelMode(!isTextLabelMode);
+}
+
+function getMapScaleFactor() {
+  const transformLayer = document.getElementById('map-transform-layer');
+  if (transformLayer) {
+    const match = transformLayer.style.transform.match(/scale\(([^)]+)\)/);
+    if (match && !Number.isNaN(Number(match[1]))) {
+      return Number(match[1]) || 1;
+    }
+  }
+  const wrapper = document.getElementById('map-wrapper');
+  if (wrapper) {
+    const rect = wrapper.getBoundingClientRect();
+    const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
+    const w = Number(wrapper.style.width.replace('px', '')) || tileSize;
+    if (rect.width > 0 && w > 0) return rect.width / w;
+  }
+  return 1;
+}
+
+function worldToWrapperPx(worldX, worldY) {
+  const wrapper = document.getElementById('map-wrapper');
+  const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
+  const minX = Number(wrapper?.dataset.minX || 0);
+  const minY = Number(wrapper?.dataset.minY || 0);
+  return {
+    left: worldX * tileSize - minX,
+    top: worldY * tileSize - minY
+  };
+}
+
+function removeElementsSafely(selector, root = document) {
+  if (!root) return;
+  root.querySelectorAll(selector).forEach((el) => {
+    if (el && el.parentNode) {
+      el.parentNode.removeChild(el);
+    }
+  });
+}
+
+function openMapTextInputAt(worldX, worldY, existingLabel = null) {
+  removeElementsSafely('.map-text-label-input', document.body);
+
+  const wrapper = document.getElementById('map-wrapper');
+  const tileSize = typeof TILE_SIZE === 'number' && TILE_SIZE > 0 ? TILE_SIZE : 40;
+  const minX = Number(wrapper?.dataset.minX || 0);
+  const minY = Number(wrapper?.dataset.minY || 0);
+  const pos = worldToWrapperPx(worldX, worldY);
+
+  let screenLeft = window.innerWidth / 2;
+  let screenTop = window.innerHeight / 2;
+
+  if (wrapper) {
+    const rect = wrapper.getBoundingClientRect();
+    const scaleX = rect.width / Math.max(1, parseFloat(wrapper.style.width) || tileSize);
+    const scaleY = rect.height / Math.max(1, parseFloat(wrapper.style.height) || tileSize);
+    screenLeft = rect.left + pos.left * scaleX;
+    screenTop = rect.top + pos.top * scaleY;
+  }
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'map-text-label-input';
+  input.value = existingLabel ? existingLabel.text : '';
+  input.placeholder = '輸入地名／區域...';
+  input.style.position = 'fixed';
+  input.style.left = screenLeft + 'px';
+  input.style.top = screenTop + 'px';
+  input.style.transform = 'translate(-50%, -50%)';
+  input.style.zIndex = '99999';
+  input.style.userSelect = 'text';
+  input.style.webkitUserSelect = 'text';
+  input.style.pointerEvents = 'auto';
+
+  ['mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'pointerdown', 'pointerup'].forEach((evName) => {
+    input.addEventListener(evName, (e) => {
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    });
+  });
+
+  input.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitText();
+    } else if (e.key === 'Escape') {
+      committed = true;
+      if (input.parentNode) input.parentNode.removeChild(input);
+    }
+  });
+
+  let committed = false;
+  function commitText() {
+    if (committed) return;
+    committed = true;
+    const val = input.value.trim();
+    if (input.parentNode) input.parentNode.removeChild(input);
+
+    const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+    if (!s || !s.map) return;
+    if (!Array.isArray(s.map.textLabels)) s.map.textLabels = [];
+
+    if (existingLabel) {
+      if (!val) {
+        s.map.textLabels = s.map.textLabels.filter((item) => item.id !== existingLabel.id);
+      } else {
+        existingLabel.text = val;
+      }
+    } else if (val) {
+      s.map.textLabels.push({
+        id: 'lbl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        x: worldX,
+        y: worldY,
+        text: val
+      });
+    }
+
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderMap === 'function') renderMap();
+  }
+
+  document.body.appendChild(input);
+
+  setTimeout(() => {
+    if (!document.body.contains(input)) return;
+    input.focus();
+    input.select();
+    input.addEventListener('blur', () => {
+      setTimeout(commitText, 80);
+    });
+  }, 30);
+}
+
+function renderMapTextLabels() {
+  const pinsLayer = document.getElementById('map-pins-layer');
+  const wrapper = document.getElementById('map-wrapper');
+  const container = pinsLayer || wrapper;
+  const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+  if (!container || !s || !s.map) return;
+
+  removeElementsSafely('.map-text-label', container);
+  const labels = Array.isArray(s.map.textLabels) ? s.map.textLabels : [];
+
+  labels.forEach((lbl) => {
+    const pos = worldToWrapperPx(lbl.x || 0, lbl.y || 0);
+    const el = document.createElement('div');
+    el.className = 'map-text-label';
+    el.textContent = lbl.text;
+    el.style.left = pos.left + 'px';
+    el.style.top = pos.top + 'px';
+    el.style.pointerEvents = 'auto';
+    el.style.zIndex = '40';
+
+    el.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+
+      let moved = false;
+      const startClientX = e.clientX;
+      const startClientY = e.clientY;
+      const startLeft = parseFloat(el.style.left) || 0;
+      const startTop = parseFloat(el.style.top) || 0;
+      const scale = getMapScaleFactor() || 1;
+
+      function onMove(ev) {
+        const dx = ev.clientX - startClientX;
+        const dy = ev.clientY - startClientY;
+        if (Math.hypot(dx, dy) > 2) moved = true;
+        if (!moved) return;
+
+        el.style.left = (startLeft + dx / scale) + 'px';
+        el.style.top = (startTop + dy / scale) + 'px';
+      }
+
+      function onUp(ev) {
+        ev.stopPropagation();
+        window.removeEventListener('mousemove', onMove, true);
+        window.removeEventListener('mouseup', onUp, true);
+
+        if (moved) {
+          const finalLeft = parseFloat(el.style.left) || 0;
+          const finalTop = parseFloat(el.style.top) || 0;
+          const wrapper = document.getElementById('map-wrapper');
+          const tileSize = typeof TILE_SIZE === 'number' && TILE_SIZE > 0 ? TILE_SIZE : 40;
+          const minX = Number(wrapper?.dataset.minX || 0);
+          const minY = Number(wrapper?.dataset.minY || 0);
+
+          lbl.x = (finalLeft + minX) / tileSize;
+          lbl.y = (finalTop + minY) / tileSize;
+
+          if (typeof saveState === 'function') saveState();
+        }
+      }
+
+      window.addEventListener('mousemove', onMove, true);
+      window.addEventListener('mouseup', onUp, true);
+    }, true);
+
+    el.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      openMapTextInputAt(lbl.x || 0, lbl.y || 0, lbl);
+    }, true);
+
+    container.appendChild(el);
+  });
+}
 
     async function uploadMapImage(e) {
       const file = e.target.files?.[0];
