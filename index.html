@@ -2443,6 +2443,7 @@
             <button class="icon-btn" id="btn-upload-map-img" onclick="document.getElementById('map-upload').click()">📁 自訂底圖</button>
             <input type="file" id="map-upload" accept="image/*" style="display:none" onchange="uploadMapImage(event)" />
             <button class="icon-btn" onclick="clearCustomMapImage()">刪除底圖</button>
+            <button class="icon-btn" onclick="clearPaintedTiles()">重設底圖</button>
 
             <div class="zoom-controls" style="margin-left:auto;">
               <button class="zoom-btn" title="縮小地圖" onclick="zoomMapAtCenter(1/1.2)">－</button>
@@ -2471,8 +2472,6 @@
               <option value="1">1×1 單格</option>
               <option value="3">3×3 大筆刷</option>
             </select>
-
-            <button class="icon-btn" style="padding:3px 7px; font-size:0.75rem;" onclick="clearPaintedTiles()">清除手繪填色</button>
 
             <span style="color:var(--border);">|</span>
 
