@@ -1576,6 +1576,31 @@
       z-index: 1;
     }
 
+    /* 手繪水彩＋墨線區域 SVG 圖層（疊加於底圖/格線之上、Pin 之下） */
+    .hallownest-watercolor-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 2;
+    }
+
+    /* 水彩內部填色：低飽和度微幅柔化，配合 0.25 ~ 0.35 透明度 */
+    .hallownest-watercolor-fill {
+      mix-blend-mode: multiply;
+    }
+
+    /* Cornifer 手繪墨線外框：深炭灰／墨黑 #2c303a，約 1.9px 線寬 */
+    .hallownest-ink-border {
+      stroke: #2c303a;
+      stroke-width: 1.9px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
     .map-blocks-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 
     .map-block {
@@ -7770,21 +7795,52 @@ function createNoise2D(seed = 12345) {
       let html = `<rect x="${bounds.minX}" y="${bounds.minY}" width="${bounds.w}" height="${bounds.h}" fill="#ffffff" />`;
 
       for (let gx = startGx; gx < endGx; gx++) {
-        for (let gy = startGy; gy < endGy; gy++) {
-          const coordKey = `${gx},${gy}`;
-          const paintEntry = painted[coordKey];
-          const val = paintEntry ? (typeof paintEntry === 'object' ? paintEntry.key : paintEntry) : baseTiles[coordKey];
-          if (!val) continue;
+  for (let gy = startGy; gy < endGy; gy++) {
+    const coordKey = `${gx},${gy}`;
+    const paintEntry = painted[coordKey];
+    const val = paintEntry ? (typeof paintEntry === 'object' ? paintEntry.key : paintEntry) : baseTiles[coordKey];
+    if (!val) continue;
 
-          const px = gx * TILE_SIZE;
-          const py = gy * TILE_SIZE;
-          const overrideColor = paintEntry && typeof paintEntry === 'object' && paintEntry.color
-            ? paintEntry.color
-            : (customColorMap[val] || pal[val] || pal.grass);
+    const px = gx * TILE_SIZE;
+    const py = gy * TILE_SIZE;
+    const rawColor = paintEntry && typeof paintEntry === 'object' && paintEntry.color
+      ? paintEntry.color
+      : (customColorMap[val] || pal[val] || pal.grass);
 
-          html += `<rect x="${px}" y="${py}" width="${TILE_SIZE}" height="${TILE_SIZE}" fill="${overrideColor}" />`;
-        }
-      }
+    const hexMatch = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((rawColor || '').trim());
+    let fillRgba = 'rgba(125, 168, 120, 0.3)';
+    if (hexMatch) {
+      const hex = hexMatch[1].length === 3
+        ? hexMatch[1].split('').map(ch => ch + ch).join('')
+        : hexMatch[1];
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      fillRgba = `rgba(${r}, ${g}, ${b}, 0.3)`;
+    }
+
+    html += `<rect x="${px - 0.5}" y="${py - 0.5}" width="${TILE_SIZE + 1}" height="${TILE_SIZE + 1}" fill="${fillRgba}" fill-opacity="0.45" />`;
+
+    const getNeighborVal = (nx, ny) => {
+      const nKey = `${nx},${ny}`;
+      const nEntry = painted[nKey];
+      return nEntry ? (typeof nEntry === 'object' ? nEntry.key : nEntry) : baseTiles[nKey];
+    };
+
+    if (getNeighborVal(gx, gy - 1) !== val) {
+      html += `<line x1="${px}" y1="${py}" x2="${px + TILE_SIZE}" y2="${py}" stroke="#2c303a" stroke-width="3" stroke-linecap="round" />`;
+    }
+    if (getNeighborVal(gx, gy + 1) !== val) {
+      html += `<line x1="${px}" y1="${py + TILE_SIZE}" x2="${px + TILE_SIZE}" y2="${py + TILE_SIZE}" stroke="#2c303a" stroke-width="3" stroke-linecap="round" />`;
+    }
+    if (getNeighborVal(gx - 1, gy) !== val) {
+      html += `<line x1="${px}" y1="${py}" x2="${px}" y2="${py + TILE_SIZE}" stroke="#2c303a" stroke-width="3" stroke-linecap="round" />`;
+    }
+    if (getNeighborVal(gx + 1, gy) !== val) {
+      html += `<line x1="${px + TILE_SIZE}" y1="${py}" x2="${px + TILE_SIZE}" y2="${py + TILE_SIZE}" stroke="#2c303a" stroke-width="3" stroke-linecap="round" />`;
+    }
+  }
+}
 
       let gridLines = '';
       for (let gx = startGx; gx <= endGx; gx++) {
@@ -8465,6 +8521,73 @@ function createNoise2D(seed = 12345) {
       });
       applyMapTransform();
     }
+
+function renderHallownestParchmentLayer(
+  svgEl,
+  getTileColorAt,
+  paintedTiles,
+  tileSize,
+  watercolorAlpha = PARCHMENT_WATERCOLOR_ALPHA
+) {
+  if (!svgEl || !Array.isArray(paintedTiles)) return;
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const filterUrl = ensureParchmentInkFilter(svgEl);
+
+  Array.from(svgEl.children).forEach(child => {
+    if (child.tagName.toLowerCase() !== 'defs') {
+      child.remove();
+    }
+  });
+
+  const fillLayer = document.createElementNS(SVG_NS, 'g');
+  fillLayer.setAttribute('class', 'hallownest-watercolor-fill');
+
+  const inkLayer = document.createElementNS(SVG_NS, 'g');
+  inkLayer.setAttribute('class', 'hallownest-ink-border');
+  inkLayer.setAttribute('filter', filterUrl);
+
+  for (const tile of paintedTiles) {
+    if (!tile || !tile.color) continue;
+
+    const { x, y, color } = tile;
+    const px = x * tileSize;
+    const py = y * tileSize;
+
+    const rect = document.createElementNS(SVG_NS, 'rect');
+    rect.setAttribute('x', px - 0.5);
+    rect.setAttribute('y', py - 0.5);
+    rect.setAttribute('width', tileSize + 1);
+    rect.setAttribute('height', tileSize + 1);
+    rect.setAttribute('fill', toWatercolorFill(color, watercolorAlpha));
+    fillLayer.appendChild(rect);
+
+    const edges = [
+      { nx: x,     ny: y - 1, x1: px,          y1: py,          x2: px + tileSize, y2: py },
+      { nx: x,     ny: y + 1, x1: px,          y1: py + tileSize, x2: px + tileSize, y2: py + tileSize },
+      { nx: x - 1, ny: y,     x1: px,          y1: py,          x2: px,          y2: py + tileSize },
+      { nx: x + 1, ny: y,     x1: px + tileSize, y1: py,          x2: px + tileSize, y2: py + tileSize }
+    ];
+
+    for (const edge of edges) {
+      const neighborColor = getTileColorAt(edge.nx, edge.ny);
+      if (neighborColor !== color) {
+        const line = document.createElementNS(SVG_NS, 'line');
+        line.setAttribute('x1', edge.x1);
+        line.setAttribute('y1', edge.y1);
+        line.setAttribute('x2', edge.x2);
+        line.setAttribute('y2', edge.y2);
+        line.setAttribute('stroke', PARCHMENT_INK_COLOR);
+        line.setAttribute('stroke-width', String(PARCHMENT_STROKE_WIDTH));
+        line.setAttribute('stroke-linecap', 'round');
+        inkLayer.appendChild(line);
+      }
+    }
+  }
+
+  svgEl.appendChild(fillLayer);
+  svgEl.appendChild(inkLayer);
+}
 
     function renderMap() {
       const s = getCurrentSeries();
