@@ -1530,17 +1530,93 @@
     }
 
     .inline-pin-editor {
-      display: none;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-      background: rgba(124, 58, 237, 0.12);
-      border: 1px solid var(--accent);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-    }
-    .inline-pin-editor.open { display: flex; }
+  display: none;
+  position: absolute;
+  z-index: 60;
+  width: 240px;
+  background: rgba(24, 24, 27, 0.96);
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  font-size: 0.82rem;
+  transform: translate(34px, -24px);
+}
+
+.inline-pin-editor.open {
+  display: flex;
+}
+
+.inline-pin-editor #pin-editor-mode-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e4e4e7;
+}
+
+.inline-pin-editor input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: #fff;
+  padding: 5px 8px;
+  font-size: 0.85rem;
+}
+
+.pin-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.inline-pin-editor,
+.inline-pin-editor * {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  pointer-events: auto !important;
+}
+
+.inline-pin-editor input[type="text"] {
+  cursor: text;
+}
+
+.pin-popover-icon-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.pin-icon-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pin-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.pin-icon-btn.del:hover {
+  background: rgba(239, 68, 68, 0.35);
+  border-color: rgba(239, 68, 68, 0.6);
+}
 
     .map-stage {
       flex: 1;
@@ -1659,23 +1735,55 @@
     .map-pin.locked { cursor: pointer; }
 
     .pin-icon-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 48px;
-      border-radius: 50% 50% 50% 0;
-      transform: rotate(-45deg);
-      border: 2.5px solid #fff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      margin-bottom: 6px;
-    }
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid var(--pin-color, #ef4444);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.34), 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  margin-bottom: 11px;
+  overflow: visible;
+  padding: 0;
+}
 
-    .pin-icon-glyph {
-      transform: rotate(45deg);
-      font-size: 1.45rem;
-      line-height: 1;
-    }
+.pin-icon-badge::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 10px solid var(--pin-color, #ef4444);
+}
+
+.pin-icon-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.pin-icon-glyph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
 
     .pin-label-wrap {
       position: absolute;
@@ -2479,7 +2587,7 @@
           </div>
 
           <div class="map-subbar">
-            <button class="icon-btn active-tool" id="btn-paint-brush" onclick="togglePaintBrushMode()">🖌️ 填色畫筆：開啟</button>
+            <button type="button" class="icon-btn" id="btn-paint-brush" onclick="setPanMode()" title="移動地圖（關閉畫筆）" style="padding:3px 8px; font-size:0.85rem;">✥</button>
 
 <select id="paint-terrain-type" style="display:none;" onchange="onPaintBrushSelectChange()"></select>
 
@@ -2502,48 +2610,23 @@
               <input type="color" id="edit-selected-terrain-color" value="#8ec07c" style="width:30px; height:24px; border:none; background:none; cursor:pointer;" onchange="onEditSelectedTerrainColor(this.value)" />
             </label>
 
-            <button class="icon-btn" id="btn-reset-brush-color" style="padding:3px 7px; font-size:0.75rem;" title="還原為預設顏色" onclick="resetSelectedTerrainColor()">↺ 返回預設</button>
-
-            <button class="icon-btn" style="padding:3px 7px; font-size:0.75rem;" title="新增自訂顏色或地貌名稱" onclick="toggleInlineForm('custom-terrain-form', 'new-terrain-name')">＋ 新增顏色</button>
-            <button class="icon-btn danger" style="padding:3px 7px; font-size:0.75rem;" title="刪除自訂選項" onclick="deleteCurrentCustomTerrain()">刪除自訂項</button>
+            <button type="button" class="icon-btn" id="btn-map-undo" style="padding:3px 8px; font-size:0.78rem;" title="返回上一步" onclick="undoMapPaint()">↩</button>
+            <button type="button" class="icon-btn" id="btn-map-redo" style="padding:3px 8px; font-size:0.78rem;" title="撤銷返回上一步" onclick="redoMapPaint()">↪</button>
 
             <select id="paint-brush-size" style="font-size:0.79rem;" title="畫筆大小">
               <option value="1">1×1 單格</option>
               <option value="3">3×3 大筆刷</option>
+              <option value="5">5×5 超大筆刷</option>
+              <option value="10">10×10 巨型筆刷</option>
             </select>
 
             <span style="color:var(--border);">|</span>
-
-            <select id="new-block-type" style="font-size:0.79rem;">
-              <option value="continent">🏝️ 大陸塊</option>
-              <option value="archipelago">⚓ 群島塊</option>
-              <option value="mountains">⛰️ 山脈群</option>
-              <option value="forest">🌲 森林帶</option>
-              <option value="sea">🌊 海域區</option>
-              <option value="compass">🧭 羅盤標</option>
-              <option value="scroll-banner">📜 疆域牌</option>
-            </select>
-            <input type="text" id="new-block-label" placeholder="區塊名稱..." style="width:92px; font-size:0.79rem; padding:4px 6px;" />
-            <button class="btn-small-accent" style="padding:4px 8px; font-size:0.76rem;" onclick="addMapBlock()">＋ 放區塊</button>
-
-            <span style="color:var(--border);">|</span>
-
-            <select id="new-pin-icon" style="font-size:0.79rem;" title="選擇地標圖示">
-              <option value="🚩">🚩 旗幟</option>
-              <option value="🏰">🏰 城池</option>
-              <option value="⚔️">⚔️ 戰場</option>
-              <option value="⛰️">⛰️ 山峰</option>
-              <option value="🌲">🌲 秘林</option>
-              <option value="⚓">⚓ 港口</option>
-              <option value="🏛️">🏛️ 聖殿</option>
-              <option value="🔮">🔮 秘境</option>
-            </select>
 
             <select id="new-pin-faction" style="font-size:0.79rem;" onchange="onPinFactionSelectChange()"></select>
             <input type="color" id="new-pin-color" value="#ef4444" style="width:28px; height:24px; border:none; background:none; cursor:pointer;" />
 
             <label style="font-size:0.78rem; display:flex; align-items:center; gap:3px; cursor:pointer;">
-              <input type="checkbox" id="toggle-pin-mode" checked />
+              <input type="checkbox" id="toggle-pin-mode" />
               點擊插旗
             </label>
 
@@ -2570,15 +2653,19 @@
           </div>
 
           <div class="inline-pin-editor" id="inline-pin-editor">
-            <strong id="pin-editor-mode-label">新增地標：</strong>
+            <div class="pin-popover-header">
+              <strong id="pin-editor-mode-label">新增地標：</strong>
+              <div class="pin-popover-icon-btns">
+                <button type="button" class="pin-icon-btn save" title="儲存地標" onclick="saveInlinePin()">💾</button>
+                <button type="button" class="pin-icon-btn del" id="inline-pin-del-btn" style="display:none;" title="刪除地標" onclick="deleteInlinePin()">🗑️</button>
+                <button type="button" class="pin-icon-btn close" title="取消" onclick="closeInlinePinEditor()">✕</button>
+              </div>
+            </div>
             <input type="hidden" id="edit-pin-id" />
             <input type="hidden" id="pending-pin-x" />
             <input type="hidden" id="pending-pin-y" />
-            <input type="text" id="inline-pin-name" placeholder="地點名稱..." style="width:150px;" />
-            <input type="text" id="inline-pin-desc" placeholder="備註／事件描述..." style="flex:1; min-width:180px;" />
-            <button class="btn-small-accent" onclick="saveInlinePin()">儲存地標</button>
-            <button class="icon-btn danger" id="inline-pin-del-btn" style="display:none;" onclick="deleteInlinePin()">刪除此地標</button>
-            <button class="icon-btn" onclick="closeInlinePinEditor()">取消</button>
+            <input type="text" id="inline-pin-name" placeholder="地點名稱..." onkeydown="if(event.key==='Enter') saveInlinePin()" />
+            <input type="text" id="inline-pin-desc" placeholder="備註／事件描述..." onkeydown="if(event.key==='Enter') saveInlinePin()" />
           </div>
 
           <div class="map-stage" id="map-stage" onwheel="onMapWheelFocus(event)" onmousedown="onMapStageMouseDown(event)" onclick="onMapCanvasClick(event)">
@@ -7640,12 +7727,7 @@
     }
 
     function setBrushMode(mode) {
-  const sel = document.getElementById('paint-terrain-type');
-  if (sel) {
-    sel.value = mode === 'erase' ? 'erase' : 'paint';
-    sel.dispatchEvent(new Event('change'));
-  }
-  updateBrushModeButtons(mode === 'erase' ? 'erase' : 'paint');
+  activatePaintSubMode(mode === 'erase' ? 'erase' : 'paint');
 }
 
 function syncPaintColorBar(hex) {
@@ -7654,24 +7736,14 @@ function syncPaintColorBar(hex) {
 }
 
 window.handlePaintBtnClick = function () {
-  const sel = document.getElementById('paint-terrain-type');
-  const alreadyPaint = sel && sel.value === 'paint';
   setBrushMode('paint');
-  if (alreadyPaint) {
-    const inp = document.getElementById('edit-selected-terrain-color');
-    if (inp) {
-      inp.style.pointerEvents = 'auto';
-      inp.click();
-      setTimeout(() => { inp.style.pointerEvents = 'none'; }, 300);
-    }
-  }
 };
 
 
 function updateBrushModeButtons(activeMode) {
   const paintBtn = document.getElementById('btn-mode-paint');
   const eraseBtn = document.getElementById('btn-mode-erase');
-  if (paintBtn) paintBtn.classList.toggle('active-tool', activeMode !== 'erase');
+  if (paintBtn) paintBtn.classList.toggle('active-tool', activeMode === 'paint');
   if (eraseBtn) eraseBtn.classList.toggle('active-tool', activeMode === 'erase');
 }
 
@@ -7914,24 +7986,37 @@ function createNoise2D(seed = 12345) {
       }
     }
 
-    function togglePaintBrushMode() {
-      const s = getCurrentSeries();
-      s.map.paintBrushEnabled = !s.map.paintBrushEnabled;
-      saveState();
-      updatePaintBrushButton();
-      showNotice(s.map.paintBrushEnabled ? '已開啟填色畫筆' : '已關閉填色畫筆');
-    }
+    function setPanMode() {
+  const s = getCurrentSeries();
+  s.map.paintBrushEnabled = false;
+  saveState();
+  updatePaintBrushButton();
+  showNotice('已切換至移動模式');
+}
 
-    function updatePaintBrushButton() {
-      const s = getCurrentSeries();
-      const btn = document.getElementById('btn-paint-brush');
-      const stage = document.getElementById('map-stage');
-      if (!btn || !stage) return;
-      const active = Boolean(s.map?.paintBrushEnabled);
-      btn.textContent = active ? '🖌️ 填色畫筆：開啟' : '🖌️ 填色畫筆：關閉';
-      btn.classList.toggle('active-tool', active);
-      stage.classList.toggle('painting', active);
-    }
+function activatePaintSubMode(mode) {
+  const s = getCurrentSeries();
+  s.map.paintBrushEnabled = true;
+  const sel = document.getElementById('paint-terrain-type');
+  if (sel) {
+    sel.value = mode === 'erase' ? 'erase' : 'paint';
+    sel.dispatchEvent(new Event('change'));
+  }
+  saveState();
+  updatePaintBrushButton();
+}
+
+function updatePaintBrushButton() {
+  const s = getCurrentSeries();
+  const panBtn = document.getElementById('btn-paint-brush');
+  const stage = document.getElementById('map-stage');
+  const painting = Boolean(s.map?.paintBrushEnabled);
+  const mode = document.getElementById('paint-terrain-type')?.value || 'paint';
+
+  if (panBtn) panBtn.classList.toggle('active-tool', !painting);
+  if (stage) stage.classList.toggle('painting', painting);
+  updateBrushModeButtons(painting ? mode : 'none');
+}
 
     function paintTileAtClientPos(clientX, clientY) {
       const s = getCurrentSeries();
@@ -7949,10 +8034,12 @@ function createNoise2D(seed = 12345) {
       lastPaintedKey = key;
 
       if (!s.map.paintedTiles) s.map.paintedTiles = {};
-      const radius = brushSize === 3 ? 1 : 0;
+      beginMapPaintStroke(s);
+      const offsetStart = -Math.floor((brushSize - 1) / 2);
+      const offsetEnd = Math.ceil((brushSize - 1) / 2);
 
-      for (let dx = -radius; dx <= radius; dx++) {
-        for (let dy = -radius; dy <= radius; dy++) {
+         for (let dx = offsetStart; dx <= offsetEnd; dx++) {
+          for (let dy = offsetStart; dy <= offsetEnd; dy++) {
           const cellKey = `${gx + dx},${gy + dy}`;
           if (brush === 'erase') {
             delete s.map.paintedTiles[cellKey];
@@ -7968,11 +8055,62 @@ function createNoise2D(seed = 12345) {
 
     function clearPaintedTiles() {
       const s = getCurrentSeries();
+      beginMapPaintStroke(s);
       s.map.paintedTiles = {};
       saveState();
       renderMap();
       showNotice('已清除手繪填色格子');
     }
+
+    const mapPaintUndoStack = [];
+const mapPaintRedoStack = [];
+let activePaintStrokeRecorded = false;
+
+function clonePaintedTiles(tiles) {
+  return JSON.parse(JSON.stringify(tiles || {}));
+}
+
+function beginMapPaintStroke(s) {
+  if (!s || !s.map || activePaintStrokeRecorded) return;
+  mapPaintUndoStack.push(clonePaintedTiles(s.map.paintedTiles));
+  if (mapPaintUndoStack.length > 40) mapPaintUndoStack.shift();
+  mapPaintRedoStack.length = 0;
+  activePaintStrokeRecorded = true;
+}
+
+window.addEventListener('pointerup', () => {
+  if (!activePaintStrokeRecorded) return;
+  activePaintStrokeRecorded = false;
+  saveState();
+});
+
+function undoMapPaint() {
+  const s = getCurrentSeries();
+  if (!s || !s.map || mapPaintUndoStack.length === 0) {
+    showNotice('已經係最早一步');
+    return;
+  }
+  mapPaintRedoStack.push(clonePaintedTiles(s.map.paintedTiles));
+  s.map.paintedTiles = mapPaintUndoStack.pop();
+  activePaintStrokeRecorded = false;
+  saveState();
+  renderMap();
+  showNotice('已返回上一步');
+}
+
+function redoMapPaint() {
+  const s = getCurrentSeries();
+  if (!s || !s.map || mapPaintRedoStack.length === 0) {
+    showNotice('冇可以撤銷嘅返回');
+    return;
+  }
+  mapPaintUndoStack.push(clonePaintedTiles(s.map.paintedTiles));
+  s.map.paintedTiles = mapPaintRedoStack.pop();
+  activePaintStrokeRecorded = false;
+  saveState();
+  renderMap();
+  showNotice('已撤銷返回上一步');
+}
 
     function randomizeShanHaiTerrain() {
       const s = getCurrentSeries();
@@ -8505,6 +8643,51 @@ function createNoise2D(seed = 12345) {
       });
     }
 
+function renderFactionEmblemHtml(faction, fallbackIcon) {
+  if (!faction) {
+    return `<span class="pin-icon-glyph">${escapeHtml(fallbackIcon || '🚩')}</span>`;
+  }
+
+  const color = faction.color || '#6366f1';
+  const presetIdx =
+    typeof faction.emblemPreset === 'number' && !Number.isNaN(faction.emblemPreset)
+      ? faction.emblemPreset
+      : -1;
+  const styleKey =
+    faction.emblemStyle ||
+    (typeof getActiveBookStyleForFactionEditor === 'function'
+      ? getActiveBookStyleForFactionEditor()
+      : 'ancient');
+
+  let emblemVal = faction.emblem || '';
+  if (!emblemVal && presetIdx >= 0 && typeof buildPresetFactionEmblemSvgDataUrl === 'function') {
+    emblemVal = buildPresetFactionEmblemSvgDataUrl(presetIdx, color, styleKey);
+  }
+
+  if (typeof emblemVal === 'string' && emblemVal.trim()) {
+    const val = emblemVal.trim();
+    const isImg =
+      val.startsWith('data:image/') ||
+      val.startsWith('http://') ||
+      val.startsWith('https://') ||
+      val.startsWith('blob:') ||
+      /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(val);
+
+    if (isImg) {
+      const posX = typeof faction.emblemPosX === 'number' ? faction.emblemPosX : 50;
+      const posY = typeof faction.emblemPosY === 'number' ? faction.emblemPosY : 50;
+      return `<img src="${escapeHtml(val)}" alt="" style="width:49px; height:49px; object-fit:cover; object-position:${posX}% ${posY}%; border-radius:50%; display:block;" />`;
+    }
+
+    return `<span class="pin-icon-glyph">${escapeHtml(val)}</span>`;
+  }
+
+  const fallbackChar =
+    (typeof faction.name === 'string' && faction.name.trim().slice(0, 1)) ||
+    (fallbackIcon || '🚩');
+  return `<span class="pin-icon-glyph">${escapeHtml(fallbackChar)}</span>`;
+}
+
     function renderMapPins() {
       const s = getCurrentSeries();
       const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
@@ -8512,13 +8695,16 @@ function createNoise2D(seed = 12345) {
       const minX = Number(wrapper.dataset.minX || 0);
       const minY = Number(wrapper.dataset.minY || 0);
       const pinsLayer = document.getElementById('map-pins-layer');
+      const existingEditor = document.getElementById('inline-pin-editor');
+      if (existingEditor && existingEditor.parentElement === pinsLayer) {
+        document.body.appendChild(existingEditor);
+      }
       pinsLayer.innerHTML = '';
       const isLocked = Boolean(s.map?.pinsLocked);
 
       (s.map?.pins || []).forEach(pin => {
         const faction = getFactionById(pin.factionId);
         const pinColor = faction ? faction.color : (pin.color || '#ef4444');
-        const pinIcon = pin.icon || '🚩';
 
         const px = (pin.x || 0) * tileSize;
         const py = (pin.y || 0) * tileSize;
@@ -8530,8 +8716,8 @@ function createNoise2D(seed = 12345) {
 
         const showNoteHere = (s.map.showNotes !== false) && pin.desc;
         el.innerHTML = `
-          <div class="pin-icon-badge" style="background:${pinColor};">
-            <span class="pin-icon-glyph">${escapeHtml(pinIcon)}</span>
+          <div class="pin-icon-badge" style="background:${pinColor}; --pin-color:${pinColor};">
+            ${renderFactionEmblemHtml(faction, pin.icon || '🚩')}
           </div>
           <div class="pin-label-wrap">
             <span class="pin-label" style="border-color:${pinColor};">${escapeHtml(pin.name)}</span>
@@ -8688,29 +8874,72 @@ function renderHallownestParchmentLayer(
       } 
 
     function openInlinePinEditorForCreate(x, y) {
-      const editor = document.getElementById('inline-pin-editor');
-      document.getElementById('pin-editor-mode-label').textContent = `新增地標（${x}, ${y}）：`;
-      document.getElementById('edit-pin-id').value = '';
-      document.getElementById('pending-pin-x').value = x;
-      document.getElementById('pending-pin-y').value = y;
-      document.getElementById('inline-pin-name').value = '';
-      document.getElementById('inline-pin-desc').value = '';
-      document.getElementById('inline-pin-del-btn').style.display = 'none';
-      editor.classList.add('open');
-      document.getElementById('inline-pin-name').focus();
-    }
+  const s = getCurrentSeries();
+  if (!s || !s.map) return;
+  if (!s.map.pins) s.map.pins = [];
+
+  const icon = document.getElementById('new-pin-icon')?.value || '🚩';
+  const factionId = document.getElementById('new-pin-faction')?.value || 'f_none';
+  const faction = typeof getFactionById === 'function' ? getFactionById(factionId) : null;
+  const color = faction && faction.color
+    ? faction.color
+    : (document.getElementById('new-pin-color')?.value || '#ef4444');
+
+  const nextIndex = s.map.pins.length + 1;
+  const name = `地標 ${nextIndex}`;
+  const desc = '';
+
+  const newPin = {
+    id: 'pin_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    x,
+    y,
+    icon,
+    factionId,
+    color,
+    name,
+    desc
+  };
+
+  s.map.pins.push(newPin);
+  if (typeof saveState === 'function') saveState();
+  if (typeof renderMap === 'function') renderMap();
+  if (typeof showNotice === 'function') showNotice(`已新增「${name}」(${x}, ${y})`);
+}
 
     function openInlinePinEditorForEdit(pin) {
-      const editor = document.getElementById('inline-pin-editor');
-      document.getElementById('pin-editor-mode-label').textContent = `編輯地標「${pin.name}」：`;
-      document.getElementById('edit-pin-id').value = pin.id;
-      document.getElementById('pending-pin-x').value = pin.x;
-      document.getElementById('pending-pin-y').value = pin.y;
-      document.getElementById('inline-pin-name').value = pin.name;
-      document.getElementById('inline-pin-desc').value = pin.desc || '';
-      document.getElementById('inline-pin-del-btn').style.display = 'inline-block';
-      editor.classList.add('open');
-    }
+  const editor = document.getElementById('inline-pin-editor');
+  const pinsLayer = document.getElementById('map-pins-layer');
+  const wrapper = document.getElementById('map-wrapper');
+  if (!editor) return;
+
+  if (pinsLayer && editor.parentElement !== pinsLayer) {
+    pinsLayer.appendChild(editor);
+  }
+
+  const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
+  const minX = Number(wrapper?.dataset.minX || 0);
+  const minY = Number(wrapper?.dataset.minY || 0);
+  const px = (pin.x || 0) * tileSize - minX;
+  const py = (pin.y || 0) * tileSize - minY;
+
+  editor.style.left = px + 'px';
+  editor.style.top = py + 'px';
+
+  document.getElementById('pin-editor-mode-label').textContent = `編輯地標「${pin.name}」`;
+  document.getElementById('edit-pin-id').value = pin.id;
+  document.getElementById('pending-pin-x').value = pin.x;
+  document.getElementById('pending-pin-y').value = pin.y;
+  document.getElementById('inline-pin-name').value = pin.name;
+  document.getElementById('inline-pin-desc').value = pin.desc || '';
+  document.getElementById('inline-pin-del-btn').style.display = 'inline-block';
+
+  editor.onmousedown = (e) => e.stopPropagation();
+  editor.onclick = (e) => e.stopPropagation();
+  editor.onkeydown = (e) => e.stopPropagation();
+
+  editor.classList.add('open');
+  document.getElementById('inline-pin-name').focus();
+}
 
     function closeInlinePinEditor() {
       document.getElementById('inline-pin-editor').classList.remove('open');
