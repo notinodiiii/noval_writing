@@ -3616,7 +3616,6 @@ function createNewBookAndOpenEditor() {
     renderBookEditor();
   }
 
-  // 確保欄位清空成新書預設值
   setTimeout(() => {
     const titleEl = document.getElementById('book-edit-title');
     const styleEl = document.getElementById('book-edit-style');
@@ -3716,6 +3715,7 @@ function openBookEditor(bookId) {
   const book = s.books.find(b => String(b.id) === String(bookId));
   if (!book) return;
 
+  isCreatingNewBookDraft = false;
   editingBookId = book.id;
   bookEditorDetailOpen = true;
   if (typeof state !== 'undefined') state.activeBookId = book.id;
@@ -3725,6 +3725,7 @@ function openBookEditor(bookId) {
   }
 
   // 確保唔會俾 switchView 嘅預設重置蓋返做總覽
+  isCreatingNewBookDraft = false;
   editingBookId = book.id;
   bookEditorDetailOpen = true;
   renderBookEditor();
@@ -3998,6 +3999,501 @@ function saveBookEditor() {
 
   if (typeof backToBookOverview === 'function') backToBookOverview();
   if (typeof showNotice === 'function') showNotice(`已儲存書目「${book.title}」`);
+}
+
+// --- 書本自訂設定（取代章節跳轉 + 右側欄位編輯） ---
+let activeCustomBookPageId = null;
+
+function ensureBookCustomPages(book) {
+  if (!book) return [];
+  if (!Array.isArray(book.customPages)) {
+    book.customPages = [];
+  }
+  return book.customPages;
+}
+
+function getTargetBookForCustomPages() {
+  if (!editingBookId || editingBookId === '__new_book_draft__') return null;
+  const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+  const books = Array.isArray(s?.books) ? s.books : [];
+  return books.find(b => String(b.id) === String(editingBookId)) || null;
+}
+
+function getBookEditorLayoutContainer() {
+  const detailEl = document.getElementById('book-detail-edit-mode');
+  if (!detailEl) return null;
+
+  let rowWrap = document.getElementById('book-editor-split-row');
+  if (!rowWrap) {
+    rowWrap = document.createElement('div');
+    rowWrap.id = 'book-editor-split-row';
+    rowWrap.style.cssText = [
+      'display:flex',
+      'align-items:stretch',
+      'gap:14px',
+      'width:100%',
+      'min-height:calc(100vh - 88px)',
+      'box-sizing:border-box'
+    ].join(';');
+
+    const parent = detailEl.parentNode;
+    parent.insertBefore(rowWrap, detailEl);
+    rowWrap.appendChild(detailEl);
+  }
+
+  detailEl.style.flex = '1 1 auto';
+  detailEl.style.minWidth = '340px';
+  detailEl.style.width = 'auto';
+  return rowWrap;
+}
+
+function openCustomBookRightDrawer(pageId) {
+  const book = getTargetBookForCustomPages();
+  if (!book) return;
+  const pages = ensureBookCustomPages(book);
+  const page = pages.find(p => String(p.id) === String(pageId));
+  if (!page) return;
+
+  activeCustomBookPageId = page.id;
+  renderBookCustomInJumpSpot();
+
+  const rowWrap = getBookEditorLayoutContainer();
+  if (!rowWrap) return;
+
+  const savedWidth = Number(localStorage.getItem('book_custom_drawer_width')) || 380;
+  const clampedWidth = Math.max(260, Math.min(720, savedWidth));
+
+  let resizer = document.getElementById('book-custom-drawer-resizer');
+  let drawer = document.getElementById('book-custom-right-drawer');
+
+  if (!resizer) {
+    resizer = document.createElement('div');
+    resizer.id = 'book-custom-drawer-resizer';
+    resizer.title = '拖拉左右調整右側欄位闊度';
+    resizer.style.cssText = [
+      'width:6px',
+      'flex-shrink:0',
+      'cursor:ew-resize',
+      'border-radius:4px',
+      'background:transparent',
+      'transition:background 0.15s ease',
+      'align-self:stretch'
+    ].join(';');
+
+    resizer.addEventListener('mouseenter', () => {
+      resizer.style.background = 'rgba(124, 58, 237, 0.35)';
+    });
+    resizer.addEventListener('mouseleave', () => {
+      resizer.style.background = 'transparent';
+    });
+
+    resizer.addEventListener('mousedown', (e) => {
+      if (!drawer || drawer.style.display === 'none') return;
+      e.preventDefault();
+      const startX = e.clientX;
+      const startWidth = drawer.getBoundingClientRect().width;
+      document.body.style.cursor = 'ew-resize';
+      document.body.style.userSelect = 'none';
+
+      const onMouseMove = (moveEvent) => {
+        const deltaX = startX - moveEvent.clientX;
+        const maxAllowed = Math.max(300, rowWrap.getBoundingClientRect().width - 360);
+        const nextWidth = Math.max(260, Math.min(maxAllowed, startWidth + deltaX));
+        drawer.style.width = `${Math.round(nextWidth)}px`;
+        drawer.style.flexBasis = `${Math.round(nextWidth)}px`;
+      };
+
+      const onMouseUp = () => {
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        if (drawer) {
+          const finalWidth = Math.round(drawer.getBoundingClientRect().width);
+          localStorage.setItem('book_custom_drawer_width', String(finalWidth));
+        }
+        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('mouseup', onMouseUp);
+      };
+
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+    });
+
+    rowWrap.appendChild(resizer);
+  }
+
+  if (!drawer) {
+    drawer = document.createElement('aside');
+    drawer.id = 'book-custom-right-drawer';
+    drawer.style.cssText = [
+      `width:${clampedWidth}px`,
+      `flex:0 0 ${clampedWidth}px`,
+      'min-width:260px',
+      'border:none',
+      'border-radius:0',
+      'background:var(--bg-main, #f5efe2)',
+      'display:flex',
+      'flex-direction:column',
+      'padding:16px 12px 16px 8px',
+      'gap:12px',
+      'box-sizing:border-box',
+      'align-self:stretch',
+      'min-height:calc(100vh - 88px)'
+    ].join(';');
+    rowWrap.appendChild(drawer);
+  } else {
+    if (drawer.parentNode !== rowWrap) rowWrap.appendChild(drawer);
+    drawer.style.width = `${clampedWidth}px`;
+    drawer.style.flex = `0 0 ${clampedWidth}px`;
+    drawer.style.border = 'none';
+    drawer.style.borderRadius = '0';
+    drawer.style.padding = '16px 12px 16px 8px';
+    drawer.style.alignSelf = 'stretch';
+    drawer.style.minHeight = 'calc(100vh - 88px)';
+    drawer.style.background = 'var(--bg-main, #f5efe2)';
+  }
+
+  resizer.style.display = 'block';
+  drawer.style.display = 'flex';
+  drawer.innerHTML = '';
+
+  const topRow = document.createElement('div');
+  topRow.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:28px; padding-bottom:10px; border-bottom:1px solid var(--border, #d6cbb6);';
+
+  const badge = document.createElement('span');
+  badge.style.cssText = 'font-size:0.84rem; font-weight:700; opacity:0.82; line-height:1.2;';
+  badge.textContent = `📝 書本設定・${book.title || '未命名書目'}`;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'icon-btn';
+  closeBtn.title = '關閉右側欄位';
+  closeBtn.textContent = '✕';
+  closeBtn.style.background = 'var(--bg-main, #f5efe2)';
+  closeBtn.addEventListener('click', () => closeCustomBookRightDrawer());
+
+  topRow.appendChild(badge);
+  topRow.appendChild(closeBtn);
+  drawer.appendChild(topRow);
+
+  const titleInput = document.createElement('input');
+  titleInput.type = 'text';
+  titleInput.value = page.title || '';
+  titleInput.placeholder = '設定標題（例如：伏線、自訂設定 2）';
+  titleInput.style.cssText = [
+    'width:100%',
+    'padding:8px 4px',
+    'border:none',
+    'border-bottom:1px solid var(--border, #d6cbb6)',
+    'background:transparent',
+    'font-size:1.2rem',
+    'font-weight:700',
+    'color:inherit',
+    'outline:none',
+    'box-sizing:border-box'
+  ].join(';');
+  titleInput.addEventListener('input', () => {
+    page.title = titleInput.value;
+    if (typeof saveState === 'function') saveState();
+    renderBookCustomInJumpSpot();
+  });
+
+  const bodyArea = document.createElement('textarea');
+  bodyArea.value = page.content || '';
+  bodyArea.placeholder = '喺呢度開始寫你嘅設定內容...';
+  bodyArea.style.cssText = [
+    'width:100%',
+    'flex:1',
+    'min-height:320px',
+    'border:none',
+    'background:transparent',
+    'font-size:0.96rem',
+    'line-height:1.75',
+    'color:inherit',
+    'resize:none',
+    'outline:none',
+    'padding:6px 4px',
+    'box-sizing:border-box'
+  ].join(';');
+  bodyArea.addEventListener('input', () => {
+    page.content = bodyArea.value;
+    if (typeof saveState === 'function') saveState();
+  });
+
+  drawer.appendChild(titleInput);
+  drawer.appendChild(bodyArea);
+  bodyArea.focus();
+}
+
+function closeCustomBookRightDrawer() {
+  const drawer = document.getElementById('book-custom-right-drawer');
+  const resizer = document.getElementById('book-custom-drawer-resizer');
+  if (drawer) drawer.style.display = 'none';
+  if (resizer) resizer.style.display = 'none';
+  activeCustomBookPageId = null;
+  renderBookCustomInJumpSpot();
+}
+
+function syncCustomBookDrawerVisibility() {
+  const drawer = document.getElementById('book-custom-right-drawer');
+  const resizer = document.getElementById('book-custom-drawer-resizer');
+  if (!drawer || drawer.style.display === 'none') return;
+
+  const bookView = document.getElementById('view-book-editor');
+  const detailEl = document.getElementById('book-detail-edit-mode');
+  const isBookViewActive = !!bookView && bookView.classList.contains('active');
+  const isDetailVisible = !!detailEl && getComputedStyle(detailEl).display !== 'none';
+
+  if (!isBookViewActive || !isDetailVisible) {
+    drawer.style.display = 'none';
+    if (resizer) resizer.style.display = 'none';
+  }
+}
+
+document.addEventListener('click', () => {
+  setTimeout(syncCustomBookDrawerVisibility, 0);
+  setTimeout(syncCustomBookDrawerVisibility, 80);
+});
+
+function createCustomBookSettingPage() {
+  const book = getTargetBookForCustomPages();
+  if (!book) {
+    if (typeof showNotice === 'function') {
+      showNotice('請先儲存新書目，再新增自訂設定');
+    }
+    return;
+  }
+
+  const pages = ensureBookCustomPages(book);
+  const defaultTitle = pages.length === 0 ? '伏線' : `自訂設定 ${pages.length + 1}`;
+  const newPage = {
+    id: 'bpage_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    title: defaultTitle,
+    content: ''
+  };
+  pages.push(newPage);
+  activeCustomBookPageId = newPage.id;
+
+  if (typeof saveState === 'function') saveState();
+  renderBookCustomInJumpSpot();
+  openCustomBookRightDrawer(newPage.id);
+}
+
+function deleteCustomBookSettingPage(pageId) {
+  const book = getTargetBookForCustomPages();
+  if (!book || !Array.isArray(book.customPages)) return;
+
+  book.customPages = book.customPages.filter(p => String(p.id) !== String(pageId));
+  if (String(activeCustomBookPageId) === String(pageId)) {
+    activeCustomBookPageId = null;
+    closeCustomBookRightDrawer();
+  }
+
+  if (typeof saveState === 'function') saveState();
+  renderBookCustomInJumpSpot();
+}
+
+function findChapterJumpContainer(detailEl) {
+  if (!detailEl) return null;
+
+  // 只搵文字內容包含「章節跳轉」而且唔包含「書名」「書目風格」「創作狀態」「故事簡介」「卷末備忘」嘅最細元素
+  const forbidden = ['書名', '書目風格', '創作狀態', '故事簡介', '卷末備忘', '儲存書目設定'];
+  const all = Array.from(detailEl.querySelectorAll('*'));
+
+  for (const el of all) {
+    if (
+      el.id === 'book-custom-inline-slot' ||
+      el.id === 'book-custom-right-drawer' ||
+      (el.closest && el.closest('#book-custom-inline-slot'))
+    ) {
+      continue;
+    }
+    const compact = (el.textContent || '').replace(/\s+/g, '');
+    if (!compact.includes('章節跳轉')) continue;
+    if (forbidden.some(word => compact.includes(word))) continue;
+
+    // 確認呢個元素只係「章節跳轉」呢一行，唔係成個表單
+    if (el !== detailEl && compact.length <= 60) {
+      return el;
+    }
+  }
+  return null;
+}
+
+function renderBookCustomInJumpSpot() {
+  const detailEl = document.getElementById('book-detail-edit-mode');
+  if (!detailEl) return;
+
+  const oldBottomSection = document.getElementById('book-custom-pages-section');
+  if (oldBottomSection) oldBottomSection.remove();
+
+  const jumpRow = findChapterJumpContainer(detailEl);
+  let slot = document.getElementById('book-custom-inline-slot');
+
+  if (!slot) {
+    slot = document.createElement('div');
+    slot.id = 'book-custom-inline-slot';
+    slot.style.cssText = 'display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px; width:100%;';
+  }
+
+  if (jumpRow && jumpRow.parentElement) {
+    jumpRow.replaceWith(slot);
+  } else if (!slot.parentElement) {
+    const saveBtn = document.getElementById('btn-book-save-detail');
+    const actionBar = saveBtn?.closest('div');
+    if (actionBar && actionBar.parentElement === detailEl) {
+      detailEl.insertBefore(slot, actionBar);
+    } else {
+      detailEl.appendChild(slot);
+    }
+  }
+
+  slot.innerHTML = '';
+
+  const label = document.createElement('span');
+  label.style.cssText = 'font-size:0.9rem; font-weight:600; min-width:76px;';
+  label.textContent = '自訂設定 ：';
+  slot.appendChild(label);
+
+  const book = getTargetBookForCustomPages();
+  if (!book) {
+    const hint = document.createElement('span');
+    hint.style.cssText = 'font-size:0.85rem; opacity:0.7;';
+    hint.textContent = '儲存書目後即可新增自訂設定';
+    slot.appendChild(hint);
+    return;
+  }
+
+  const pages = ensureBookCustomPages(book);
+
+  // 橫排容器：項目同 + 自訂設定掣並排過去
+  const listBox = document.createElement('div');
+  listBox.style.cssText = 'display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px; flex:1;';
+
+  pages.forEach(pg => {
+    const isActive = String(activeCustomBookPageId) === String(pg.id);
+    const chip = document.createElement('div');
+    chip.style.cssText = [
+      'display:inline-flex',
+      'align-items:center',
+      'gap:7px',
+      'padding:6px 10px',
+      'border-radius:8px',
+      'border:1px solid var(--border)',
+      'cursor:pointer',
+      'font-size:0.88rem',
+      isActive
+        ? 'background:rgba(124,58,237,0.15); border-color:rgba(124,58,237,0.5); font-weight:700;'
+        : 'background:var(--bg, var(--panel-bg, #f5f0e6));'
+    ].join(';');
+
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = `📝 ${pg.title || '未命名設定'}`;
+    nameSpan.addEventListener('click', () => openCustomBookRightDrawer(pg.id));
+
+    const delSpan = document.createElement('button');
+    delSpan.type = 'button';
+    delSpan.className = 'icon-btn danger';
+    delSpan.title = '刪除此設定';
+    delSpan.textContent = '×';
+    delSpan.style.cssText = 'width:20px; height:20px; line-height:18px; font-size:0.85rem; padding:0; background:var(--bg, #f5f0e6);';
+    delSpan.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteCustomBookSettingPage(pg.id);
+    });
+
+    chip.appendChild(nameSpan);
+    chip.appendChild(delSpan);
+    listBox.appendChild(chip);
+  });
+
+  const addBtn = document.createElement('button');
+  addBtn.type = 'button';
+  addBtn.className = 'btn-small-accent';
+  addBtn.textContent = '+ 自訂設定';
+  addBtn.addEventListener('click', () => createCustomBookSettingPage());
+  listBox.appendChild(addBtn);
+
+  slot.appendChild(listBox);
+}
+
+function applyBookEditorBeigeTheme() {
+  const beige = 'var(--bg-main, #f5efe2)';
+  const textCol = 'var(--text-main, #29241e)';
+
+  // 1. 插一條 <style> 落 <head>，強制紫框卡片底色、輸入框、下拉選單同長文框都用 --bg-main (#f5efe2)
+  let styleEl = document.getElementById('force-book-editor-beige-css');
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'force-book-editor-beige-css';
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = `
+    #book-detail-edit-mode > div,
+    #book-detail-edit-mode input,
+    #book-detail-edit-mode select,
+    #book-detail-edit-mode textarea,
+    #book-custom-inline-slot > div > div:not([style*="124,58,237"]),
+    #book-custom-inline-slot button.icon-btn,
+    #book-custom-right-drawer {
+      background: ${beige} !important;
+      background-color: ${beige} !important;
+      background-image: none !important;
+      color: ${textCol} !important;
+    }
+  `;
+
+  // 2. 同時直接改 inline style，雙重保險
+  const root = document.getElementById('book-detail-edit-mode');
+  if (!root) return;
+
+  const cardBox = root.firstElementChild;
+  if (cardBox) {
+    cardBox.style.setProperty('background', beige, 'important');
+    cardBox.style.setProperty('background-color', beige, 'important');
+  }
+
+  root.querySelectorAll('input, select, textarea').forEach(el => {
+    el.style.setProperty('background', beige, 'important');
+    el.style.setProperty('background-color', beige, 'important');
+    el.style.setProperty('background-image', 'none', 'important');
+    el.style.setProperty('color', textCol, 'important');
+  });
+
+  const slot = document.getElementById('book-custom-inline-slot');
+  if (slot) {
+    slot.querySelectorAll('button.icon-btn').forEach(btn => {
+      btn.style.setProperty('background', beige, 'important');
+      btn.style.setProperty('background-color', beige, 'important');
+      btn.style.setProperty('color', textCol, 'important');
+    });
+  }
+
+  const drawer = document.getElementById('book-custom-right-drawer');
+  if (drawer) {
+    drawer.style.setProperty('background', beige, 'important');
+    drawer.style.setProperty('background-color', beige, 'important');
+    drawer.style.setProperty('color', textCol, 'important');
+  }
+}
+
+const _origRenderBookEditorForCustomPages = typeof renderBookEditor === 'function' ? renderBookEditor : null;
+if (_origRenderBookEditorForCustomPages) {
+  renderBookEditor = function (...args) {
+    const res = _origRenderBookEditorForCustomPages.apply(this, args);
+    renderBookCustomInJumpSpot();
+    applyBookEditorBeigeTheme();
+    setTimeout(applyBookEditorBeigeTheme, 0);
+    setTimeout(applyBookEditorBeigeTheme, 80);
+    return res;
+  };
+}
+
+const _origBackToBookOverviewForDrawer = typeof backToBookOverview === 'function' ? backToBookOverview : null;
+if (_origBackToBookOverviewForDrawer) {
+  backToBookOverview = function (...args) {
+    closeCustomBookRightDrawer();
+    return _origBackToBookOverviewForDrawer.apply(this, args);
+  };
 }
 
     function renderLanding() {
