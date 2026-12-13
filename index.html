@@ -2088,22 +2088,7 @@
    </div>
 
    <div class="sidebar-section-header">
-     <span>系列書目</span>
-     <button class="btn-small-accent" onclick="toggleInlineForm('book-form', 'new-book-title')">＋ 新書</button>
-   </div>
-
-      <div class="inline-drawer-form" id="book-form">
-        <input type="text" id="new-book-title" placeholder="新書名..." style="font-size:0.82rem;" />
-        <select id="new-book-style" style="font-size:0.82rem;" title="書目世界觀風格（影響隨機生成姓名）">
-          <option value="ancient">🏮 古風</option>
-          <option value="modern">🏙️ 現代</option>
-          <option value="western">🏰 歐美</option>
-          <option value="japanese">🌸 日本</option>
-        </select>
-        <div style="display:flex; gap:6px; justify-content:flex-end;">
-          <button class="icon-btn" onclick="closeInlineForm('book-form')">取消</button>
-          <button class="btn-small-accent" onclick="confirmAddBook()">建立書本</button>
-        </div>
+        <span>系列書目快速導覽</span>
       </div>
 
       <div class="inline-confirm-bar" id="sidebar-confirm-bar">
@@ -2909,7 +2894,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.3";
+    const APP_VERSION = "v0.0.4";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -5914,22 +5899,10 @@
         const group = document.createElement('div');
         group.className = 'book-group';
 
-        const curStyle = ['ancient', 'modern', 'western', 'japanese'].includes(book.style) ? book.style : 'ancient';
         const header = document.createElement('div');
         header.className = 'book-header';
         header.innerHTML = `
           <span style="min-width:0; word-break:break-word;">📘 ${escapeHtml(book.title)}（${book.chapters.length}章）</span>
-          <div style="flex-shrink:0; display:flex; align-items:center; gap:4px;">
-            <select style="font-size:0.72rem; padding:2px 4px;" title="書目風格（影響角色與勢力隨機名稱）" onchange="changeBookStyle('${book.id}', this.value)">
-              <option value="ancient" ${curStyle === 'ancient' ? 'selected' : ''}>🏮古風</option>
-              <option value="modern" ${curStyle === 'modern' ? 'selected' : ''}>🏙️現代</option>
-              <option value="western" ${curStyle === 'western' ? 'selected' : ''}>🏰歐美</option>
-              <option value="japanese" ${curStyle === 'japanese' ? 'selected' : ''}>🌸日本</option>
-            </select>
-            <button class="icon-btn" title="編輯書目資料與封面" onclick="openInlineBookEditor('${book.id}')">✎</button>
-            <button class="icon-btn" title="新增章節" onclick="createChapter('${book.id}')">＋章</button>
-            <button class="icon-btn danger" title="刪除書本" onclick="askSidebarConfirm('book', '${book.id}', '刪除書本「${escapeJs(book.title)}」？')">✕</button>
-          </div>
         `;
         group.appendChild(header);
 
@@ -5954,6 +5927,14 @@
         });
 
         group.appendChild(chList);
+
+        const addChapterFooter = document.createElement('div');
+        addChapterFooter.style.cssText = 'padding: 5px 6px 6px; border-top: 1px dashed var(--border);';
+        addChapterFooter.innerHTML = `
+          <button type="button" class="icon-btn" style="width:100%; font-size:0.76rem; font-weight:700;" onclick="createChapter('${book.id}')">＋ 新增章節</button>
+        `;
+        group.appendChild(addChapterFooter);
+
         container.appendChild(group);
       });
     }
