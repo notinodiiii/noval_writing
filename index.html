@@ -441,7 +441,8 @@
     /* 右側主工作區 */
     .workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
     .view-panel { display: none; flex: 1; height: 100%; overflow: hidden; }
-    .view-panel.active { display: flex; }
+    .view-panel.active { display: block; }
+    #view-map.active {display: flex;  flex-direction: column;}
 
     /* 雙欄結構 */
     .split-studio { flex: 1; display: flex; height: 100%; overflow: hidden; }
@@ -2019,10 +2020,8 @@
       <div class="brand">
         <span id="sidebar-app-title">世界觀創作台</span>
         <div class="brand-controls">
-          <span class="save-badge" id="version-badge">v0.0.2</span>
           <button class="icon-btn" title="返回首頁" onclick="backToLanding()">🏠</button>
           <button class="icon-btn" id="theme-toggle-sidebar" title="切換淺米色／夜間模式" onclick="toggleDarkMode()">🌙</button>
-          <span class="save-badge" id="save-badge">☁️ 已同步</span>
         </div>
       </div>
 
@@ -2031,8 +2030,11 @@
       <!-- 側邊欄雲端帳號快捷區 -->
       <div class="series-box" style="padding:7px 9px;">
         <div class="series-label">
-          <span>☁️ 雲端同步</span>
-          <span class="cloud-status-pill online" id="sidebar-cloud-pill" style="font-size:0.68rem;">🟢 已連線</span>
+          <span style="white-space:nowrap;">☁ 雲端同步</span>
+          <div style="display:flex; align-items:center; gap:5px; flex-shrink:0; white-space:nowrap;">
+            <span class="save-badge" id="save-badge">☁ 已同步</span>
+            <span class="cloud-status-pill online" id="sidebar-cloud-pill" style="font-size:0.68rem;">🟢 已連線</span>
+          </div>
         </div>
 
         <div id="sidebar-auth-logged-in" style="display:flex; flex-direction:column; gap:5px;">
@@ -2084,11 +2086,11 @@
         <button class="nav-btn" data-view="faction-graph" onclick="switchView('faction-graph')">🏛️ 勢力關係圖</button>
         <button class="nav-btn" data-view="timeline" onclick="switchView('timeline')">⏳ 系列時間線</button>
         <button class="nav-btn" data-view="map" onclick="switchView('map')">🗺️ 世界地圖標記</button>
+        <button class="nav-btn" data-view="book-editor" onclick="switchView('book-editor')" style="grid-column: span 2;">📚 系列書目</button>
       </div>
 
       <div class="sidebar-section-header">
-        <span>系列書目</span>
-        <button class="btn-small-accent" onclick="toggleInlineForm('book-form', 'new-book-title')">＋ 新書</button>
+        <span>系列快速導覽</span>
       </div>
 
       <div class="inline-drawer-form" id="book-form">
@@ -2501,6 +2503,76 @@
           <div id="editor-right-content" style="display:flex; flex-direction:column; gap:6px;"></div>
         </aside>
       </section>
+
+      <section class="view-panel" id="view-book-editor" style="padding:20px; overflow-y:auto;">
+  <div style="max-width:820px; margin:0 auto; display:flex; flex-direction:column; gap:16px;">
+    <!-- 頂部：標題與儲存 -->
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h2 id="book-editor-heading" style="margin:0; font-size:1.2rem;">📚 系列書目管理</h2>
+        <select id="book-editor-switcher" onchange="openBookEditor(this.value)" style="padding:5px 10px; border-radius:6px; font-size:0.88rem;"></select>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="icon-btn" onclick="toggleBookAddBox()">+ 新增書目</button>
+        <button class="btn-small-accent" onclick="saveBookEditor()">💾 儲存書目設定</button>
+      </div>
+    </div>
+
+    <!-- 摺疊式新增書目列 -->
+    <div id="book-editor-add-box" style="display:none; padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--panel-bg, rgba(255,255,255,0.5)); gap:8px; align-items:center; flex-wrap:wrap;">
+      <input type="text" id="new-book-title" placeholder="輸入新書書名..." style="flex:1; min-width:180px; padding:7px 10px; border-radius:6px;" />
+      <select id="new-book-style" style="padding:7px 10px; border-radius:6px;">
+        <option value="ancient">🏮 古風</option>
+        <option value="modern">🏙️ 現代</option>
+        <option value="western">🏰 歐美</option>
+        <option value="japanese">🌸 日本</option>
+      </select>
+      <button class="btn-small-accent" onclick="createNewBookFromEditor()">建立書目</button>
+      <button class="icon-btn" onclick="toggleBookAddBox(false)">取消</button>
+    </div>
+
+    <!-- 書目基本資料 -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+      <div>
+        <label style="display:block; font-size:0.85rem; margin-bottom:4px;">書名</label>
+        <input type="text" id="book-edit-title" style="width:100%; box-sizing:border-box; padding:8px 10px; border-radius:6px;" />
+      </div>
+      <div>
+        <label style="display:block; font-size:0.85rem; margin-bottom:4px;">書目風格</label>
+        <select id="book-edit-style" style="width:100%; box-sizing:border-box; padding:8px 10px; border-radius:6px;">
+          <option value="ancient">🏮 古風</option>
+          <option value="modern">🏙️ 現代</option>
+          <option value="western">🏰 歐美</option>
+          <option value="japanese">🌸 日本</option>
+        </select>
+      </div>
+      <div>
+        <label style="display:block; font-size:0.85rem; margin-bottom:4px;">創作狀態</label>
+        <select id="book-edit-status" style="width:100%; box-sizing:border-box; padding:8px 10px; border-radius:6px;">
+          <option value="planning">構思／大綱中</option>
+          <option value="writing">連載／撰寫中</option>
+          <option value="completed">已完結</option>
+          <option value="hiatus">暫停／休整</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label style="display:block; font-size:0.85rem; margin-bottom:4px;">故事簡介／核心梗概</label>
+      <textarea id="book-edit-synopsis" rows="4" placeholder="寫低呢卷／呢本書嘅故事大綱、核心衝突或賣點..." style="width:100%; box-sizing:border-box; padding:10px; border-radius:6px; resize:vertical;"></textarea>
+    </div>
+
+    <div>
+      <label style="display:block; font-size:0.85rem; margin-bottom:4px;">卷末備忘／世界觀設定筆記</label>
+      <textarea id="book-edit-notes" rows="5" placeholder="可以留低伏筆、角色出場安排、字數目標或其他備忘..." style="width:100%; box-sizing:border-box; padding:10px; border-radius:6px; resize:vertical;"></textarea>
+    </div>
+
+    <div>
+      <label style="display:block; font-size:0.85rem; margin-bottom:6px;">本書章節快速跳轉</label>
+      <div id="book-edit-chapters-list" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+    </div>
+  </div>
+</section>
 
       <!-- 4. 人物關係圖 -->
       <section id="view-graph" class="view-panel">
@@ -3380,7 +3452,143 @@
       else if (viewName === 'faction-graph') renderFactionRelationGraph();
       else if (viewName === 'timeline') renderTimeline();
       else if (viewName === 'map') renderMap();
+      else if (viewName === 'book-editor') renderBookEditor();
     }
+
+    let editingBookId = null;
+
+function toggleBookAddBox(forceState) {
+  const box = document.getElementById('book-editor-add-box');
+  if (!box) return;
+  const show = typeof forceState === 'boolean' ? forceState : box.style.display === 'none';
+  box.style.display = show ? 'flex' : 'none';
+  if (show) {
+    const input = document.getElementById('new-book-title');
+    if (input) { input.value = ''; input.focus(); }
+  }
+}
+
+function createNewBookFromEditor() {
+  const title = document.getElementById('new-book-title')?.value.trim();
+  if (!title) {
+    if (typeof showNotice === 'function') showNotice('請輸入書名');
+    return;
+  }
+  const style = document.getElementById('new-book-style')?.value || 'ancient';
+  const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+  if (!s) return;
+  if (!Array.isArray(s.books)) s.books = [];
+
+  const newBook = {
+    id: 'b_' + Date.now(),
+    title,
+    style,
+    status: 'writing',
+    synopsis: '',
+    notes: '',
+    chapters: [{ id: 'c_' + Date.now(), title: '第一章', content: '' }]
+  };
+  s.books.push(newBook);
+  editingBookId = newBook.id;
+  if (typeof state !== 'undefined') {
+    state.activeBookId = newBook.id;
+    state.activeChapterId = newBook.chapters[0].id;
+  }
+  toggleBookAddBox(false);
+  if (typeof saveState === 'function') saveState();
+  if (typeof refreshAll === 'function') refreshAll();
+  renderBookEditor();
+  if (typeof showNotice === 'function') showNotice(`已新增書目「${title}」`);
+}
+
+function openBookEditor(bookId) {
+  const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+  if (!s || !Array.isArray(s.books)) return;
+  const book = s.books.find(b => b.id === bookId) || s.books[0];
+  if (!book) return;
+
+  editingBookId = book.id;
+  if (typeof state !== 'undefined') state.activeBookId = book.id;
+  switchView('book-editor');
+}
+
+function renderBookEditor() {
+  const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+  const books = s?.books || [];
+  const switcher = document.getElementById('book-editor-switcher');
+  if (switcher) {
+    switcher.innerHTML = '';
+    books.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b.id;
+      opt.textContent = `📘 ${b.title || '未命名書目'}`;
+      switcher.appendChild(opt);
+    });
+  }
+
+  const book = books.find(b => b.id === editingBookId) || books.find(b => b.id === state?.activeBookId) || books[0];
+  if (!book) return;
+
+  editingBookId = book.id;
+  if (switcher) switcher.value = book.id;
+
+  const titleEl = document.getElementById('book-edit-title');
+  const styleEl = document.getElementById('book-edit-style');
+  const statusEl = document.getElementById('book-edit-status');
+  const synEl = document.getElementById('book-edit-synopsis');
+  const notesEl = document.getElementById('book-edit-notes');
+
+  if (titleEl) titleEl.value = book.title || '';
+  if (styleEl) styleEl.value = ['ancient', 'modern', 'western', 'japanese'].includes(book.style) ? book.style : 'ancient';
+  if (statusEl) statusEl.value = book.status || 'writing';
+  if (synEl) synEl.value = book.synopsis || '';
+  if (notesEl) notesEl.value = book.notes || '';
+
+  const chBox = document.getElementById('book-edit-chapters-list');
+  if (chBox) {
+    chBox.innerHTML = '';
+    (book.chapters || []).forEach((ch, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'icon-btn';
+      btn.textContent = ch.title || `第 ${idx + 1} 章`;
+      btn.onclick = () => {
+        if (typeof state !== 'undefined') {
+          state.activeBookId = book.id;
+          state.activeChapterId = ch.id;
+        }
+        if (typeof editorSelectedCharId !== 'undefined') editorSelectedCharId = null;
+        switchView('editor');
+        if (typeof renderBooksTree === 'function') renderBooksTree();
+        if (typeof loadChapterEditor === 'function') loadChapterEditor();
+      };
+      chBox.appendChild(btn);
+    });
+  }
+}
+
+function saveBookEditor() {
+  const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+  const book = s?.books?.find(b => b.id === editingBookId);
+  if (!book) return;
+
+  const newTitle = document.getElementById('book-edit-title')?.value.trim();
+  if (!newTitle) {
+    if (typeof showNotice === 'function') showNotice('請輸入書名');
+    return;
+  }
+
+  book.title = newTitle;
+  book.style = document.getElementById('book-edit-style')?.value || 'ancient';
+  book.status = document.getElementById('book-edit-status')?.value || 'writing';
+  book.synopsis = document.getElementById('book-edit-synopsis')?.value || '';
+  book.notes = document.getElementById('book-edit-notes')?.value || '';
+
+  if (typeof saveState === 'function') saveState();
+  if (typeof renderBooksTree === 'function') renderBooksTree();
+  renderBookEditor();
+  if (typeof showNotice === 'function') showNotice(`已儲存書目「${book.title}」`);
+}
 
     function renderLanding() {
       if (!currentCloudUser || !isCloudDataLoaded) return;
@@ -5756,7 +5964,7 @@
         const header = document.createElement('div');
         header.className = 'book-header';
         header.innerHTML = `
-          <span style="min-width:0; word-break:break-word;">📘 ${escapeHtml(book.title)}（${book.chapters.length}章）</span>
+          <span style="min-width:0; word-break:break-word;">📘 ${escapeHtml(book.title)} (${book.chapters.length}章)</span>
           <div style="flex-shrink:0; display:flex; align-items:center; gap:4px;">
             <select style="font-size:0.72rem; padding:2px 4px;" title="書目風格（影響角色與勢力隨機名稱）" onchange="changeBookStyle('${book.id}', this.value)">
               <option value="ancient" ${curStyle === 'ancient' ? 'selected' : ''}>🏮古風</option>
@@ -8867,6 +9075,24 @@ function renderHallownestParchmentLayer(
           mapStage.addEventListener('contextmenu', (e) => {
             e.preventDefault();
             e.stopPropagation();
+        
+        const graphStage = document.getElementById('graph-stage');
+        if (graphStage && graphStage.dataset.contextmenuBound !== '1') {
+        graphStage.dataset.contextmenuBound = '1';
+        graphStage.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      }
+
+        const factionGraphStage = document.getElementById('faction-graph-stage');
+        if (factionGraphStage && factionGraphStage.dataset.contextmenuBound !== '1') {
+        factionGraphStage.dataset.contextmenuBound = '1';
+        factionGraphStage.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      }
 
         if (typeof isTextLabelMode !== 'undefined' && isTextLabelMode) {
           const stage = document.getElementById('map-stage');
