@@ -718,11 +718,34 @@
       border-top-right-radius: 10px;
     }
 
-    .book-portrait-banner img {
+    .book-portrait-banner {
+      --book-cover-blur: 8px;
+      --book-cover-backdrop-opacity: 0.5;
+    }
+
+    .book-portrait-banner .book-cover-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      transform: scale(1.25);
+      filter: blur(var(--book-cover-blur));
+      opacity: var(--book-cover-backdrop-opacity);
+      pointer-events: none;
+      z-index: 0;
+      display: block;
+    }
+
+    .book-portrait-banner .book-cover-main {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       object-fit: contain;
       object-position: center center;
+      pointer-events: none;
       display: block;
     }
 
@@ -2971,7 +2994,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.5";
+    const APP_VERSION = "v0.0.6";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -6221,7 +6244,8 @@
 
         const bannerBlock = b.cover
           ? `<div class="book-portrait-banner" title="${escapeAttr(b.title)} 封面">
-              <img src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title)}" style="object-fit:contain; object-position:${posX}% ${posY}%;" />
+              <img class="book-cover-backdrop" src="${escapeAttr(b.cover)}" alt="" aria-hidden="true" style="object-position:${posX}% ${posY}%;" />
+              <img class="book-cover-main" src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title)}" style="object-position:${posX}% ${posY}%;" />
             </div>`
           : `<div class="book-portrait-banner">
               <div class="char-banner-empty" style="border-top: 3px solid var(--accent);">
