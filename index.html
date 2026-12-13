@@ -2078,21 +2078,19 @@
       </div>
 
       <div class="nav-grid">
-        <button class="nav-btn active" data-view="characters" onclick="switchView('characters')">👤 角色卡庫</button>
-        <button class="nav-btn" data-view="factions" onclick="switchView('factions')">🏷️ 勢力檔案</button>
-        <button class="nav-btn" data-view="graph" onclick="switchView('graph')">🕸️ 人物關係圖</button>
-        <button class="nav-btn" data-view="faction-graph" onclick="switchView('faction-graph')">🏛️ 勢力關係圖</button>
-        <button class="nav-btn" data-view="timeline" onclick="switchView('timeline')">⏳ 系列時間線</button>
-        <button class="nav-btn" data-view="map" onclick="switchView('map')">🗺️ 世界地圖標記</button>
-      </div>
+     <button class="nav-btn" data-view="books" style="grid-column: 1 / -1;" onclick="switchView('books')">📚 系列書目</button>
+     <button class="nav-btn active" data-view="characters" onclick="switchView('characters')">👤 角色卡庫</button>
+     <button class="nav-btn" data-view="factions" onclick="switchView('factions')">🏷️ 勢力檔案</button>
+     <button class="nav-btn" data-view="graph" onclick="switchView('graph')">🕸️ 人物關係圖</button>
+     <button class="nav-btn" data-view="faction-graph" onclick="switchView('faction-graph')">🏛️ 勢力關係圖</button>
+     <button class="nav-btn" data-view="timeline" onclick="switchView('timeline')">⏳ 系列時間線</button>
+     <button class="nav-btn" data-view="map" onclick="switchView('map')">🗺️ 世界地圖標記</button>
+   </div>
 
-      <div class="sidebar-section-header">
-        <span>系列書目</span>
-        <div style="display:flex; gap:5px; align-items:center;">
-          <button class="icon-btn" style="padding:4px 8px; font-size:0.75rem;" onclick="switchView('books')">📚 管理書目</button>
-          <button class="btn-small-accent" onclick="toggleInlineForm('book-form', 'new-book-title')">＋ 新書</button>
-        </div>
-      </div>
+   <div class="sidebar-section-header">
+     <span>系列書目</span>
+     <button class="btn-small-accent" onclick="toggleInlineForm('book-form', 'new-book-title')">＋ 新書</button>
+   </div>
 
       <div class="inline-drawer-form" id="book-form">
         <input type="text" id="new-book-title" placeholder="新書名..." style="font-size:0.82rem;" />
@@ -2911,7 +2909,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.2";
+    const APP_VERSION = "v0.0.3";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
