@@ -684,6 +684,83 @@
       }
     }
 
+    /* 系列書目：3:4 封面 Banner + 緊湊縮細卡片 + 不變成滑動框 */
+    .books-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+    @media (min-width: 1200px) {
+      .books-cards-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .book-portrait-card {
+      max-height: none !important;
+      min-height: 0 !important;
+      height: auto !important;
+      overflow: visible !important;
+      border-radius: 10px;
+    }
+
+    .book-portrait-banner {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      height: auto;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(145deg, rgba(124, 58, 237, 0.08), rgba(180, 140, 80, 0.14));
+      border-bottom: 1px solid var(--border);
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+    }
+
+    .book-portrait-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center center;
+      display: block;
+    }
+
+    .book-portrait-card .char-card-body {
+      padding: 9px 10px;
+      gap: 3px;
+      overflow: visible !important;
+      flex: none;
+    }
+
+    .book-portrait-card .char-card-head {
+      gap: 7px;
+      margin-bottom: 1px;
+    }
+
+    .book-portrait-card .avatar-box {
+      width: 30px;
+      height: 30px;
+      font-size: 0.88rem;
+    }
+
+    .book-portrait-card .compact-field-line {
+      font-size: 0.76rem;
+      line-height: 1.32;
+    }
+
+    .book-portrait-card .char-card-floating-actions {
+      top: 6px;
+      right: 6px;
+      gap: 4px;
+    }
+
+    .book-portrait-card .char-card-floating-actions .icon-btn {
+      width: 24px;
+      height: 24px;
+      font-size: 0.72rem;
+    }
+
     .char-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -2241,7 +2318,7 @@
                   <span id="book-filter-count" style="margin-left:auto; font-size:0.78rem; color:var(--text-muted);"></span>
                 </div>
 
-                <div class="cards-grid" id="book-cards-grid"></div>
+                <div class="books-cards-grid" id="book-cards-grid"></div>
               </div>
             </div>
           </div>
@@ -2894,7 +2971,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.4";
+    const APP_VERSION = "v0.0.5";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -6143,14 +6220,13 @@
         const posY = typeof b.coverPosY === 'number' ? b.coverPosY : 50;
 
         const bannerBlock = b.cover
-          ? `<div class="char-card-banner has-image" title="按住拖曳調整封面顯示位置" onmousedown="startBookCoverBannerDrag(event, '${b.id}')">
-              <img src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title)}" style="object-position: ${posX}% ${posY}%;" />
-              <span class="char-banner-drag-hint">✥ 拖曳調位</span>
+          ? `<div class="book-portrait-banner" title="${escapeAttr(b.title)} 封面">
+              <img src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title)}" style="object-fit:contain; object-position:${posX}% ${posY}%;" />
             </div>`
-          : `<div class="char-card-banner">
+          : `<div class="book-portrait-banner">
               <div class="char-banner-empty" style="border-top: 3px solid var(--accent);">
-                <span style="font-size:1.2rem; opacity:0.65;">📘</span>
-                <span>暫無書目封面</span>
+                <span style="font-size:1.25rem; opacity:0.65;">📘</span>
+                <span style="font-size:0.72rem;">暫無書目封面</span>
               </div>
             </div>`;
 
@@ -6163,7 +6239,7 @@
           `).join('');
 
         const card = document.createElement('div');
-        card.className = 'char-card';
+        card.className = 'char-card book-portrait-card';
         card.style.borderColor = 'var(--border)';
         card.innerHTML = `
           <div class="char-card-floating-actions">
