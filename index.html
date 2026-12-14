@@ -2154,7 +2154,7 @@
   <section class="auth-gate-screen" id="auth-gate-screen">
     <div class="auth-gate-card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <span style="font-size:0.8rem; font-weight:800; color:var(--accent);">🔒 帳號驗證 • v0.0.2</span>
+        <span style="font-size:0.8rem; font-weight:800; color:var(--accent);">🔒 帳號驗證</span>
         <button type="button" class="icon-btn" id="theme-toggle-gate" onclick="toggleDarkMode()">🌙 切換夜間模式</button>
       </div>
 
@@ -2190,7 +2190,7 @@
   <section class="landing-screen hidden" id="landing-screen">
     <div class="landing-card">
       <div class="landing-top-bar">
-        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO v0.0.2</span>
+        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO</span>
         <button class="icon-btn" id="theme-toggle-landing" onclick="toggleDarkMode()">🌙 切換夜間模式</button>
       </div>
 
@@ -2339,21 +2339,18 @@
         <div class="split-studio">
           <div class="center-main-col">
             <div class="center-inner-paper">
-              <div class="panel-header">
+              <div class="panel-header" id="books-main-panel-header">
                 <div>
-                  <h2 style="font-size: 1.24rem;">📚 系列書目</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">管理系列下各卷書目封面、風格與大綱；有封面圖時可直接喺 Banner 拖曳調整顯示位置</p>
+                  <h2 id="books-panel-title" style="font-size: 1.24rem;">📚 系列書目</h2>
+                  <p id="books-panel-subtitle" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">管理系列下各卷書目封面、風格與大綱；有封面圖時可直接喺 Banner 拖曳調整顯示位置</p>
                 </div>
-                <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineBookEditor(null)">＋ 新增書目</button>
+                <div id="books-panel-header-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineBookEditor(null)">＋ 新增書目</button>
+                </div>
               </div>
               
               <!-- 書目詳細頁面（自然作品介紹頁排版，直接融入底色） -->
               <div class="book-detail-page" id="inline-book-detail">
-                <div class="book-detail-topbar">
-                  <button type="button" class="icon-btn" onclick="closeBookDetailView()">← 返回書目列表</button>
-                  <button type="button" class="btn-small-accent" id="btn-switch-book-to-edit" onclick="switchBookDetailToEdit()">✎ 編輯</button>
-                </div>
-
                 <input type="hidden" id="detail-book-id" />
 
                 <div class="book-detail-hero">
@@ -2363,8 +2360,6 @@
                   </div>
 
                   <div class="book-detail-main">
-                    <h2 class="book-detail-title" id="book-detail-title-heading">未命名書目</h2>
-
                     <div class="book-detail-badges" id="book-detail-badges"></div>
 
                     <div class="book-detail-prose-block">
@@ -3155,7 +3150,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.8";
+    const APP_VERSION = "v0.0.9";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -6277,6 +6272,35 @@
       autoGrowTextarea(ta);
     }
 
+    function syncBookPanelHeader() {
+      const titleEl = document.getElementById('books-panel-title');
+      const subEl = document.getElementById('books-panel-subtitle');
+      const actionsEl = document.getElementById('books-panel-header-actions');
+      const detailEl = document.getElementById('inline-book-detail');
+      if (!titleEl || !actionsEl) return;
+
+      const isViewingDetail = Boolean(detailEl && detailEl.classList.contains('open'));
+      if (isViewingDetail) {
+        const s = getCurrentSeries();
+        const bookId = (document.getElementById('detail-book-id')?.value || '').trim();
+        const b = (s.books || []).find(item => item.id === bookId);
+        const bookTitle = b?.title || '未命名書目';
+
+        titleEl.textContent = `📘《${bookTitle}》`;
+        if (subEl) subEl.style.display = 'none';
+        actionsEl.innerHTML = `
+          <button type="button" class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" id="btn-switch-book-to-edit" onclick="switchBookDetailToEdit()">✎ 編輯</button>
+          <button type="button" class="icon-btn" style="padding: 7px 13px; font-size: 0.86rem;" onclick="closeBookDetailView()">← 返回書目列表</button>
+        `;
+      } else {
+        titleEl.textContent = '📚 系列書目';
+        if (subEl) subEl.style.display = 'block';
+        actionsEl.innerHTML = `
+          <button type="button" class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineBookEditor(null)">＋ 新增書目</button>
+        `;
+      }
+    }
+
     function syncBookEditorLayoutState() {
       const editorEl = document.getElementById('inline-book-editor');
       const detailEl = document.getElementById('inline-book-detail');
@@ -6288,6 +6312,7 @@
       const isPanelOpen = isEditing || isViewingDetail;
       if (browseEl) browseEl.style.display = isPanelOpen ? 'none' : 'flex';
       if (pickerEl) pickerEl.classList.toggle('hidden-col', !isPanelOpen);
+      syncBookPanelHeader();
     }
 
     function openBookDetailView(bookId) {
@@ -6304,7 +6329,6 @@
       const detailPanel = document.getElementById('inline-book-detail');
       const idEl = document.getElementById('detail-book-id');
       const coverEl = document.getElementById('book-detail-cover-preview');
-      const titleHeadingEl = document.getElementById('book-detail-title-heading');
       const badgesEl = document.getElementById('book-detail-badges');
       const summaryEl = document.getElementById('book-detail-summary');
       const notesEl = document.getElementById('book-detail-notes');
@@ -6313,7 +6337,6 @@
       if (!detailPanel) return;
 
       if (idEl) idEl.value = b.id;
-      if (titleHeadingEl) titleHeadingEl.textContent = b.title || '未命名書目';
 
       if (coverEl) {
         if (b.cover) {
