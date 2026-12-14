@@ -2023,6 +2023,129 @@
       height: 34px;
       flex-shrink: 0;
     }
+
+    .book-detail-page {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      gap: 20px;
+      padding: 4px 0 12px;
+      background: transparent;
+    }
+    .book-detail-page.open {
+      display: flex;
+    }
+
+    .book-detail-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .book-detail-hero {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 720px) {
+      .book-detail-hero {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+    .book-detail-cover-wrap {
+      width: 100%;
+      max-width: 220px;
+      aspect-ratio: 3 / 4;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    .book-detail-cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .book-detail-main {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .book-detail-title {
+      margin: 0;
+      font-size: 1.65rem;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .book-detail-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .book-detail-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .book-detail-prose-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .book-detail-section-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .book-detail-prose {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .book-detail-extra-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -2216,63 +2339,49 @@
         <div class="split-studio">
           <div class="center-main-col">
             <div class="center-inner-paper">
-              <div class="panel-header" id="book-main-header">
+              <div class="panel-header">
                 <div>
                   <h2 style="font-size: 1.24rem;">📚 系列書目</h2>
                   <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">管理系列下各卷書目封面、風格與大綱；有封面圖時可直接喺 Banner 拖曳調整顯示位置</p>
                 </div>
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineBookEditor(null)">＋ 新增書目</button>
               </div>
-
-              <!-- 書目詳細資訊區（唯讀狀態，排版對齊編輯書目） -->
-              <div class="inline-char-editor-panel" id="inline-book-detail">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <strong id="inline-book-detail-title" style="font-size:1rem; color:var(--accent);">書目詳細資訊</strong>
-                  <div style="display:flex; align-items:center; gap:6px;">
-                    <button type="button" class="btn-small-accent" id="btn-detail-enter-edit" onclick="enterEditFromBookDetail()">✎ 編輯</button>
-                    <button type="button" class="icon-btn" onclick="closeBookDetailView()">✕ 返回列表</button>
-                  </div>
+              
+              <!-- 書目詳細頁面（自然作品介紹頁排版，直接融入底色） -->
+              <div class="book-detail-page" id="inline-book-detail">
+                <div class="book-detail-topbar">
+                  <button type="button" class="icon-btn" onclick="closeBookDetailView()">← 返回書目列表</button>
+                  <button type="button" class="btn-small-accent" id="btn-switch-book-to-edit" onclick="switchBookDetailToEdit()">✎ 編輯</button>
                 </div>
 
-                <div class="char-editor-top-grid">
-                  <div class="char-photo-box">
-                    <div class="char-photo-preview" id="book-detail-cover-preview">
-                      <span>📘</span>
-                      <span>書目封面</span>
-                    </div>
+                <input type="hidden" id="detail-book-id" />
+
+                <div class="book-detail-hero">
+                  <div class="book-detail-cover-wrap" id="book-detail-cover-preview">
+                    <span>📘</span>
+                    <span>書目封面</span>
                   </div>
 
-                  <div class="char-form-rows">
-                    <div class="char-aligned-row">
-                      <span class="char-aligned-label">書目名稱：</span>
-                      <div class="char-aligned-control" id="book-detail-name" style="font-weight:700; word-break:break-word;"></div>
+                  <div class="book-detail-main">
+                    <h2 class="book-detail-title" id="book-detail-title-heading">未命名書目</h2>
+
+                    <div class="book-detail-badges" id="book-detail-badges"></div>
+
+                    <div class="book-detail-prose-block">
+                      <div class="book-detail-section-label">故事簡介</div>
+                      <p class="book-detail-prose" id="book-detail-summary">暫無故事簡介。</p>
                     </div>
 
-                    <div class="char-aligned-row">
-                      <span class="char-aligned-label">世界觀風格：</span>
-                      <div class="char-aligned-control" id="book-detail-style"></div>
+                    <div class="book-detail-prose-block">
+                      <div class="book-detail-section-label">備忘錄</div>
+                      <p class="book-detail-prose" id="book-detail-notes">暫無備忘錄。</p>
                     </div>
 
-                    <div class="char-aligned-row">
-                      <span class="char-aligned-label">創作狀態：</span>
-                      <div class="char-aligned-control" id="book-detail-status"></div>
-                    </div>
-
-                    <div class="char-aligned-row">
-                      <span class="char-aligned-label">備忘錄：</span>
-                      <div class="char-aligned-control" id="book-detail-notes" style="word-break:break-word;"></div>
-                    </div>
-
-                    <div class="char-aligned-row" style="align-items:flex-start;">
-                      <span class="char-aligned-label" style="padding-top:6px;">故事簡介：</span>
-                      <div class="char-aligned-control" id="book-detail-summary" style="white-space:pre-wrap; word-break:break-word; line-height:1.5;"></div>
+                    <div class="book-detail-extra-list" id="book-detail-custom-section" style="display:none;">
+                      <div class="book-detail-section-label">其他資料</div>
+                      <div id="book-detail-dynamic-fields" style="display:flex; flex-direction:column; gap:10px;"></div>
                     </div>
                   </div>
-                </div>
-
-                <div class="char-custom-section" id="book-detail-custom-section" style="display:none;">
-                  <div style="font-size:0.9rem; font-weight:700; color:var(--accent);">其他資料</div>
-                  <div id="book-detail-dynamic-fields" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
               </div>
 
@@ -2282,6 +2391,7 @@
                   <strong id="inline-book-editor-title" style="font-size:1rem; color:var(--accent);">編輯書目</strong>
                   <div style="display:flex; align-items:center; gap:6px;">
                     <button type="button" class="btn-small-accent" onclick="addBookDynamicFieldRow('', '')">＋ 加欄位</button>
+                    <button class="icon-btn" onclick="closeInlineBookEditor()">✕ 關閉編輯並返回列表</button>
                   </div>
                 </div>
 
@@ -2358,7 +2468,7 @@
                 </div>
 
                 <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:2px;">
-                  <button type="button" class="icon-btn" onclick="cancelBookEditor()">取消</button>
+                  <button class="icon-btn" onclick="closeInlineBookEditor()">取消</button>
                   <button class="btn-small-accent" style="padding: 7px 14px;" onclick="saveBookFromEditor()">儲存書目設定</button>
                 </div>
               </div>
@@ -3045,7 +3155,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.7";
+    const APP_VERSION = "v0.0.8";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -6167,23 +6277,17 @@
       autoGrowTextarea(ta);
     }
 
-    let activeDetailBookId = null;
-
     function syncBookEditorLayoutState() {
       const editorEl = document.getElementById('inline-book-editor');
       const detailEl = document.getElementById('inline-book-detail');
-      const headerEl = document.getElementById('book-main-header');
       const browseEl = document.getElementById('book-browse-area');
       const pickerEl = document.getElementById('book-right-picker-col');
       if (!editorEl) return;
-
       const isEditing = editorEl.classList.contains('open');
-      const isDetail = Boolean(detailEl && detailEl.classList.contains('open'));
-      const hideTopChrome = isEditing || isDetail;
-
-      if (headerEl) headerEl.style.display = hideTopChrome ? 'none' : 'flex';
-      if (browseEl) browseEl.style.display = hideTopChrome ? 'none' : 'flex';
-      if (pickerEl) pickerEl.classList.toggle('hidden-col', !isEditing);
+      const isViewingDetail = Boolean(detailEl && detailEl.classList.contains('open'));
+      const isPanelOpen = isEditing || isViewingDetail;
+      if (browseEl) browseEl.style.display = isPanelOpen ? 'none' : 'flex';
+      if (pickerEl) pickerEl.classList.toggle('hidden-col', !isPanelOpen);
     }
 
     function openBookDetailView(bookId) {
@@ -6194,86 +6298,83 @@
       const b = (s.books || []).find(item => item.id === bookId);
       if (!b) return;
 
-      activeDetailBookId = b.id;
-
-      // 確保進入書目詳細資訊時處於唯讀狀態，而非編輯狀態
-      const editorPanel = document.getElementById('inline-book-editor');
-      const editIdEl = document.getElementById('edit-book-id');
-      if (editorPanel) editorPanel.classList.remove('open');
-      if (editIdEl) editIdEl.value = '';
+      const editorEl = document.getElementById('inline-book-editor');
+      if (editorEl) editorEl.classList.remove('open');
 
       const detailPanel = document.getElementById('inline-book-detail');
+      const idEl = document.getElementById('detail-book-id');
+      const coverEl = document.getElementById('book-detail-cover-preview');
+      const titleHeadingEl = document.getElementById('book-detail-title-heading');
+      const badgesEl = document.getElementById('book-detail-badges');
+      const summaryEl = document.getElementById('book-detail-summary');
+      const notesEl = document.getElementById('book-detail-notes');
+      const customSec = document.getElementById('book-detail-custom-section');
+      const customList = document.getElementById('book-detail-dynamic-fields');
       if (!detailPanel) return;
 
-      const styleMeta = getBookStyleMeta(b.style);
-      const statusMeta = getBookStatusMeta(b.status);
-      const posX = typeof b.coverPosX === 'number' ? b.coverPosX : 50;
-      const posY = typeof b.coverPosY === 'number' ? b.coverPosY : 50;
+      if (idEl) idEl.value = b.id;
+      if (titleHeadingEl) titleHeadingEl.textContent = b.title || '未命名書目';
 
-      const titleEl = document.getElementById('inline-book-detail-title');
-      if (titleEl) titleEl.textContent = `書目詳細資訊：${b.title || '未命名書目'}`;
-
-      const coverBox = document.getElementById('book-detail-cover-preview');
-      if (coverBox) {
+      if (coverEl) {
         if (b.cover) {
-          coverBox.innerHTML = `<img src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title)}" style="object-position:${posX}% ${posY}%;" onerror="this.parentElement.innerHTML='<span>📘</span><span>書目封面</span>'" />`;
+          const posX = typeof b.coverPosX === 'number' ? b.coverPosX : 50;
+          const posY = typeof b.coverPosY === 'number' ? b.coverPosY : 50;
+          coverEl.innerHTML = `<img src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title || '書目封面')}" style="object-position:${posX}% ${posY}%;" onerror="this.parentElement.innerHTML='<span>📘</span><span>書目封面</span>'" />`;
         } else {
-          coverBox.innerHTML = `<span>📘</span><span>書目封面</span>`;
+          coverEl.innerHTML = `<span>📘</span><span>暫無書目封面</span>`;
         }
       }
 
-      const nameEl = document.getElementById('book-detail-name');
-      if (nameEl) nameEl.textContent = b.title || '未填寫';
+      const styleMeta = getBookStyleMeta(b.style);
+      const statusMeta = getBookStatusMeta(b.status);
+      const chCount = (b.chapters || []).length;
+      const wordCount = getBookWordCount(b);
 
-      const styleEl = document.getElementById('book-detail-style');
-      if (styleEl) styleEl.innerHTML = `<span class="book-scope-badge">${escapeHtml(styleMeta.label)}</span>`;
-
-      const statusEl = document.getElementById('book-detail-status');
-      if (statusEl) {
-        statusEl.innerHTML = `<span style="font-size:0.78rem; font-weight:700; padding:2px 9px; border-radius:999px; background:${statusMeta.bg}; color:${statusMeta.color};">${escapeHtml(statusMeta.label)}</span>`;
+      if (badgesEl) {
+        badgesEl.innerHTML = [
+          `風格：${styleMeta.label}`,
+          `狀態：${statusMeta.label}`,
+          `${chCount} 章 · ${wordCount.toLocaleString()} 字`
+        ].map(text => `<span class="book-detail-badge">${escapeHtml(text)}</span>`).join('');
       }
 
-      const notesEl = document.getElementById('book-detail-notes');
-      if (notesEl) notesEl.textContent = b.notes || '未填寫';
+      if (summaryEl) summaryEl.textContent = b.summary || '暫無故事簡介。';
+      if (notesEl) notesEl.textContent = b.notes || '暫無備忘錄。';
 
-      const summaryEl = document.getElementById('book-detail-summary');
-      if (summaryEl) summaryEl.textContent = b.summary || '未填寫';
-
-      const customSection = document.getElementById('book-detail-custom-section');
-      const customList = document.getElementById('book-detail-dynamic-fields');
-      if (customSection && customList) {
-        const validFields = (b.fields || []).filter(f => f.label || f.value);
-        if (validFields.length > 0) {
-          customSection.style.display = 'flex';
-          customList.innerHTML = validFields.map(f => `
-            <div class="compact-field-line" style="background:var(--bg-main); border:1px solid var(--border); border-radius:6px; padding:7px 10px;">
-              <span class="compact-field-label">${escapeHtml(f.label || '欄位')}：</span><span>${escapeHtml(f.value || '未填寫')}</span>
+      const extraFields = Array.isArray(b.fields) ? b.fields.filter(f => f && (f.label || f.value)) : [];
+      if (customSec && customList) {
+        if (extraFields.length > 0) {
+          customSec.style.display = 'flex';
+          customList.innerHTML = extraFields.map(f => `
+            <div class="book-detail-prose-block">
+              <div class="book-detail-section-label">${escapeHtml(f.label || '補充欄位')}</div>
+              <p class="book-detail-prose">${escapeHtml(f.value || '—')}</p>
             </div>
           `).join('');
         } else {
-          customSection.style.display = 'none';
+          customSec.style.display = 'none';
           customList.innerHTML = '';
         }
       }
 
       detailPanel.classList.add('open');
       syncBookEditorLayoutState();
+      renderBookRightPickerList(s);
     }
 
-    function enterEditFromBookDetail() {
-      const targetId = activeDetailBookId;
-      if (!targetId) return;
-      const detailPanel = document.getElementById('inline-book-detail');
-      if (detailPanel) detailPanel.classList.remove('open');
-      openInlineBookEditor(targetId);
+    function switchBookDetailToEdit() {
+      const bookId = (document.getElementById('detail-book-id')?.value || '').trim();
+      closeBookDetailView();
+      openInlineBookEditor(bookId || null);
     }
 
     function closeBookDetailView() {
-      activeDetailBookId = null;
       const detailPanel = document.getElementById('inline-book-detail');
+      const idEl = document.getElementById('detail-book-id');
       if (detailPanel) detailPanel.classList.remove('open');
+      if (idEl) idEl.value = '';
       syncBookEditorLayoutState();
-      renderBooksGrid();
+      renderBookRightPickerList(getCurrentSeries());
     }
 
     function renderBookRightPickerList(s) {
@@ -6418,7 +6519,7 @@
         card.innerHTML = `
           <div class="char-card-floating-actions">
             ${allBooks.length > 1 ? `<button class="icon-btn danger" title="刪除書目" onclick="deleteBookFromOverview('${b.id}')">✕</button>` : ''}
-            <button class="icon-btn" title="查看書目詳細資訊" onclick="openBookDetailView('${b.id}')">✎</button>
+            <button class="icon-btn" title="書目詳細頁面" onclick="openBookDetailView('${b.id}')">📖</button>
           </div>
           ${bannerBlock}
           <div class="char-card-body">
@@ -6461,9 +6562,6 @@
     function openInlineBookEditor(bookId = null) {
       document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === 'books'));
       document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === 'view-books'));
-
-      const detailPanel = document.getElementById('inline-book-detail');
-      if (detailPanel) detailPanel.classList.remove('open');
 
       const panel = document.getElementById('inline-book-editor');
       const container = document.getElementById('book-dynamic-fields-container');
@@ -6513,16 +6611,6 @@
       renderBookRightPickerList(getCurrentSeries());
     }
 
-    function cancelBookEditor() {
-      const editId = (document.getElementById('edit-book-id')?.value || activeDetailBookId || '').trim();
-      closeInlineBookEditor();
-      if (editId) {
-        openBookDetailView(editId);
-      } else {
-        closeBookDetailView();
-      }
-    }
-
     function saveBookFromEditor() {
       const s = getCurrentSeries();
       if (!Array.isArray(s.books)) s.books = [];
@@ -6548,8 +6636,6 @@
         const value = (row.querySelector('.book-dyn-value')?.value || '').trim();
         if (label || value) fields.push({ label: label || '欄位', value });
       });
-
-      let savedBookId = editId;
 
       if (editId) {
         const existing = s.books.find(item => item.id === editId);
@@ -6583,17 +6669,12 @@
         s.books.push(newBook);
         state.activeBookId = newBook.id;
         state.activeChapterId = newBook.chapters[0].id;
-        savedBookId = newBook.id;
       }
 
       saveState();
       closeInlineBookEditor();
       refreshAll();
-      if (savedBookId) {
-        openBookDetailView(savedBookId);
-      } else {
-        renderBooksSection();
-      }
+      renderBooksSection();
       showNotice(`已儲存書目「${title}」`);
     }
 
