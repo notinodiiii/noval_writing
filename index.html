@@ -1038,6 +1038,24 @@
       border-radius: 10px;
     }
 
+    /* 書目編輯頁封面：固定 3:4 比例並完整顯示圖片（不裁切） */
+    #inline-book-editor .char-photo-box {
+      height: auto;
+      align-self: start;
+    }
+    #inline-book-editor .char-photo-preview {
+      flex: none;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      min-height: 0;
+      max-height: none;
+      background: var(--bg-main);
+    }
+    #inline-book-editor .char-photo-preview img {
+      object-fit: contain;
+      padding: 4px;
+    }
+
     .char-photo-actions {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -2386,16 +2404,15 @@
                   <strong id="inline-book-editor-title" style="font-size:1rem; color:var(--accent);">編輯書目</strong>
                   <div style="display:flex; align-items:center; gap:6px;">
                     <button type="button" class="btn-small-accent" onclick="addBookDynamicFieldRow('', '')">＋ 加欄位</button>
-                    <button class="icon-btn" onclick="closeInlineBookEditor()">✕ 關閉編輯並返回列表</button>
                   </div>
                 </div>
 
                 <input type="hidden" id="edit-book-id" />
 
                 <div class="char-editor-top-grid">
-                  <!-- 左側：書目封面預覽框 -->
+                  <!-- 左側：3:4 書目封面預覽框 -->
                   <div class="char-photo-box">
-                    <div class="char-photo-preview" id="book-cover-preview">
+                    <div class="char-photo-preview" id="book-cover-preview" style="aspect-ratio: 3 / 4;">
                       <span>📘</span>
                       <span>書目封面</span>
                     </div>
@@ -2407,19 +2424,19 @@
                     </div>
                   </div>
 
-                  <!-- 右側：橫排基本資料欄位 -->
-                  <div class="char-form-rows">
-                    <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="book-title-input">書目名稱：</label>
-                      <div class="char-aligned-control">
-                        <input type="text" id="book-title-input" placeholder="輸入書名或卷名..." style="flex:1; font-weight:700;" />
+                  <!-- 右側：水平雙欄排列基本資料欄位 -->
+                  <div class="char-form-rows" style="display:flex; flex-direction:column; justify-content:flex-start; gap:12px; padding:2px 0; height:auto;">
+                    <div class="char-aligned-row" style="display:grid; grid-template-columns:108px minmax(0, 1fr); gap:12px; align-items:center;">
+                      <label class="char-aligned-label" for="book-title-input" style="text-align:left; white-space:nowrap;">書目名稱：</label>
+                      <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
+                        <input type="text" id="book-title-input" value="第一卷：初章" placeholder="例如：第一卷：初章" style="width:100%; flex:1; font-weight:700; text-align:left;" />
                       </div>
                     </div>
 
-                    <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="book-style-input">世界觀風格：</label>
-                      <div class="char-aligned-control">
-                        <select id="book-style-input" style="flex:1;">
+                    <div class="char-aligned-row" style="display:grid; grid-template-columns:108px minmax(0, 1fr); gap:12px; align-items:center;">
+                      <label class="char-aligned-label" for="book-style-input" style="text-align:left; white-space:nowrap;">世界觀風格：</label>
+                      <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
+                        <select id="book-style-input" style="width:100%; flex:1; text-align:left;">
                           <option value="ancient">🏮 古風</option>
                           <option value="modern">🏙️ 現代</option>
                           <option value="western">🏰 歐美</option>
@@ -2428,32 +2445,31 @@
                       </div>
                     </div>
 
-                    <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="book-status-input">創作狀態：</label>
-                      <div class="char-aligned-control">
-                        <select id="book-status-input" style="flex:1;">
-                          <option value="writing">✍️ 連載／撰寫中</option>
-                          <option value="planning">🗂️ 構思大綱中</option>
-                          <option value="completed">✅ 已完結</option>
+                    <div class="char-aligned-row" style="display:grid; grid-template-columns:108px minmax(0, 1fr); gap:12px; align-items:center;">
+                      <label class="char-aligned-label" for="book-status-input" style="text-align:left; white-space:nowrap;">創作狀態：</label>
+                      <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
+                        <select id="book-status-input" style="width:100%; flex:1; text-align:left;">
+                          <option value="planning">🗂️ 構思</option>
+                          <option value="writing">✍️ 連載</option>
                           <option value="hiatus">⏸️ 暫停更新</option>
+                          <option value="completed">✅ 已完結</option>                          
                         </select>
                       </div>
                     </div>
 
-                    <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="book-notes-input">備忘錄：</label>
-                      <div class="char-aligned-control">
-                        <input type="text" id="book-notes-input" placeholder="例如：核心主題、目標字數、伏筆備忘..." style="flex:1;" />
-                      </div>
-                    </div>
-
-                    <div class="char-aligned-row" style="align-items:flex-start;">
-                      <label class="char-aligned-label" for="book-summary-input" style="padding-top:6px;">故事簡介：</label>
-                      <div class="char-aligned-control" style="flex:1;">
-                        <textarea id="book-summary-input" rows="4" placeholder="輸入本書故事簡介、主線大綱或背景摘要..." style="width:100%; resize:vertical; line-height:1.45;"></textarea>
+                    <div class="char-aligned-row" style="display:grid; grid-template-columns:108px minmax(0, 1fr); gap:12px; align-items:center;">
+                      <label class="char-aligned-label" for="book-notes-input" style="text-align:left; white-space:nowrap;">備忘錄：</label>
+                      <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
+                        <input type="text" id="book-notes-input" placeholder="例如：核心主題、目標字數、伏筆備忘..." style="width:100%; flex:1; border-radius:6px; padding:6px 8px; text-align:left;" />
                       </div>
                     </div>
                   </div>
+                </div>
+
+                <!-- 故事簡介移至下方完整橫向區塊（隨換行自動增大，移除自由拉伸） -->
+                <div style="display:flex; flex-direction:column; gap:6px; padding-top:4px;">
+                  <label for="book-summary-input" class="char-aligned-label" style="width:auto; font-weight:700; text-align:left;">故事簡介</label>
+                  <textarea id="book-summary-input" rows="4" placeholder="輸入本書故事簡介、主線大綱或背景摘要..." oninput="autoGrowBookSummaryTextarea(this)" style="width:100%; resize:none; overflow:hidden; line-height:1.55;"></textarea>
                 </div>
 
                 <!-- 下方：其他資料（自定欄位區塊） -->
@@ -2463,8 +2479,8 @@
                 </div>
 
                 <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:2px;">
-                  <button class="icon-btn" onclick="closeInlineBookEditor()">取消</button>
-                  <button class="btn-small-accent" style="padding: 7px 14px;" onclick="saveBookFromEditor()">儲存書目設定</button>
+                  <button type="button" class="icon-btn" onclick="cancelInlineBookEdit()">取消</button>
+                  <button type="button" class="btn-small-accent" style="padding: 7px 14px;" onclick="saveBookFromEditor()">儲存書目設定</button>
                 </div>
               </div>
 
@@ -2486,11 +2502,11 @@
                   <label style="display:inline-flex; align-items:center; gap:5px;">
                     狀態：
                     <select id="filter-book-status" style="font-size:0.82rem;" onchange="renderBooksGrid()">
-                      <option value="ALL">全部狀態</option>
-                      <option value="writing">✍️ 連載／撰寫中</option>
-                      <option value="planning">🗂️ 構思大綱中</option>
-                      <option value="completed">✅ 已完結</option>
+                      <option value="ALL">全部狀態</option>                      
+                      <option value="planning">🗂️ 構思</option>
+                      <option value="writing">✍️ 連載</option>
                       <option value="hiatus">⏸️ 暫停更新</option>
+                      <option value="completed">✅ 已完結</option>                      
                     </select>
                   </label>
                   <button class="icon-btn" onclick="resetBookFilters()">重設篩選</button>
@@ -3150,7 +3166,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.9";
+    const APP_VERSION = "v0.0.10";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -6198,8 +6214,8 @@
     // --- 系列書目管理（版面與結構對齊角色卡庫） ---
     function getBookStatusMeta(status) {
       const map = {
-        writing: { key: 'writing', label: '✍️ 連載／撰寫中', bg: 'rgba(5, 150, 105, 0.15)', color: '#059669' },
-        planning: { key: 'planning', label: '🗂️ 構思大綱中', bg: 'rgba(124, 58, 237, 0.15)', color: '#7c3aed' },
+        writing: { key: 'writing', label: '✍️ 連載', bg: 'rgba(5, 150, 105, 0.15)', color: '#059669' },
+        planning: { key: 'planning', label: '🗂️ 構思', bg: 'rgba(124, 58, 237, 0.15)', color: '#7c3aed' },
         completed: { key: 'completed', label: '✅ 已完結', bg: 'rgba(37, 99, 235, 0.15)', color: '#2563eb' },
         hiatus: { key: 'hiatus', label: '⏸️ 暫停更新', bg: 'rgba(217, 119, 6, 0.16)', color: '#b45309' }
       };
@@ -6610,7 +6626,34 @@
         document.getElementById('edit-book-id').value = '';
         document.getElementById('book-title-input').value = '';
         document.getElementById('book-style-input').value = 'ancient';
+        document.getElementById('book-status-input').value = 'writing';if (bookId) {
+        const b = (s.books || []).find(item => item.id === bookId);
+        if (!b) return;
+        document.getElementById('inline-book-editor-title').textContent = `編輯書目：${b.title}`;
+        document.getElementById('edit-book-id').value = b.id;
+        document.getElementById('book-title-input').value = b.title || '';
+        document.getElementById('book-style-input').value = ['ancient', 'modern', 'western', 'japanese'].includes(b.style) ? b.style : 'ancient';
+        document.getElementById('book-status-input').value = ['writing', 'planning', 'completed', 'hiatus'].includes(b.status) ? b.status : 'writing';
+        document.getElementById('book-notes-input').value = b.notes || '';
+        const summaryInput = document.getElementById('book-summary-input');
+        summaryInput.value = b.summary || '';
+        autoGrowBookSummaryTextarea(summaryInput);
+        document.getElementById('book-cover-url').value = b.cover || '';
+        syncBookCoverPreview();
+        (b.fields || []).forEach(fItem => addBookDynamicFieldRow(fItem.label, fItem.value));
+      } else {
+        document.getElementById('inline-book-editor-title').textContent = '新增書目';
+        document.getElementById('edit-book-id').value = '';
+        document.getElementById('book-title-input').value = '';
+        document.getElementById('book-style-input').value = 'ancient';
         document.getElementById('book-status-input').value = 'writing';
+        document.getElementById('book-notes-input').value = '';
+        const summaryInput = document.getElementById('book-summary-input');
+        summaryInput.value = '';
+        autoGrowBookSummaryTextarea(summaryInput);
+        document.getElementById('book-cover-url').value = '';
+        syncBookCoverPreview();
+      }
         document.getElementById('book-notes-input').value = '';
         document.getElementById('book-summary-input').value = '';
         document.getElementById('book-cover-url').value = '';
@@ -6632,6 +6675,16 @@
       if (editIdEl) editIdEl.value = '';
       syncBookEditorLayoutState();
       renderBookRightPickerList(getCurrentSeries());
+    }
+
+    function cancelInlineBookEdit() {
+      const editId = (document.getElementById('edit-book-id')?.value || '').trim();
+      closeInlineBookEditor();
+      if (editId) {
+        openBookDetailView(editId);
+      } else {
+        renderBooksSection();
+      }
     }
 
     function saveBookFromEditor() {
@@ -6660,6 +6713,8 @@
         if (label || value) fields.push({ label: label || '欄位', value });
       });
 
+      let savedBookId = editId;
+
       if (editId) {
         const existing = s.books.find(item => item.id === editId);
         if (existing) {
@@ -6674,6 +6729,7 @@
             existing.coverPosY = 50;
           }
           existing.fields = fields;
+          savedBookId = existing.id;
         }
       } else {
         const newBook = {
@@ -6692,12 +6748,17 @@
         s.books.push(newBook);
         state.activeBookId = newBook.id;
         state.activeChapterId = newBook.chapters[0].id;
+        savedBookId = newBook.id;
       }
 
       saveState();
       closeInlineBookEditor();
       refreshAll();
-      renderBooksSection();
+      if (savedBookId) {
+        openBookDetailView(savedBookId);
+      } else {
+        renderBooksSection();
+      }
       showNotice(`已儲存書目「${title}」`);
     }
 
@@ -7485,8 +7546,18 @@
       syncCharPhotoPreview();
     }
 
+    function autoGrowBookSummaryTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.max(96, el.scrollHeight) + 2 + 'px';
+    }
+
     function autoGrowTextarea(el) {
       if (!el || el.id === 'faction-bg-input') return;
+      if (el.id === 'book-summary-input') {
+        autoGrowBookSummaryTextarea(el);
+        return;
+      }
       el.style.height = 'auto';
       el.style.height = Math.max(34, el.scrollHeight) + 2 + 'px';
     }
