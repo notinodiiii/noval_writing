@@ -2083,7 +2083,8 @@
       aspect-ratio: 3 / 4;
       border-radius: 10px;
       overflow: hidden;
-      background: var(--bg-panel);
+      background: var(--bg-main);
+      border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -2095,7 +2096,8 @@
     .book-detail-cover-wrap img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      padding: 4px;
       display: block;
     }
 
@@ -2354,11 +2356,9 @@
       <div class="sidebar-resizer-handle" title="拖曳調整左側欄寬度" onmousedown="startLeftSidebarResize(event)"></div>
       <div class="brand">
         <span id="sidebar-app-title">世界觀創作台</span>
-        <div class="brand-controls">
-          <span class="save-badge" id="version-badge">v0.0.2</span>
+        <div class="brand-controls">          
           <button class="icon-btn" title="返回首頁" onclick="backToLanding()">🏠</button>
-          <button class="icon-btn" id="theme-toggle-sidebar" title="切換淺米色／夜間模式" onclick="toggleDarkMode()">🌙</button>
-          <span class="save-badge" id="save-badge">☁️ 已同步</span>
+          <button class="icon-btn" id="theme-toggle-sidebar" title="切換淺米色／夜間模式" onclick="toggleDarkMode()">🌙</button>          
         </div>
       </div>
 
@@ -2368,7 +2368,10 @@
       <div class="series-box" style="padding:7px 9px;">
         <div class="series-label">
           <span>☁️ 雲端同步</span>
-          <span class="cloud-status-pill online" id="sidebar-cloud-pill" style="font-size:0.68rem;">🟢 已連線</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span class="save-badge" id="save-badge">☁️ 已同步</span>
+            <span class="cloud-status-pill online" id="sidebar-cloud-pill" style="font-size:0.68rem;">🟢 已連線</span>
+          </div>
         </div>
 
         <div id="sidebar-auth-logged-in" style="display:flex; flex-direction:column; gap:5px;">
@@ -2474,11 +2477,6 @@
                     <div class="book-detail-badges" id="book-detail-badges"></div>
 
                     <div class="book-detail-prose-block">
-                      <div class="book-detail-section-label">故事簡介</div>
-                      <p class="book-detail-prose" id="book-detail-summary">暫無故事簡介。</p>
-                    </div>
-
-                    <div class="book-detail-prose-block">
                       <div class="book-detail-section-label">備忘錄</div>
                       <p class="book-detail-prose" id="book-detail-notes">暫無備忘錄。</p>
                     </div>
@@ -2495,6 +2493,11 @@
                       <div id="book-detail-dynamic-fields" style="display:flex; flex-direction:column; gap:10px;"></div>
                     </div>
                   </div>
+                </div>
+
+                <div class="book-detail-prose-block">
+                  <div class="book-detail-section-label">故事簡介</div>
+                  <p class="book-detail-prose" id="book-detail-summary">暫無故事簡介。</p>
                 </div>
               </div>
 
@@ -2587,7 +2590,7 @@
 
                 <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:2px;">
                   <button type="button" class="icon-btn" onclick="cancelInlineBookEdit()">取消</button>
-                  <button type="button" class="btn-small-accent" style="padding: 7px 14px;" onclick="saveBookFromEditor()">儲存書目設定</button>
+                  <button type="button" class="btn-small-accent" style="padding: 7px 14px;" onclick="saveBookFromEditor()">儲存</button>
                 </div>
               </div>
 
@@ -2647,10 +2650,16 @@
               ></textarea>
             </div>
 
+            <div id="book-detail-right-picker-section" style="display:none; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:0.88rem;">📚 快速切換詳細書目</strong>
+              </div>
+              <div id="book-detail-right-picker-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+
             <div id="book-right-picker-section" style="display:flex; flex-direction:column; gap:6px;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <strong style="font-size:0.88rem;">📚 快速切換編輯書目</strong>
-                <button class="btn-small-accent" onclick="openInlineBookEditor(null)">＋ 新增</button>
               </div>
               <div id="book-right-picker-list" style="display:flex; flex-direction:column; gap:6px;"></div>
             </div>
@@ -3294,7 +3303,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.11";
+    const APP_VERSION = "v0.0.12";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -3629,7 +3638,6 @@
           name: '預設奇幻系列',
           defaultFieldLabels: ['背景', '能力／武學'],
           factions: [
-            { id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', headquarters: '', territory: '', creed: '', background: '不隸屬於任何大型勢力的獨行者或自由冒險者。', emblemStyle: 'ancient', emblemPreset: -1, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 320, y: 260, positions: [], fields: [] },
             { id: 'f_dawn', name: '青陽劍宗', color: '#d97706', headquarters: '中州青陽山', territory: '中州三郡', creed: '以劍護道，匡扶蒼生', background: '傳承千年的正道劍修大派，鎮守中州靈脈。', emblemStyle: 'ancient', emblemPreset: 1, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 560, y: 380, positions: [{ title: '首領', charId: 'ch_1' }], fields: [] },
             { id: 'f_shadow', name: '歸墟暗閣', color: '#db2777', headquarters: '東海歸墟海眼', territory: '沿海暗市與情報網', creed: '萬物皆有價，情報即權柄', background: '游走於黑白兩道之間的神秘情報與刺客組織。', emblemStyle: 'ancient', emblemPreset: 2, emblem: '', emblemPosX: 50, emblemPosY: 50, x: 840, y: 340, positions: [{ title: '首領', charId: 'ch_2' }], fields: [] }
           ],
@@ -4467,8 +4475,8 @@
         s = state.series[0];
         state.activeSeriesId = s.id;
       }
-      if (!Array.isArray(s.factions) || s.factions.length === 0) {
-        s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', headquarters: '', territory: '', creed: '', background: '', emblemPosX: 50, emblemPosY: 50, x: 360, y: 280, positions: [], fields: [] }];
+      if (!Array.isArray(s.factions)) {
+        s.factions = [];
       }
       if (!Array.isArray(s.factionRelations)) s.factionRelations = [];
       if (!Array.isArray(s.books) || s.books.length === 0) {
@@ -6025,7 +6033,7 @@
       const colorFilter = (document.getElementById('filter-faction-color')?.value || 'ALL').toLowerCase();
       const memberFilter = document.getElementById('filter-faction-members')?.value || 'ALL';
 
-      const allFactions = s.factions || [];
+      const allFactions = (s.factions || []).filter(f => f.id !== 'f_none');
       const filteredFactions = allFactions.filter(f => {
         const members = getFactionMembersList(f.id);
         const fColor = (f.color || '#7c3aed').toLowerCase();
@@ -6226,7 +6234,7 @@
           id: 's_' + Date.now(),
           name,
           defaultFieldLabels: ['背景'],
-          factions: [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', headquarters: '', territory: '', creed: '', background: '', emblemPosX: 50, emblemPosY: 50, x: 360, y: 280, positions: [], fields: [] }],
+          factions: [],
           factionRelations: [],
           books: [{
             id: 'b_' + Date.now(),
@@ -6381,7 +6389,7 @@
         const resultUrl = await uploadCompressedMedia(file, 'book_cover', 900);
         document.getElementById('book-cover-url').value = resultUrl;
         syncBookCoverPreview();
-        showNotice('封面已壓縮並上傳至雲端 Storage！記得按「儲存書目設定」');
+        showNotice('封面已壓縮並上傳至雲端 Storage！記得按「儲存」');
       } catch (err) {
         console.error('書目封面上載失敗：', err);
         showNotice(`封面上載失敗：${err.message || '請稍後再試'}`);
@@ -6704,6 +6712,174 @@ let bookEditorImportantItems = [];
       showNotice(activeItem ? `已儲存重要設定「${activeItem.title}」` : '已儲存重要設定');
     }
 
+    let bookDetailReadonlyItems = [];
+    let bookDetailSelectedSettingId = '';
+    let isBookDetailRightReadonlyOpen = false;
+
+    function renderBookDetailRightPickerList(s, activeDetailId = '') {
+      const pickerWrap = document.getElementById('book-detail-right-picker-list');
+      if (!pickerWrap) return;
+      pickerWrap.innerHTML = '';
+
+      (s?.books || []).forEach(b => {
+        const styleMeta = getBookStyleMeta(b.style);
+        const words = getBookWordCount(b);
+        const thumbHtml = b.cover
+          ? `<img src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title)}" />`
+          : `<span>📘</span>`;
+
+        const item = document.createElement('div');
+        item.className = `picker-item-card ${activeDetailId === b.id ? 'selected-item' : ''}`;
+        item.style.borderLeft = '3px solid var(--accent)';
+        item.onclick = () => openBookDetailView(b.id);
+        item.innerHTML = `
+          <div class="mini-avatar" style="background:var(--accent); border-radius:8px;">${thumbHtml}</div>
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(b.title)}</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);">${styleMeta.label} • ${(b.chapters || []).length} 章 • ${words.toLocaleString()} 字</div>
+          </div>
+        `;
+        pickerWrap.appendChild(item);
+      });
+    }
+
+    function syncBookDetailRightColumnState(bookTitle = '') {
+      const detailEl = document.getElementById('inline-book-detail');
+      const editorEl = document.getElementById('inline-book-editor');
+      const editorBox = document.getElementById('book-important-settings-editor');
+      const rightPickerSec = document.getElementById('book-right-picker-section');
+      const detailPickerSec = document.getElementById('book-detail-right-picker-section');
+      const isDetailOpen = Boolean(detailEl && detailEl.classList.contains('open'));
+      const isEditing = Boolean(editorEl && editorEl.classList.contains('open'));
+
+      if (!isDetailOpen) {
+        if (detailPickerSec) detailPickerSec.style.display = 'none';
+        return;
+      }
+
+      const s = getCurrentSeries();
+      const activeDetailId = (document.getElementById('detail-book-id')?.value || '').trim();
+      const activeBook = (s.books || []).find(item => item.id === activeDetailId);
+      const resolvedTitle = bookTitle || activeBook?.title || '';
+
+      if (rightPickerSec) rightPickerSec.style.display = 'none';
+
+      if (!isEditing && isBookDetailRightReadonlyOpen && bookDetailReadonlyItems.some(i => i.id === bookDetailSelectedSettingId)) {
+        if (detailPickerSec) detailPickerSec.style.display = 'none';
+      } else {
+        if (editorBox) editorBox.classList.remove('open');
+        if (detailPickerSec) {
+          detailPickerSec.style.display = 'flex';
+          renderBookDetailRightPickerList(s, activeDetailId);
+        }
+      }
+      if (resolvedTitle) {
+        const headerEl = document.getElementById('book-settings-top-header');
+        const activeItem = bookDetailReadonlyItems.find(i => i.id === bookDetailSelectedSettingId);
+        if (headerEl && isBookDetailRightReadonlyOpen && activeItem) {
+          headerEl.textContent = `《${resolvedTitle}》——${activeItem.title}（唯讀）`;
+        }
+      }
+    }
+
+    function renderBookDetailRightReadonly(bookTitle = '') {
+      const editorBox = document.getElementById('book-important-settings-editor');
+      const headerEl = document.getElementById('book-settings-top-header');
+      const activeTitleEl = document.getElementById('book-settings-active-title');
+      const textareaEl = document.getElementById('book-important-settings-textarea');
+      const rightPickerSec = document.getElementById('book-right-picker-section');
+      const detailPickerSec = document.getElementById('book-detail-right-picker-section');
+      if (!editorBox || !textareaEl) return;
+
+      const saveBtn = editorBox.querySelector('button[onclick="saveActiveBookImportantSetting()"]');
+      const closeBtn = editorBox.querySelector('button[onclick="closeBookSettingRightWriter()"]');
+
+      if (!isBookDetailRightReadonlyOpen) {
+        editorBox.classList.remove('open');
+        if (rightPickerSec) rightPickerSec.style.display = 'none';
+        textareaEl.readOnly = false;
+        if (saveBtn) saveBtn.style.display = '';
+        if (closeBtn) {
+          closeBtn.textContent = '✕ 收起';
+          closeBtn.onclick = closeBookSettingRightWriter;
+        }
+        syncBookDetailRightColumnState(bookTitle);
+        return;
+      }
+
+      const activeItem = bookDetailReadonlyItems.find(i => i.id === bookDetailSelectedSettingId);
+      if (!activeItem) {
+        editorBox.classList.remove('open');
+        if (rightPickerSec) rightPickerSec.style.display = 'none';
+        syncBookDetailRightColumnState(bookTitle);
+        return;
+      }
+
+      editorBox.classList.add('open');
+      if (rightPickerSec) rightPickerSec.style.display = 'none';
+      if (detailPickerSec) detailPickerSec.style.display = 'none';
+      if (headerEl) {
+        headerEl.textContent = `《${bookTitle || '未命名書目'}》——${activeItem.title}（唯讀）`;
+      }
+      if (activeTitleEl) activeTitleEl.textContent = activeItem.title;
+      textareaEl.value = activeItem.content || '（此重要設定尚未填寫內容）';
+      textareaEl.readOnly = true;
+      if (saveBtn) saveBtn.style.display = 'none';
+      if (closeBtn) {
+        closeBtn.textContent = '✕ 收起';
+        closeBtn.onclick = closeBookDetailRightReadonly;
+      }
+    }
+
+    function selectBookDetailSettingReadonly(settingId) {
+      bookDetailSelectedSettingId = settingId;
+      isBookDetailRightReadonlyOpen = true;
+      const bookId = (document.getElementById('detail-book-id')?.value || '').trim();
+      const s = getCurrentSeries();
+      const b = (s.books || []).find(item => item.id === bookId);
+      renderBookDetailRightReadonly(b?.title || '');
+      renderBookDetailImportantSettingsList(b);
+    }
+
+    function closeBookDetailRightReadonly() {
+      isBookDetailRightReadonlyOpen = false;
+      bookDetailSelectedSettingId = '';
+      const bookId = (document.getElementById('detail-book-id')?.value || '').trim();
+      const s = getCurrentSeries();
+      const b = (s.books || []).find(item => item.id === bookId);
+      renderBookDetailRightReadonly(b?.title || '');
+      if (b) renderBookDetailImportantSettingsList(b);
+    }
+
+    function renderBookDetailImportantSettingsList(book) {
+      const importantSettingsEl = document.getElementById('book-detail-important-settings');
+      if (!importantSettingsEl || !book) return;
+
+      const items = normalizeBookImportantSettings(book);
+      bookDetailReadonlyItems = items;
+
+      if (!items.length) {
+        importantSettingsEl.innerHTML = `<p class="book-detail-prose">暫無重要設定。</p>`;
+        return;
+      }
+
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; align-items:center;';
+
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `book-setting-chip ${isBookDetailRightReadonlyOpen && bookDetailSelectedSettingId === item.id ? 'active' : ''}`;
+        btn.textContent = item.title;
+        btn.title = `點擊於右側唯讀檢視「${item.title}」`;
+        btn.onclick = () => selectBookDetailSettingReadonly(item.id);
+        wrap.appendChild(btn);
+      });
+
+      importantSettingsEl.innerHTML = '';
+      importantSettingsEl.appendChild(wrap);
+    }
+
     function openBookDetailView(bookId) {
       document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === 'books'));
       document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === 'view-books'));
@@ -6721,7 +6897,6 @@ let bookEditorImportantItems = [];
       const badgesEl = document.getElementById('book-detail-badges');
       const summaryEl = document.getElementById('book-detail-summary');
       const notesEl = document.getElementById('book-detail-notes');
-      const importantSettingsEl = document.getElementById('book-detail-important-settings');
       const customSec = document.getElementById('book-detail-custom-section');
       const customList = document.getElementById('book-detail-dynamic-fields');
       if (!detailPanel) return;
@@ -6740,35 +6915,27 @@ let bookEditorImportantItems = [];
 
       const styleMeta = getBookStyleMeta(b.style);
       const statusMeta = getBookStatusMeta(b.status);
-      const chCount = (b.chapters || []).length;
+      const chapterCount = (b.chapters || []).length;
       const wordCount = getBookWordCount(b);
 
       if (badgesEl) {
-        badgesEl.innerHTML = [
-          `風格：${styleMeta.label}`,
-          `狀態：${statusMeta.label}`,
-          `${chCount} 章 · ${wordCount.toLocaleString()} 字`
-        ].map(text => `<span class="book-detail-badge">${escapeHtml(text)}</span>`).join('');
+        badgesEl.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:12px; font-size:0.88rem; line-height:1.45; color:var(--text-main);">
+            <div><strong style="color:var(--text-muted);">書目名稱：</strong>《${escapeHtml(b.title || '未命名書目')}》</div>
+            <div><strong style="color:var(--text-muted);">世界觀風格：</strong>${escapeHtml(styleMeta.label)}</div>
+            <div><strong style="color:var(--text-muted);">創作狀態：</strong>${escapeHtml(statusMeta.label)}</div>
+            <div><strong style="color:var(--text-muted);">章節：</strong>${chapterCount} 章</div>
+            <div><strong style="color:var(--text-muted);">字數：</strong>${wordCount.toLocaleString()} 字</div>
+          </div>
+        `;
       }
 
       if (summaryEl) summaryEl.textContent = b.summary || '暫無故事簡介。';
       if (notesEl) notesEl.textContent = b.notes || '暫無備忘錄。';
-      if (importantSettingsEl) {
-        const items = normalizeBookImportantSettings(b);
-        const nonEmpty = items.filter(i => String(i.content || '').trim().length > 0);
-        if (nonEmpty.length > 0) {
-          importantSettingsEl.innerHTML = nonEmpty.map(i => `
-            <div class="book-detail-prose-block" style="margin-top:0;">
-              <div class="book-detail-section-label">${escapeHtml(i.title)}</div>
-              <p class="book-detail-prose">${escapeHtml(i.content)}</p>
-            </div>
-          `).join('');
-        } else if (items.length > 0) {
-          importantSettingsEl.innerHTML = `<p class="book-detail-prose">${escapeHtml(items.map(i => i.title).join('、'))}（尚未填寫長文內容）</p>`;
-        } else {
-          importantSettingsEl.innerHTML = `<p class="book-detail-prose">暫無重要設定。</p>`;
-        }
-      }
+
+      isBookDetailRightReadonlyOpen = false;
+      bookDetailSelectedSettingId = '';
+      renderBookDetailImportantSettingsList(b);
 
       const extraFields = Array.isArray(b.fields) ? b.fields.filter(f => f && (f.label || f.value)) : [];
       if (customSec && customList) {
@@ -6788,7 +6955,7 @@ let bookEditorImportantItems = [];
 
       detailPanel.classList.add('open');
       syncBookEditorLayoutState();
-      renderBookRightPickerList(s);
+      renderBookDetailRightReadonly(b.title || '');
     }
 
     function switchBookDetailToEdit() {
@@ -6802,6 +6969,7 @@ let bookEditorImportantItems = [];
       const idEl = document.getElementById('detail-book-id');
       if (detailPanel) detailPanel.classList.remove('open');
       if (idEl) idEl.value = '';
+      closeBookDetailRightReadonly();
       syncBookEditorLayoutState();
       renderBookRightPickerList(getCurrentSeries());
     }
@@ -8652,13 +8820,18 @@ let bookEditorImportantItems = [];
         </defs>
       `;
 
+      const graphFactions = (s.factions || []).filter(f => {
+        const cleanName = String(f?.name || '').trim();
+        return f?.id !== 'f_none' && !['無所屬', '自由人', '無所屬／自由人'].includes(cleanName);
+      });
+
       const fromSel = document.getElementById('fac-rel-from');
       const toSel = document.getElementById('fac-rel-to');
       const prevFrom = fromSel.value;
       const prevTo = toSel.value;
       fromSel.innerHTML = '';
       toSel.innerHTML = '';
-      (s.factions || []).forEach(f => {
+      graphFactions.forEach(f => {
         fromSel.innerHTML += `<option value="${f.id}">${escapeHtml(f.name)}</option>`;
         toSel.innerHTML += `<option value="${f.id}">${escapeHtml(f.name)}</option>`;
       });
@@ -8725,7 +8898,7 @@ let bookEditorImportantItems = [];
         });
       });
 
-      (s.factions || []).forEach(f => {
+      graphFactions.forEach(f => {
         const effColor = f.color || '#7c3aed';
         const resolvedEmblem = getResolvedFactionEmblemUrl(f);
         const uploadedSquare = isFactionUploadedEmblem(f);
