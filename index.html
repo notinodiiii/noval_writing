@@ -2157,12 +2157,107 @@
       word-break: break-word;
     }
 
-    .book-detail-extra-list {
+    .book-settings-chip-bar {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .book-setting-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .book-setting-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .book-setting-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .book-setting-chip-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(128, 128, 128, 0.18);
+      color: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .book-setting-chip-del:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .book-settings-editor-box {
+      display: none;
       flex-direction: column;
-      gap: 12px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+      gap: 10px;
+      padding: 4px 2px;
+      border: none;
+      background: transparent;
+      flex: 1;
+      min-height: 260px;
+    }
+
+    .book-settings-editor-box.open {
+      display: flex;
+    }
+
+    .book-settings-editor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .book-settings-editor-sub {
+      display: none;
+    }
+
+    .book-settings-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      resize: none;
+      line-height: 1.75;
+      font-size: 0.94rem;
+      padding: 4px 2px !important;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    .book-settings-textarea:focus {
+      border: none !important;
+      outline: none !important;
     }
   </style>
 </head>
@@ -2362,9 +2457,7 @@
                   <h2 id="books-panel-title" style="font-size: 1.24rem;">📚 系列書目</h2>
                   <p id="books-panel-subtitle" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">管理系列下各卷書目封面、風格與大綱；有封面圖時可直接喺 Banner 拖曳調整顯示位置</p>
                 </div>
-                <div id="books-panel-header-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <button type="button" class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineBookEditor(null)">＋ 新增書目</button>
-                </div>
+                <div id="books-panel-header-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"></div>
               </div>
               
               <!-- 書目詳細頁面（自然作品介紹頁排版，直接融入底色） -->
@@ -2388,6 +2481,13 @@
                     <div class="book-detail-prose-block">
                       <div class="book-detail-section-label">備忘錄</div>
                       <p class="book-detail-prose" id="book-detail-notes">暫無備忘錄。</p>
+                    </div>
+
+                    <div class="book-detail-prose-block">
+                      <div class="book-detail-section-label">重要設定</div>
+                      <div id="book-detail-important-settings" style="display:flex; flex-direction:column; gap:10px;">
+                        <p class="book-detail-prose">暫無重要設定。</p>
+                      </div>
                     </div>
 
                     <div class="book-detail-extra-list" id="book-detail-custom-section" style="display:none;">
@@ -2463,6 +2563,13 @@
                         <input type="text" id="book-notes-input" placeholder="例如：核心主題、目標字數、伏筆備忘..." style="width:100%; flex:1; border-radius:6px; padding:6px 8px; text-align:left;" />
                       </div>
                     </div>
+
+                    <div class="char-aligned-row" style="display:grid; grid-template-columns:108px minmax(0, 1fr); gap:12px; align-items:center;">
+                      <span class="char-aligned-label" style="text-align:left; white-space:nowrap;">重要設定：</span>
+                      <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
+                        <div class="book-settings-chip-bar" id="book-important-settings-chips"></div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -2518,14 +2625,35 @@
             </div>
           </div>
 
-          <!-- 右邊書目編輯快捷欄（復用角色卡庫右側欄結構） -->
+          <!-- 右邊書目編輯快捷欄／重要設定書寫內容頁 -->
           <aside class="right-picker-col hidden-col" id="book-right-picker-col">
             <div class="col-resizer-handle" title="拖曳調整右側欄寬度" onmousedown="startRightColResize(event, 'book-right-picker-col', 'bookPickerWidth', 220, 560)"></div>
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:0.88rem;">📚 快速切換編輯書目</strong>
-              <button class="btn-small-accent" onclick="openInlineBookEditor(null)">＋ 新增</button>
+
+            <!-- 重要設定書寫內容頁面（點擊設定標籤或新增設定時顯示） -->
+            <div class="book-settings-editor-box" id="book-important-settings-editor">
+              <div class="book-settings-editor-top">
+                <strong id="book-settings-top-header" style="font-size:0.88rem; font-weight:800; color:var(--text-main);">《未命名書目》——重要設定名</strong>
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <button type="button" class="btn-small-accent" style="padding:2px 9px; font-size:0.74rem;" onclick="saveActiveBookImportantSetting()">💾 儲存</button>
+                  <button type="button" class="icon-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="closeBookSettingRightWriter()">✕ 收起</button>
+                </div>
+              </div>
+              <div class="book-settings-editor-sub" id="book-settings-active-title"></div>
+              <textarea
+                id="book-important-settings-textarea"
+                class="book-settings-textarea"
+                placeholder="直接喺右邊開始書寫設定內容..."
+                oninput="onBookImportantSettingContentInput(this.value)"
+              ></textarea>
             </div>
-            <div id="book-right-picker-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+
+            <div id="book-right-picker-section" style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:0.88rem;">📚 快速切換編輯書目</strong>
+                <button class="btn-small-accent" onclick="openInlineBookEditor(null)">＋ 新增</button>
+              </div>
+              <div id="book-right-picker-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
           </aside>
         </div>
       </section>
@@ -3166,7 +3294,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.10";
+    const APP_VERSION = "v0.0.11";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -6311,9 +6439,7 @@
       } else {
         titleEl.textContent = '📚 系列書目';
         if (subEl) subEl.style.display = 'block';
-        actionsEl.innerHTML = `
-          <button type="button" class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineBookEditor(null)">＋ 新增書目</button>
-        `;
+        actionsEl.innerHTML = '';
       }
     }
 
@@ -6329,6 +6455,253 @@
       if (browseEl) browseEl.style.display = isPanelOpen ? 'none' : 'flex';
       if (pickerEl) pickerEl.classList.toggle('hidden-col', !isPanelOpen);
       syncBookPanelHeader();
+    }
+
+let bookEditorImportantItems = [];
+    let bookEditorActiveSettingId = '';
+    let isAddingCustomBookSetting = false;
+    let isBookSettingRightWriterOpen = false;
+
+    function normalizeBookImportantSettings(book) {
+      if (book && Array.isArray(book.importantSettingsItems)) {
+        return book.importantSettingsItems.map((item, idx) => ({
+          id: String(item.id || `bset_${idx}_${Date.now()}`),
+          title: String(item.title || '').trim() || '未命名設定',
+          content: String(item.content || '')
+        }));
+      }
+      const legacyText = String(book?.importantSettings || '').trim();
+      if (legacyText) {
+        return [{
+          id: 'bset_legacy_' + Date.now(),
+          title: '核心設定',
+          content: legacyText
+        }];
+      }
+      return [];
+    }
+
+    function syncBookSettingsTopHeader() {
+      const headerEl = document.getElementById('book-settings-top-header');
+      if (!headerEl) return;
+      const titleInputVal = (document.getElementById('book-title-input')?.value || '').trim();
+      const editId = (document.getElementById('edit-book-id')?.value || '').trim();
+      const s = getCurrentSeries();
+      const existingBook = editId ? (s.books || []).find(item => item.id === editId) : null;
+      const bookTitle = titleInputVal || existingBook?.title || '未命名書目';
+      const activeItem = bookEditorImportantItems.find(i => i.id === bookEditorActiveSettingId);
+      const settingName = activeItem?.title || '重要設定名';
+      headerEl.textContent = `《${bookTitle}》——${settingName}`;
+    }
+
+    function renderBookImportantSettingsEditor() {
+      const chipsWrap = document.getElementById('book-important-settings-chips');
+      const editorBox = document.getElementById('book-important-settings-editor');
+      const activeTitleEl = document.getElementById('book-settings-active-title');
+      const textareaEl = document.getElementById('book-important-settings-textarea');
+      if (!chipsWrap) return;
+
+      syncBookSettingsTopHeader();
+
+      if (bookEditorActiveSettingId && !bookEditorImportantItems.some(i => i.id === bookEditorActiveSettingId)) {
+        bookEditorActiveSettingId = bookEditorImportantItems[0]?.id || '';
+      }
+
+      chipsWrap.innerHTML = '';
+
+      bookEditorImportantItems.forEach(item => {
+        const isActive = item.id === bookEditorActiveSettingId;
+        const chip = document.createElement('div');
+        chip.className = `book-setting-chip ${isActive ? 'active' : ''}`;
+        chip.onclick = () => selectBookImportantSetting(item.id);
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = item.title;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'book-setting-chip-del';
+        delBtn.title = `刪除「${item.title}」`;
+        delBtn.textContent = '×';
+        delBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          deleteBookImportantSetting(item.id);
+        };
+
+        chip.appendChild(labelSpan);
+        chip.appendChild(delBtn);
+        chipsWrap.appendChild(chip);
+      });
+
+      if (isAddingCustomBookSetting) {
+        const addWrap = document.createElement('span');
+        addWrap.style.cssText = 'display:inline-flex; align-items:center; gap:4px;';
+
+        const nameInp = document.createElement('input');
+        nameInp.type = 'text';
+        nameInp.id = 'book-custom-setting-name-input';
+        nameInp.placeholder = '例如：伏線、核心規則...';
+        nameInp.style.cssText = 'width:150px; padding:4px 8px; font-size:0.78rem;';
+        nameInp.onkeydown = (ev) => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            confirmAddCustomBookSetting();
+          } else if (ev.key === 'Escape') {
+            ev.preventDefault();
+            cancelAddCustomBookSetting();
+          }
+        };
+
+        const confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.className = 'btn-small-accent';
+        confirmBtn.style.cssText = 'padding:4px 8px; font-size:0.76rem;';
+        confirmBtn.textContent = '確定';
+        confirmBtn.onclick = confirmAddCustomBookSetting;
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'icon-btn';
+        cancelBtn.style.cssText = 'padding:4px 7px; font-size:0.76rem;';
+        cancelBtn.textContent = '取消';
+        cancelBtn.onclick = cancelAddCustomBookSetting;
+
+        addWrap.appendChild(nameInp);
+        addWrap.appendChild(confirmBtn);
+        addWrap.appendChild(cancelBtn);
+        chipsWrap.appendChild(addWrap);
+
+        setTimeout(() => nameInp.focus(), 0);
+      } else {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'icon-btn';
+        addBtn.style.cssText = 'padding:4px 10px; font-size:0.78rem; font-weight:700; display:inline-flex; align-items:center; gap:4px;';
+        addBtn.textContent = '+ 新增設定';
+        addBtn.onclick = () => {
+          isAddingCustomBookSetting = true;
+          renderBookImportantSettingsEditor();
+        };
+        chipsWrap.appendChild(addBtn);
+      }
+
+      const rightPickerSec = document.getElementById('book-right-picker-section');
+      const isBookEditorVisible = Boolean(document.getElementById('inline-book-editor')?.classList.contains('open'));
+
+      if (editorBox && activeTitleEl && textareaEl) {
+        const activeItem = bookEditorImportantItems.find(i => i.id === bookEditorActiveSettingId);
+        if (isBookEditorVisible && isBookSettingRightWriterOpen && activeItem) {
+          editorBox.classList.add('open');
+          if (rightPickerSec) rightPickerSec.style.display = 'none';
+          activeTitleEl.textContent = activeItem.title;
+          textareaEl.value = activeItem.content || '';
+        } else {
+          editorBox.classList.remove('open');
+          if (rightPickerSec) rightPickerSec.style.display = 'flex';
+          activeTitleEl.textContent = '';
+          textareaEl.value = '';
+        }
+      }
+    }
+
+    function selectBookImportantSetting(settingId) {
+      bookEditorActiveSettingId = settingId;
+      isBookSettingRightWriterOpen = true;
+      renderBookImportantSettingsEditor();
+      setTimeout(() => {
+        renderBookImportantSettingsEditor();
+        document.getElementById('book-important-settings-textarea')?.focus();
+      }, 0);
+    }
+
+    function closeBookSettingRightWriter() {
+      isBookSettingRightWriterOpen = false;
+      renderBookImportantSettingsEditor();
+    }
+
+    function confirmAddCustomBookSetting() {
+      const inp = document.getElementById('book-custom-setting-name-input');
+      const rawTitle = (inp?.value || '').trim();
+      if (!rawTitle) {
+        showNotice('請輸入設定項目名稱');
+        inp?.focus();
+        return;
+      }
+      const title = rawTitle.startsWith('📝') ? rawTitle : `📝${rawTitle}`;
+      const newItem = {
+        id: 'bset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        title,
+        content: ''
+      };
+      bookEditorImportantItems.push(newItem);
+      bookEditorActiveSettingId = newItem.id;
+      isAddingCustomBookSetting = false;
+      isBookSettingRightWriterOpen = true;
+      renderBookImportantSettingsEditor();
+      document.getElementById('book-important-settings-textarea')?.focus();
+    }
+
+    function cancelAddCustomBookSetting() {
+      isAddingCustomBookSetting = false;
+      renderBookImportantSettingsEditor();
+    }
+
+    function deleteBookImportantSetting(settingId) {
+      bookEditorImportantItems = bookEditorImportantItems.filter(i => i.id !== settingId);
+      if (bookEditorActiveSettingId === settingId) {
+        bookEditorActiveSettingId = bookEditorImportantItems[0]?.id || '';
+      }
+      renderBookImportantSettingsEditor();
+    }
+
+    function onBookImportantSettingContentInput(val) {
+      if (!bookEditorActiveSettingId) return;
+      const target = bookEditorImportantItems.find(i => i.id === bookEditorActiveSettingId);
+      if (target) {
+        target.content = val;
+      }
+    }
+
+    function saveActiveBookImportantSetting() {
+      const textareaEl = document.getElementById('book-important-settings-textarea');
+      const currentText = textareaEl ? textareaEl.value : '';
+
+      if (bookEditorActiveSettingId) {
+        const target = bookEditorImportantItems.find(i => i.id === bookEditorActiveSettingId);
+        if (target) {
+          target.content = currentText;
+        }
+      } else if (currentText.trim()) {
+        const newItem = {
+          id: 'bset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          title: '📝核心設定',
+          content: currentText
+        };
+        bookEditorImportantItems.push(newItem);
+        bookEditorActiveSettingId = newItem.id;
+        renderBookImportantSettingsEditor();
+      }
+
+      const editId = (document.getElementById('edit-book-id')?.value || '').trim();
+      if (editId) {
+        const s = getCurrentSeries();
+        const existingBook = (s.books || []).find(item => item.id === editId);
+        if (existingBook) {
+          const itemsCopy = bookEditorImportantItems.map(i => ({
+            id: i.id,
+            title: String(i.title || '').trim() || '未命名設定',
+            content: String(i.content || '')
+          }));
+          existingBook.importantSettingsItems = itemsCopy;
+          existingBook.importantSettings = itemsCopy
+            .map(i => i.content.trim() ? `【${i.title}】${i.content.trim()}` : i.title)
+            .join('\n\n');
+        }
+      }
+
+      saveState();
+      const activeItem = bookEditorImportantItems.find(i => i.id === bookEditorActiveSettingId);
+      showNotice(activeItem ? `已儲存重要設定「${activeItem.title}」` : '已儲存重要設定');
     }
 
     function openBookDetailView(bookId) {
@@ -6348,6 +6721,7 @@
       const badgesEl = document.getElementById('book-detail-badges');
       const summaryEl = document.getElementById('book-detail-summary');
       const notesEl = document.getElementById('book-detail-notes');
+      const importantSettingsEl = document.getElementById('book-detail-important-settings');
       const customSec = document.getElementById('book-detail-custom-section');
       const customList = document.getElementById('book-detail-dynamic-fields');
       if (!detailPanel) return;
@@ -6379,6 +6753,22 @@
 
       if (summaryEl) summaryEl.textContent = b.summary || '暫無故事簡介。';
       if (notesEl) notesEl.textContent = b.notes || '暫無備忘錄。';
+      if (importantSettingsEl) {
+        const items = normalizeBookImportantSettings(b);
+        const nonEmpty = items.filter(i => String(i.content || '').trim().length > 0);
+        if (nonEmpty.length > 0) {
+          importantSettingsEl.innerHTML = nonEmpty.map(i => `
+            <div class="book-detail-prose-block" style="margin-top:0;">
+              <div class="book-detail-section-label">${escapeHtml(i.title)}</div>
+              <p class="book-detail-prose">${escapeHtml(i.content)}</p>
+            </div>
+          `).join('');
+        } else if (items.length > 0) {
+          importantSettingsEl.innerHTML = `<p class="book-detail-prose">${escapeHtml(items.map(i => i.title).join('、'))}（尚未填寫長文內容）</p>`;
+        } else {
+          importantSettingsEl.innerHTML = `<p class="book-detail-prose">暫無重要設定。</p>`;
+        }
+      }
 
       const extraFields = Array.isArray(b.fields) ? b.fields.filter(f => f && (f.label || f.value)) : [];
       if (customSec && customList) {
@@ -6505,6 +6895,7 @@
             b.title,
             b.summary,
             b.notes,
+            b.importantSettings,
             ...(b.fields || []).map(x => `${x.label} ${x.value}`)
           ].join(' ').toLowerCase();
           if (!hay.includes(searchKw)) return false;
@@ -6608,6 +6999,8 @@
       container.innerHTML = '';
 
       const s = getCurrentSeries();
+      isAddingCustomBookSetting = false;
+      isBookSettingRightWriterOpen = false;
       if (bookId) {
         const b = (s.books || []).find(item => item.id === bookId);
         if (!b) return;
@@ -6617,24 +7010,8 @@
         document.getElementById('book-style-input').value = ['ancient', 'modern', 'western', 'japanese'].includes(b.style) ? b.style : 'ancient';
         document.getElementById('book-status-input').value = ['writing', 'planning', 'completed', 'hiatus'].includes(b.status) ? b.status : 'writing';
         document.getElementById('book-notes-input').value = b.notes || '';
-        document.getElementById('book-summary-input').value = b.summary || '';
-        document.getElementById('book-cover-url').value = b.cover || '';
-        syncBookCoverPreview();
-        (b.fields || []).forEach(fItem => addBookDynamicFieldRow(fItem.label, fItem.value));
-      } else {
-        document.getElementById('inline-book-editor-title').textContent = '新增書目';
-        document.getElementById('edit-book-id').value = '';
-        document.getElementById('book-title-input').value = '';
-        document.getElementById('book-style-input').value = 'ancient';
-        document.getElementById('book-status-input').value = 'writing';if (bookId) {
-        const b = (s.books || []).find(item => item.id === bookId);
-        if (!b) return;
-        document.getElementById('inline-book-editor-title').textContent = `編輯書目：${b.title}`;
-        document.getElementById('edit-book-id').value = b.id;
-        document.getElementById('book-title-input').value = b.title || '';
-        document.getElementById('book-style-input').value = ['ancient', 'modern', 'western', 'japanese'].includes(b.style) ? b.style : 'ancient';
-        document.getElementById('book-status-input').value = ['writing', 'planning', 'completed', 'hiatus'].includes(b.status) ? b.status : 'writing';
-        document.getElementById('book-notes-input').value = b.notes || '';
+        bookEditorImportantItems = normalizeBookImportantSettings(b);
+        bookEditorActiveSettingId = bookEditorImportantItems[0]?.id || '';
         const summaryInput = document.getElementById('book-summary-input');
         summaryInput.value = b.summary || '';
         autoGrowBookSummaryTextarea(summaryInput);
@@ -6648,17 +7025,15 @@
         document.getElementById('book-style-input').value = 'ancient';
         document.getElementById('book-status-input').value = 'writing';
         document.getElementById('book-notes-input').value = '';
+        bookEditorImportantItems = [];
+        bookEditorActiveSettingId = '';
         const summaryInput = document.getElementById('book-summary-input');
         summaryInput.value = '';
         autoGrowBookSummaryTextarea(summaryInput);
         document.getElementById('book-cover-url').value = '';
         syncBookCoverPreview();
       }
-        document.getElementById('book-notes-input').value = '';
-        document.getElementById('book-summary-input').value = '';
-        document.getElementById('book-cover-url').value = '';
-        syncBookCoverPreview();
-      }
+      renderBookImportantSettingsEditor();
 
       syncCustomFieldsSectionVisibility('book-dynamic-fields-container', 'book-custom-section');
       panel.classList.add('open');
@@ -6671,8 +7046,10 @@
     function closeInlineBookEditor() {
       const panel = document.getElementById('inline-book-editor');
       const editIdEl = document.getElementById('edit-book-id');
+      isBookSettingRightWriterOpen = false;
       if (panel) panel.classList.remove('open');
       if (editIdEl) editIdEl.value = '';
+      renderBookImportantSettingsEditor();
       syncBookEditorLayoutState();
       renderBookRightPickerList(getCurrentSeries());
     }
@@ -6702,6 +7079,20 @@
       const style = document.getElementById('book-style-input')?.value || 'ancient';
       const status = document.getElementById('book-status-input')?.value || 'writing';
       const notes = (document.getElementById('book-notes-input')?.value || '').trim();
+      if (bookEditorActiveSettingId) {
+        const activeSetting = bookEditorImportantItems.find(i => i.id === bookEditorActiveSettingId);
+        if (activeSetting) {
+          activeSetting.content = document.getElementById('book-important-settings-textarea')?.value ?? activeSetting.content;
+        }
+      }
+      const importantSettingsItems = bookEditorImportantItems.map(i => ({
+        id: i.id,
+        title: String(i.title || '').trim() || '未命名設定',
+        content: String(i.content || '')
+      }));
+      const importantSettings = importantSettingsItems
+        .map(i => i.content.trim() ? `【${i.title}】${i.content.trim()}` : i.title)
+        .join('\n\n');
       const summary = (document.getElementById('book-summary-input')?.value || '').trim();
       const cover = (document.getElementById('book-cover-url')?.value || '').trim();
       const editId = (document.getElementById('edit-book-id')?.value || '').trim();
@@ -6722,6 +7113,8 @@
           existing.style = style;
           existing.status = status;
           existing.notes = notes;
+          existing.importantSettingsItems = importantSettingsItems;
+          existing.importantSettings = importantSettings;
           existing.summary = summary;
           existing.cover = cover;
           if (!cover) {
@@ -6738,6 +7131,8 @@
           style,
           status,
           notes,
+          importantSettingsItems,
+          importantSettings,
           summary,
           cover,
           coverPosX: 50,
