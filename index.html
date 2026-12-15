@@ -1038,8 +1038,9 @@
       border-radius: 10px;
     }
 
-    /* 書目編輯頁：移除紫色大框，直接以頁面版面編輯 */
-    #inline-book-editor {
+    /* 書目編輯頁與角色編輯頁：移除紫色大框，直接以純網頁版面編輯 */
+    #inline-book-editor,
+    #inline-char-editor {
       background: transparent;
       border: none;
       border-radius: 0;
@@ -1149,15 +1150,15 @@
       }
     }
 
-    /* 組織陣營 */
+    /* 組織陣營（移除紫色大框，改為直接網頁版面編輯） */
     .faction-editor-box {
       display: none;
-      background: var(--bg-card);
-      border: 2px solid var(--accent);
-      border-radius: 10px;
-      padding: 16px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 4px 0 16px;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
     }
     .faction-editor-box.open { display: flex; }
 
@@ -2646,10 +2647,9 @@
             <div class="center-inner-paper">
               <div class="panel-header">
                 <div>
-                  <h2 style="font-size: 1.24rem;">👤 系列角色卡</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">瀏覽角色卡庫與 Banner 圖；有圖片時可直接喺 Banner 拖曳調整顯示位置</p>
+                  <h2 style="font-size: 1.24rem;">✎ 編輯角色卡</h2>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">編輯角色卡庫與Banner圖等詳細資料</p>
                 </div>
-                <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineCharEditor(null, 'characters')">＋ 新增角色卡</button>
               </div>
 
               <!-- 編輯角色卡 -->
@@ -2821,10 +2821,9 @@
             <div class="center-inner-paper">
               <div class="panel-header">
                 <div>
-                  <h2 style="font-size: 1.24rem;">🏷️ 勢力檔案與背景設定</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">檢視現有勢力圖徽、理念與成員；自訂上傳圖片自動裁為正方形並可直接拖曳調整位置</p>
+                  <h2 style="font-size: 1.24rem;">✎ 編輯勢力</h2>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">編輯現有勢力圖徽、理念與成員等詳細資訊</p>
                 </div>
-                <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openFactionFormForCreate()">＋ 新增勢力</button>
               </div>
 
               <div class="faction-editor-box" id="faction-form">
@@ -2932,7 +2931,7 @@
                 <!-- 所屬成員：職位指派 + 存活狀態分類 -->
                 <div style="display:flex; flex-direction:column; gap:10px; padding-top:6px;">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                    <strong style="font-size:0.9rem; color:var(--accent);">所屬成員</strong>
+                    <strong style="font-size:0.9rem; color:var(--accent);">所屬架構</strong>
                     <button type="button" class="icon-btn" style="font-size:0.78rem; padding:4px 10px;" onclick="addFactionPositionRow('', '')">＋ 新增職位</button>
                   </div>
                   <div style="display:flex; flex-direction:column; gap:6px;">
@@ -3275,7 +3274,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.13";
+    const APP_VERSION = "v0.0.14";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -7876,7 +7875,7 @@ let bookEditorImportantItems = [];
         const c = s.characters.find(item => item.id === charId);
         if (!c) return;
         const faction = getFactionById(c.factionId);
-        document.getElementById('inline-char-editor-title').textContent = `編輯角色卡：${c.name}`;
+        document.getElementById('inline-char-editor-title').textContent = `編輯角色：${c.name}`;
         document.getElementById('edit-char-id').value = c.id;
         document.getElementById('char-name').value = c.name;
         document.getElementById('char-stance').value = ['ally', 'enemy', 'neutral'].includes(c.stance) ? c.stance : 'neutral';
