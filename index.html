@@ -1038,6 +1038,15 @@
       border-radius: 10px;
     }
 
+    /* 書目編輯頁：移除紫色大框，直接以頁面版面編輯 */
+    #inline-book-editor {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 4px 0 16px;
+      gap: 14px;
+    }
+
     /* 書目編輯頁封面：固定 3:4 比例並完整顯示圖片（不裁切） */
     #inline-book-editor .char-photo-box {
       height: auto;
@@ -2457,59 +2466,14 @@
             <div class="center-inner-paper">
               <div class="panel-header" id="books-main-panel-header">
                 <div>
-                  <h2 id="books-panel-title" style="font-size: 1.24rem;">📚 系列書目</h2>
-                  <p id="books-panel-subtitle" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">管理系列下各卷書目封面、風格與大綱；有封面圖時可直接喺 Banner 拖曳調整顯示位置</p>
+                  <h2 id="books-panel-title" style="font-size: 1.24rem;">✎ 編輯書目</h2>
+                  <p id="books-panel-subtitle" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">編輯書目封面、風格與大綱等資訊</p>
                 </div>
                 <div id="books-panel-header-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"></div>
-              </div>
+              </div>              
               
-              <!-- 書目詳細頁面（自然作品介紹頁排版，直接融入底色） -->
-              <div class="book-detail-page" id="inline-book-detail">
-                <input type="hidden" id="detail-book-id" />
-
-                <div class="book-detail-hero">
-                  <div class="book-detail-cover-wrap" id="book-detail-cover-preview">
-                    <span>📘</span>
-                    <span>書目封面</span>
-                  </div>
-
-                  <div class="book-detail-main">
-                    <div class="book-detail-badges" id="book-detail-badges"></div>
-
-                    <div class="book-detail-prose-block">
-                      <div class="book-detail-section-label">備忘錄</div>
-                      <p class="book-detail-prose" id="book-detail-notes">暫無備忘錄。</p>
-                    </div>
-
-                    <div class="book-detail-prose-block">
-                      <div class="book-detail-section-label">重要設定</div>
-                      <div id="book-detail-important-settings" style="display:flex; flex-direction:column; gap:10px;">
-                        <p class="book-detail-prose">暫無重要設定。</p>
-                      </div>
-                    </div>
-
-                    <div class="book-detail-extra-list" id="book-detail-custom-section" style="display:none;">
-                      <div class="book-detail-section-label">其他資料</div>
-                      <div id="book-detail-dynamic-fields" style="display:flex; flex-direction:column; gap:10px;"></div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="book-detail-prose-block">
-                  <div class="book-detail-section-label">故事簡介</div>
-                  <p class="book-detail-prose" id="book-detail-summary">暫無故事簡介。</p>
-                </div>
-              </div>
-
-              <!-- 編輯書目區（復用角色卡庫編輯器結構） -->
+              <!-- 編輯書目區（純頁面編輯版面） -->
               <div class="inline-char-editor-panel" id="inline-book-editor">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <strong id="inline-book-editor-title" style="font-size:1rem; color:var(--accent);">編輯書目</strong>
-                  <div style="display:flex; align-items:center; gap:6px;">
-                    <button type="button" class="btn-small-accent" onclick="addBookDynamicFieldRow('', '')">＋ 加欄位</button>
-                  </div>
-                </div>
-
                 <input type="hidden" id="edit-book-id" />
 
                 <div class="char-editor-top-grid">
@@ -2528,7 +2492,7 @@
                   </div>
 
                   <!-- 右側：水平雙欄排列基本資料欄位 -->
-                  <div class="char-form-rows" style="display:flex; flex-direction:column; justify-content:flex-start; gap:12px; padding:2px 0; height:auto;">
+                  <div class="char-form-rows" style="display:flex; flex-direction:column; justify-content:flex-start; gap:6px; padding:2px 0; height:auto;">
                     <div class="char-aligned-row" style="display:grid; grid-template-columns:108px minmax(0, 1fr); gap:12px; align-items:center;">
                       <label class="char-aligned-label" for="book-title-input" style="text-align:left; white-space:nowrap;">書目名稱：</label>
                       <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
@@ -2570,9 +2534,24 @@
                     <div class="char-aligned-row" style="display:grid; grid-template-columns:108px minmax(0, 1fr); gap:12px; align-items:center;">
                       <span class="char-aligned-label" style="text-align:left; white-space:nowrap;">重要設定：</span>
                       <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
-                        <div class="book-settings-chip-bar" id="book-important-settings-chips"></div>
+                        <div class="book-settings-chip-bar" id="book-important-settings-chips"></div>                         
                       </div>
                     </div>
+
+                    <div class="char-aligned-row" style="display:grid; grid-template-columns:108px minmax(0, 1fr); gap:12px; align-items:center;margin-bottom: -6px">
+                      <span class="char-aligned-label" style="text-align:left; white-space:nowrap;">章節：</span>
+                      <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
+                        <span id="book-editor-chapters-stat" style="font-size:0.86rem; font-weight:400; color:var(--text-main);">0 章</span>
+                      </div>
+                    </div>
+
+                    <div class="char-aligned-row" style="display:grid; grid-template-columns:108px minmax(0, 1fr); gap:12px; align-items:center;margin-bottom: -6px">
+                      <span class="char-aligned-label" style="text-align:left; white-space:nowrap;">字數：</span>
+                      <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
+                        <span id="book-editor-words-stat" style="font-size:0.86rem; font-weight:400; color:var(--text-main);">0 字</span>
+                      </div>
+                    </div>
+                   
                   </div>
                 </div>
 
@@ -2648,13 +2627,6 @@
                 placeholder="直接喺右邊開始書寫設定內容..."
                 oninput="onBookImportantSettingContentInput(this.value)"
               ></textarea>
-            </div>
-
-            <div id="book-detail-right-picker-section" style="display:none; flex-direction:column; gap:6px;">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong style="font-size:0.88rem;">📚 快速切換詳細書目</strong>
-              </div>
-              <div id="book-detail-right-picker-list" style="display:flex; flex-direction:column; gap:6px;"></div>
             </div>
 
             <div id="book-right-picker-section" style="display:flex; flex-direction:column; gap:6px;">
@@ -3303,7 +3275,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.12";
+    const APP_VERSION = "v0.0.13";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -6428,40 +6400,36 @@
       const titleEl = document.getElementById('books-panel-title');
       const subEl = document.getElementById('books-panel-subtitle');
       const actionsEl = document.getElementById('books-panel-header-actions');
-      const detailEl = document.getElementById('inline-book-detail');
       if (!titleEl || !actionsEl) return;
 
-      const isViewingDetail = Boolean(detailEl && detailEl.classList.contains('open'));
-      if (isViewingDetail) {
-        const s = getCurrentSeries();
-        const bookId = (document.getElementById('detail-book-id')?.value || '').trim();
-        const b = (s.books || []).find(item => item.id === bookId);
-        const bookTitle = b?.title || '未命名書目';
+      const editorEl = document.getElementById('inline-book-editor');
+      const isEditingBook = Boolean(editorEl && editorEl.classList.contains('open'));
 
-        titleEl.textContent = `📘《${bookTitle}》`;
-        if (subEl) subEl.style.display = 'none';
-        actionsEl.innerHTML = `
-          <button type="button" class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" id="btn-switch-book-to-edit" onclick="switchBookDetailToEdit()">✎ 編輯</button>
-          <button type="button" class="icon-btn" style="padding: 7px 13px; font-size: 0.86rem;" onclick="closeBookDetailView()">← 返回書目列表</button>
-        `;
+      if (isEditingBook) {
+        titleEl.textContent = '✎ 編輯書目';
+        if (subEl) {
+          subEl.textContent = '編輯書目封面、風格與大綱等資訊';
+          subEl.style.display = 'block';
+        }
+        actionsEl.innerHTML = '';
       } else {
         titleEl.textContent = '📚 系列書目';
-        if (subEl) subEl.style.display = 'block';
+        if (subEl) {
+          subEl.textContent = '管理系列下各卷書目封面、風格與大綱；有封面圖時可直接喺 Banner 拖曳調整顯示位置';
+          subEl.style.display = 'block';
+        }
         actionsEl.innerHTML = '';
       }
     }
 
     function syncBookEditorLayoutState() {
       const editorEl = document.getElementById('inline-book-editor');
-      const detailEl = document.getElementById('inline-book-detail');
       const browseEl = document.getElementById('book-browse-area');
       const pickerEl = document.getElementById('book-right-picker-col');
       if (!editorEl) return;
       const isEditing = editorEl.classList.contains('open');
-      const isViewingDetail = Boolean(detailEl && detailEl.classList.contains('open'));
-      const isPanelOpen = isEditing || isViewingDetail;
-      if (browseEl) browseEl.style.display = isPanelOpen ? 'none' : 'flex';
-      if (pickerEl) pickerEl.classList.toggle('hidden-col', !isPanelOpen);
+      if (browseEl) browseEl.style.display = isEditing ? 'none' : 'flex';
+      if (pickerEl) pickerEl.classList.toggle('hidden-col', !isEditing);
       syncBookPanelHeader();
     }
 
@@ -6710,269 +6678,7 @@ let bookEditorImportantItems = [];
       saveState();
       const activeItem = bookEditorImportantItems.find(i => i.id === bookEditorActiveSettingId);
       showNotice(activeItem ? `已儲存重要設定「${activeItem.title}」` : '已儲存重要設定');
-    }
-
-    let bookDetailReadonlyItems = [];
-    let bookDetailSelectedSettingId = '';
-    let isBookDetailRightReadonlyOpen = false;
-
-    function renderBookDetailRightPickerList(s, activeDetailId = '') {
-      const pickerWrap = document.getElementById('book-detail-right-picker-list');
-      if (!pickerWrap) return;
-      pickerWrap.innerHTML = '';
-
-      (s?.books || []).forEach(b => {
-        const styleMeta = getBookStyleMeta(b.style);
-        const words = getBookWordCount(b);
-        const thumbHtml = b.cover
-          ? `<img src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title)}" />`
-          : `<span>📘</span>`;
-
-        const item = document.createElement('div');
-        item.className = `picker-item-card ${activeDetailId === b.id ? 'selected-item' : ''}`;
-        item.style.borderLeft = '3px solid var(--accent)';
-        item.onclick = () => openBookDetailView(b.id);
-        item.innerHTML = `
-          <div class="mini-avatar" style="background:var(--accent); border-radius:8px;">${thumbHtml}</div>
-          <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(b.title)}</div>
-            <div style="font-size:0.72rem; color:var(--text-muted);">${styleMeta.label} • ${(b.chapters || []).length} 章 • ${words.toLocaleString()} 字</div>
-          </div>
-        `;
-        pickerWrap.appendChild(item);
-      });
-    }
-
-    function syncBookDetailRightColumnState(bookTitle = '') {
-      const detailEl = document.getElementById('inline-book-detail');
-      const editorEl = document.getElementById('inline-book-editor');
-      const editorBox = document.getElementById('book-important-settings-editor');
-      const rightPickerSec = document.getElementById('book-right-picker-section');
-      const detailPickerSec = document.getElementById('book-detail-right-picker-section');
-      const isDetailOpen = Boolean(detailEl && detailEl.classList.contains('open'));
-      const isEditing = Boolean(editorEl && editorEl.classList.contains('open'));
-
-      if (!isDetailOpen) {
-        if (detailPickerSec) detailPickerSec.style.display = 'none';
-        return;
-      }
-
-      const s = getCurrentSeries();
-      const activeDetailId = (document.getElementById('detail-book-id')?.value || '').trim();
-      const activeBook = (s.books || []).find(item => item.id === activeDetailId);
-      const resolvedTitle = bookTitle || activeBook?.title || '';
-
-      if (rightPickerSec) rightPickerSec.style.display = 'none';
-
-      if (!isEditing && isBookDetailRightReadonlyOpen && bookDetailReadonlyItems.some(i => i.id === bookDetailSelectedSettingId)) {
-        if (detailPickerSec) detailPickerSec.style.display = 'none';
-      } else {
-        if (editorBox) editorBox.classList.remove('open');
-        if (detailPickerSec) {
-          detailPickerSec.style.display = 'flex';
-          renderBookDetailRightPickerList(s, activeDetailId);
-        }
-      }
-      if (resolvedTitle) {
-        const headerEl = document.getElementById('book-settings-top-header');
-        const activeItem = bookDetailReadonlyItems.find(i => i.id === bookDetailSelectedSettingId);
-        if (headerEl && isBookDetailRightReadonlyOpen && activeItem) {
-          headerEl.textContent = `《${resolvedTitle}》——${activeItem.title}（唯讀）`;
-        }
-      }
-    }
-
-    function renderBookDetailRightReadonly(bookTitle = '') {
-      const editorBox = document.getElementById('book-important-settings-editor');
-      const headerEl = document.getElementById('book-settings-top-header');
-      const activeTitleEl = document.getElementById('book-settings-active-title');
-      const textareaEl = document.getElementById('book-important-settings-textarea');
-      const rightPickerSec = document.getElementById('book-right-picker-section');
-      const detailPickerSec = document.getElementById('book-detail-right-picker-section');
-      if (!editorBox || !textareaEl) return;
-
-      const saveBtn = editorBox.querySelector('button[onclick="saveActiveBookImportantSetting()"]');
-      const closeBtn = editorBox.querySelector('button[onclick="closeBookSettingRightWriter()"]');
-
-      if (!isBookDetailRightReadonlyOpen) {
-        editorBox.classList.remove('open');
-        if (rightPickerSec) rightPickerSec.style.display = 'none';
-        textareaEl.readOnly = false;
-        if (saveBtn) saveBtn.style.display = '';
-        if (closeBtn) {
-          closeBtn.textContent = '✕ 收起';
-          closeBtn.onclick = closeBookSettingRightWriter;
-        }
-        syncBookDetailRightColumnState(bookTitle);
-        return;
-      }
-
-      const activeItem = bookDetailReadonlyItems.find(i => i.id === bookDetailSelectedSettingId);
-      if (!activeItem) {
-        editorBox.classList.remove('open');
-        if (rightPickerSec) rightPickerSec.style.display = 'none';
-        syncBookDetailRightColumnState(bookTitle);
-        return;
-      }
-
-      editorBox.classList.add('open');
-      if (rightPickerSec) rightPickerSec.style.display = 'none';
-      if (detailPickerSec) detailPickerSec.style.display = 'none';
-      if (headerEl) {
-        headerEl.textContent = `《${bookTitle || '未命名書目'}》——${activeItem.title}（唯讀）`;
-      }
-      if (activeTitleEl) activeTitleEl.textContent = activeItem.title;
-      textareaEl.value = activeItem.content || '（此重要設定尚未填寫內容）';
-      textareaEl.readOnly = true;
-      if (saveBtn) saveBtn.style.display = 'none';
-      if (closeBtn) {
-        closeBtn.textContent = '✕ 收起';
-        closeBtn.onclick = closeBookDetailRightReadonly;
-      }
-    }
-
-    function selectBookDetailSettingReadonly(settingId) {
-      bookDetailSelectedSettingId = settingId;
-      isBookDetailRightReadonlyOpen = true;
-      const bookId = (document.getElementById('detail-book-id')?.value || '').trim();
-      const s = getCurrentSeries();
-      const b = (s.books || []).find(item => item.id === bookId);
-      renderBookDetailRightReadonly(b?.title || '');
-      renderBookDetailImportantSettingsList(b);
-    }
-
-    function closeBookDetailRightReadonly() {
-      isBookDetailRightReadonlyOpen = false;
-      bookDetailSelectedSettingId = '';
-      const bookId = (document.getElementById('detail-book-id')?.value || '').trim();
-      const s = getCurrentSeries();
-      const b = (s.books || []).find(item => item.id === bookId);
-      renderBookDetailRightReadonly(b?.title || '');
-      if (b) renderBookDetailImportantSettingsList(b);
-    }
-
-    function renderBookDetailImportantSettingsList(book) {
-      const importantSettingsEl = document.getElementById('book-detail-important-settings');
-      if (!importantSettingsEl || !book) return;
-
-      const items = normalizeBookImportantSettings(book);
-      bookDetailReadonlyItems = items;
-
-      if (!items.length) {
-        importantSettingsEl.innerHTML = `<p class="book-detail-prose">暫無重要設定。</p>`;
-        return;
-      }
-
-      const wrap = document.createElement('div');
-      wrap.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; align-items:center;';
-
-      items.forEach(item => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `book-setting-chip ${isBookDetailRightReadonlyOpen && bookDetailSelectedSettingId === item.id ? 'active' : ''}`;
-        btn.textContent = item.title;
-        btn.title = `點擊於右側唯讀檢視「${item.title}」`;
-        btn.onclick = () => selectBookDetailSettingReadonly(item.id);
-        wrap.appendChild(btn);
-      });
-
-      importantSettingsEl.innerHTML = '';
-      importantSettingsEl.appendChild(wrap);
-    }
-
-    function openBookDetailView(bookId) {
-      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === 'books'));
-      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === 'view-books'));
-
-      const s = getCurrentSeries();
-      const b = (s.books || []).find(item => item.id === bookId);
-      if (!b) return;
-
-      const editorEl = document.getElementById('inline-book-editor');
-      if (editorEl) editorEl.classList.remove('open');
-
-      const detailPanel = document.getElementById('inline-book-detail');
-      const idEl = document.getElementById('detail-book-id');
-      const coverEl = document.getElementById('book-detail-cover-preview');
-      const badgesEl = document.getElementById('book-detail-badges');
-      const summaryEl = document.getElementById('book-detail-summary');
-      const notesEl = document.getElementById('book-detail-notes');
-      const customSec = document.getElementById('book-detail-custom-section');
-      const customList = document.getElementById('book-detail-dynamic-fields');
-      if (!detailPanel) return;
-
-      if (idEl) idEl.value = b.id;
-
-      if (coverEl) {
-        if (b.cover) {
-          const posX = typeof b.coverPosX === 'number' ? b.coverPosX : 50;
-          const posY = typeof b.coverPosY === 'number' ? b.coverPosY : 50;
-          coverEl.innerHTML = `<img src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title || '書目封面')}" style="object-position:${posX}% ${posY}%;" onerror="this.parentElement.innerHTML='<span>📘</span><span>書目封面</span>'" />`;
-        } else {
-          coverEl.innerHTML = `<span>📘</span><span>暫無書目封面</span>`;
-        }
-      }
-
-      const styleMeta = getBookStyleMeta(b.style);
-      const statusMeta = getBookStatusMeta(b.status);
-      const chapterCount = (b.chapters || []).length;
-      const wordCount = getBookWordCount(b);
-
-      if (badgesEl) {
-        badgesEl.innerHTML = `
-          <div style="display:flex; flex-direction:column; gap:12px; font-size:0.88rem; line-height:1.45; color:var(--text-main);">
-            <div><strong style="color:var(--text-muted);">書目名稱：</strong>《${escapeHtml(b.title || '未命名書目')}》</div>
-            <div><strong style="color:var(--text-muted);">世界觀風格：</strong>${escapeHtml(styleMeta.label)}</div>
-            <div><strong style="color:var(--text-muted);">創作狀態：</strong>${escapeHtml(statusMeta.label)}</div>
-            <div><strong style="color:var(--text-muted);">章節：</strong>${chapterCount} 章</div>
-            <div><strong style="color:var(--text-muted);">字數：</strong>${wordCount.toLocaleString()} 字</div>
-          </div>
-        `;
-      }
-
-      if (summaryEl) summaryEl.textContent = b.summary || '暫無故事簡介。';
-      if (notesEl) notesEl.textContent = b.notes || '暫無備忘錄。';
-
-      isBookDetailRightReadonlyOpen = false;
-      bookDetailSelectedSettingId = '';
-      renderBookDetailImportantSettingsList(b);
-
-      const extraFields = Array.isArray(b.fields) ? b.fields.filter(f => f && (f.label || f.value)) : [];
-      if (customSec && customList) {
-        if (extraFields.length > 0) {
-          customSec.style.display = 'flex';
-          customList.innerHTML = extraFields.map(f => `
-            <div class="book-detail-prose-block">
-              <div class="book-detail-section-label">${escapeHtml(f.label || '補充欄位')}</div>
-              <p class="book-detail-prose">${escapeHtml(f.value || '—')}</p>
-            </div>
-          `).join('');
-        } else {
-          customSec.style.display = 'none';
-          customList.innerHTML = '';
-        }
-      }
-
-      detailPanel.classList.add('open');
-      syncBookEditorLayoutState();
-      renderBookDetailRightReadonly(b.title || '');
-    }
-
-    function switchBookDetailToEdit() {
-      const bookId = (document.getElementById('detail-book-id')?.value || '').trim();
-      closeBookDetailView();
-      openInlineBookEditor(bookId || null);
-    }
-
-    function closeBookDetailView() {
-      const detailPanel = document.getElementById('inline-book-detail');
-      const idEl = document.getElementById('detail-book-id');
-      if (detailPanel) detailPanel.classList.remove('open');
-      if (idEl) idEl.value = '';
-      closeBookDetailRightReadonly();
-      syncBookEditorLayoutState();
-      renderBookRightPickerList(getCurrentSeries());
-    }
+    }    
 
     function renderBookRightPickerList(s) {
       const pickerWrap = document.getElementById('book-right-picker-list');
@@ -7117,7 +6823,7 @@ let bookEditorImportantItems = [];
         card.innerHTML = `
           <div class="char-card-floating-actions">
             ${allBooks.length > 1 ? `<button class="icon-btn danger" title="刪除書目" onclick="deleteBookFromOverview('${b.id}')">✕</button>` : ''}
-            <button class="icon-btn" title="書目詳細頁面" onclick="openBookDetailView('${b.id}')">📖</button>
+            <button class="icon-btn" title="編輯書目" aria-label="編輯書目" onclick="openInlineBookEditor('${b.id}')">✎</button>
           </div>
           ${bannerBlock}
           <div class="char-card-body">
@@ -7157,6 +6863,15 @@ let bookEditorImportantItems = [];
       loadChapterEditor();
     }
 
+    function updateBookEditorStats(book = null) {
+      const chaptersEl = document.getElementById('book-editor-chapters-stat');
+      const wordsEl = document.getElementById('book-editor-words-stat');
+      const chCount = book ? (book.chapters || []).length : 0;
+      const wordCount = book ? getBookWordCount(book) : 0;
+      if (chaptersEl) chaptersEl.textContent = `${chCount} 章`;
+      if (wordsEl) wordsEl.textContent = `${wordCount.toLocaleString()} 字`;
+    }
+
     function openInlineBookEditor(bookId = null) {
       document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === 'books'));
       document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === 'view-books'));
@@ -7172,12 +6887,12 @@ let bookEditorImportantItems = [];
       if (bookId) {
         const b = (s.books || []).find(item => item.id === bookId);
         if (!b) return;
-        document.getElementById('inline-book-editor-title').textContent = `編輯書目：${b.title}`;
         document.getElementById('edit-book-id').value = b.id;
         document.getElementById('book-title-input').value = b.title || '';
         document.getElementById('book-style-input').value = ['ancient', 'modern', 'western', 'japanese'].includes(b.style) ? b.style : 'ancient';
         document.getElementById('book-status-input').value = ['writing', 'planning', 'completed', 'hiatus'].includes(b.status) ? b.status : 'writing';
         document.getElementById('book-notes-input').value = b.notes || '';
+        updateBookEditorStats(b);
         bookEditorImportantItems = normalizeBookImportantSettings(b);
         bookEditorActiveSettingId = bookEditorImportantItems[0]?.id || '';
         const summaryInput = document.getElementById('book-summary-input');
@@ -7187,12 +6902,12 @@ let bookEditorImportantItems = [];
         syncBookCoverPreview();
         (b.fields || []).forEach(fItem => addBookDynamicFieldRow(fItem.label, fItem.value));
       } else {
-        document.getElementById('inline-book-editor-title').textContent = '新增書目';
         document.getElementById('edit-book-id').value = '';
         document.getElementById('book-title-input').value = '';
         document.getElementById('book-style-input').value = 'ancient';
         document.getElementById('book-status-input').value = 'writing';
         document.getElementById('book-notes-input').value = '';
+        updateBookEditorStats(null);
         bookEditorImportantItems = [];
         bookEditorActiveSettingId = '';
         const summaryInput = document.getElementById('book-summary-input');
@@ -7223,13 +6938,8 @@ let bookEditorImportantItems = [];
     }
 
     function cancelInlineBookEdit() {
-      const editId = (document.getElementById('edit-book-id')?.value || '').trim();
       closeInlineBookEditor();
-      if (editId) {
-        openBookDetailView(editId);
-      } else {
-        renderBooksSection();
-      }
+      renderBooksSection();
     }
 
     function saveBookFromEditor() {
@@ -7317,11 +7027,7 @@ let bookEditorImportantItems = [];
       saveState();
       closeInlineBookEditor();
       refreshAll();
-      if (savedBookId) {
-        openBookDetailView(savedBookId);
-      } else {
-        renderBooksSection();
-      }
+      renderBooksSection();
       showNotice(`已儲存書目「${title}」`);
     }
 
