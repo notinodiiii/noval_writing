@@ -2663,6 +2663,7 @@
                   <h2 style="font-size: 1.24rem;">✎ 編輯角色卡</h2>
                   <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">編輯角色卡庫與Banner圖等詳細資料</p>
                 </div>
+                <button type="button" class="btn-small-accent" id="btn-home-add-char" onclick="openInlineCharEditor(null, 'characters')">＋ 新增角色</button>
               </div>
 
               <!-- 編輯角色卡 -->
@@ -2837,6 +2838,7 @@
                   <h2 style="font-size: 1.24rem;">✎ 編輯勢力</h2>
                   <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">編輯現有勢力圖徽、理念與成員等詳細資訊</p>
                 </div>
+                <button type="button" class="btn-small-accent" id="btn-home-add-faction" onclick="openFactionFormForCreate()">＋ 新增勢力</button>
               </div>
 
               <div class="faction-editor-box" id="faction-form">
@@ -3283,7 +3285,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.15";
+    const APP_VERSION = "v0.0.16";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -6001,6 +6003,8 @@
       const pickerWrap = document.getElementById('faction-right-picker-list');
 
       editorBox.classList.toggle('open', isFactionEditorOpen);
+      const addFactionBtn = document.getElementById('btn-home-add-faction');
+      if (addFactionBtn) addFactionBtn.style.display = isFactionEditorOpen ? 'none' : 'inline-flex';
       if (browseArea) browseArea.style.display = isFactionEditorOpen ? 'none' : 'flex';
       pickerCol.classList.toggle('hidden-col', !isFactionEditorOpen);
 
@@ -6428,7 +6432,7 @@
           subEl.textContent = '管理系列下各卷書目封面、風格與大綱；有封面圖時可直接喺 Banner 拖曳調整顯示位置';
           subEl.style.display = 'block';
         }
-        actionsEl.innerHTML = '';
+        actionsEl.innerHTML = `<button type="button" class="btn-small-accent" id="btn-home-add-book" onclick="openInlineBookEditor(null)">＋ 新增書目</button>`;
       }
     }
 
@@ -7522,6 +7526,8 @@ let bookEditorImportantItems = [];
 
     function syncCharacterEditorLayoutState() {
       const isEditing = document.getElementById('inline-char-editor').classList.contains('open');
+      const addCharBtn = document.getElementById('btn-home-add-char');
+      if (addCharBtn) addCharBtn.style.display = isEditing ? 'none' : 'inline-flex';
       document.getElementById('char-browse-area').style.display = isEditing ? 'none' : 'flex';
       document.getElementById('char-right-picker-col').classList.toggle('hidden-col', !isEditing);
     }
