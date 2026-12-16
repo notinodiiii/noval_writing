@@ -1073,6 +1073,23 @@
       flex-shrink: 0;
     }
 
+    #inline-char-editor .char-photo-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 4px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    #inline-char-editor .char-photo-actions .char-photo-btn {
+      padding: 5px 5px;
+      font-size: 0.7rem;
+      letter-spacing: -0.02em;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .char-photo-btn {
       background: #fbf7ee;
       border: 1px solid #d5c7ac;
@@ -2628,7 +2645,12 @@
             <!-- 重要設定書寫內容頁面（點擊設定標籤或新增設定時顯示） -->
             <div class="book-settings-editor-box" id="book-important-settings-editor">
               <div class="book-settings-editor-top">
-                <strong id="book-settings-top-header" style="font-size:0.88rem; font-weight:800; color:var(--text-main);">《未命名書目》——重要設定名</strong>
+                <div style="display:flex; align-items:center; gap:4px; flex:1; min-width:0; flex-wrap:wrap;">
+                  <strong id="book-settings-top-book-prefix" style="font-size:0.88rem; font-weight:800; color:var(--text-main);">《未命名書目》——</strong>
+                  <span id="book-settings-top-header" style="font-size:0.88rem; font-weight:800; color:var(--text-main);">📝重要設定名</span>
+                  <input type="text" id="book-setting-rename-input" placeholder="輸入新設定名稱..." style="display:none; width:140px; max-width:100%; padding:1px 6px; font-size:0.84rem; font-weight:700;" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmRenameBookImportantSetting(true);}else if(event.key==='Escape'){event.preventDefault();cancelRenameBookImportantSetting();}" onblur="if(this.dataset.renaming==='1'&&!this.dataset.cancelling){confirmRenameBookImportantSetting(true);}" />
+                  <button type="button" class="icon-btn" id="btn-rename-book-setting" style="padding:1px 6px; font-size:0.74rem; line-height:1.2;" title="修改重要設定名稱" onclick="startRenameBookImportantSetting()">✎</button>
+                </div>
                 <div style="display:flex; align-items:center; gap:5px;">
                   <button type="button" class="btn-small-accent" style="padding:2px 9px; font-size:0.74rem;" onclick="saveActiveBookImportantSetting()">💾 儲存</button>
                   <button type="button" class="icon-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="closeBookSettingRightWriter()">✕ 收起</button>
@@ -2687,9 +2709,11 @@
                     </div>
                     <input type="file" id="char-avatar-file" accept="image/*" style="display:none" onchange="uploadCharAvatar(event)" />
                     <input type="hidden" id="char-avatar-url" value="" />
+                    <input type="hidden" id="char-head-avatar-url" value="" />
                     <div class="char-photo-actions">
-                      <button type="button" class="char-photo-btn" id="btn-upload-char-avatar" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
-                      <button type="button" class="char-photo-btn" onclick="clearCharAvatar()">清除</button>
+                      <button type="button" class="char-photo-btn" id="btn-upload-char-avatar" title="上載角色圖片" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
+                      <button type="button" class="char-photo-btn" id="btn-reframe-char-avatar" title="用現有原圖重新框選圓形頭像" onclick="reframeCurrentCharAvatar()">✂️ 頭像框</button>
+                      <button type="button" class="char-photo-btn" title="清除角色圖片" onclick="clearCharAvatar()">清除</button>
                     </div>
                   </div>
 
@@ -3279,13 +3303,38 @@
       </section>
 
     </main>
+
+    <!-- 輕量純原生 Canvas 1:1 頭像裁切彈窗 -->
+    <div id="avatar-cropper-modal" style="display:none; position:fixed; inset:0; z-index:10050; background:rgba(15,15,20,0.72); backdrop-filter:blur(3px); align-items:center; justify-content:center; padding:16px;">
+      <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:18px; width:100%; max-width:380px; box-shadow:0 18px 44px rgba(0,0,0,0.35); display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:1rem; color:var(--text-main);">✂️ 框選角色圓形頭像（1:1）</strong>
+          <button type="button" class="icon-btn" style="padding:3px 8px;" onclick="closeAvatarCropperModal(false)">✕</button>
+        </div>
+        <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.45;">
+          拖曳圖片或滾動滑鼠滾輪縮放，將角色頭部／五官對準圓形輔助框內（原圖會完整保留作大圖與 Banner）。
+        </p>
+        <div style="display:flex; justify-content:center; align-items:center; background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <canvas id="avatar-cropper-canvas" width="280" height="280" style="width:280px; height:280px; border-radius:8px; cursor:grab; touch-action:none; display:block;"></canvas>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:0.76rem; color:var(--text-muted); white-space:nowrap;">🔍 縮放</span>
+          <input type="range" id="avatar-cropper-zoom" min="1" max="4" step="0.02" value="1" style="flex:1; accent-color:var(--accent); cursor:pointer;" oninput="onAvatarCropperZoomInput(this.value)" />
+          <button type="button" class="icon-btn" style="font-size:0.74rem; padding:3px 8px;" onclick="resetAvatarCropperTransform()">置中</button>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:2px;">
+          <button type="button" class="icon-btn" onclick="closeAvatarCropperModal(false)">跳過（沿用原圖）</button>
+          <button type="button" class="btn-small-accent" id="btn-confirm-avatar-crop" style="padding:7px 14px;" onclick="confirmAvatarCrop()">✓ 確認頭像裁切</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.16";
+    const APP_VERSION = "v0.0.13";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -3500,8 +3549,16 @@
                 changed = true;
               }
             }
+            if (c.avatarUrl && extractStoragePathFromUrl(c.avatarUrl)) {
+              const resolvedHead = await resolvePrivateMediaUrl(c.avatarUrl, forceRefresh);
+              if (resolvedHead && resolvedHead !== c.avatarUrl) {
+                c.avatarUrl = resolvedHead;
+                changed = true;
+              }
+            }
           }
         }
+
         if (Array.isArray(s.factions)) {
           for (const f of s.factions) {
             if (f.emblem && extractStoragePathFromUrl(f.emblem)) {
@@ -3574,6 +3631,256 @@
         .getPublicUrl(filePath);
 
       return pubData.publicUrl;
+    }
+
+    // 優先取得純頭像，若無則 fallback 原本圖片（維持向後兼容）
+    function getCharacterHeadAvatarUrl(c) {
+      if (!c) return '';
+      return String(c.avatarUrl || c.avatar || '').trim();
+    }
+
+    // 輕量純原生 Canvas 1:1 頭像裁切器狀態
+    let avatarCropperState = {
+      img: null,
+      baseScale: 1,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      startOffsetX: 0,
+      startOffsetY: 0,
+      resolveCallback: null,
+      eventsBound: false
+    };
+
+    function bindAvatarCropperCanvasEvents() {
+      if (avatarCropperState.eventsBound) return;
+      const canvas = document.getElementById('avatar-cropper-canvas');
+      if (!canvas) return;
+      avatarCropperState.eventsBound = true;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!avatarCropperState.img) return;
+        e.preventDefault();
+        avatarCropperState.isDragging = true;
+        avatarCropperState.dragStartX = e.clientX;
+        avatarCropperState.dragStartY = e.clientY;
+        avatarCropperState.startOffsetX = avatarCropperState.offsetX;
+        avatarCropperState.startOffsetY = avatarCropperState.offsetY;
+        canvas.style.cursor = 'grabbing';
+        if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!avatarCropperState.isDragging || !avatarCropperState.img) return;
+        const dx = e.clientX - avatarCropperState.dragStartX;
+        const dy = e.clientY - avatarCropperState.dragStartY;
+        avatarCropperState.offsetX = avatarCropperState.startOffsetX + dx;
+        avatarCropperState.offsetY = avatarCropperState.startOffsetY + dy;
+        clampAvatarCropperOffsets();
+        drawAvatarCropperCanvas();
+      });
+
+      const stopDrag = (e) => {
+        if (!avatarCropperState.isDragging) return;
+        avatarCropperState.isDragging = false;
+        canvas.style.cursor = 'grab';
+        if (e && canvas.releasePointerCapture && canvas.hasPointerCapture?.(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+      };
+      canvas.addEventListener('pointerup', stopDrag);
+      canvas.addEventListener('pointercancel', stopDrag);
+
+      canvas.addEventListener('wheel', (e) => {
+        if (!avatarCropperState.img) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.08 : 0.92;
+        const nextZoom = Math.min(4, Math.max(1, avatarCropperState.zoom * factor));
+        onAvatarCropperZoomInput(nextZoom);
+        const slider = document.getElementById('avatar-cropper-zoom');
+        if (slider) slider.value = String(nextZoom);
+      }, { passive: false });
+    }
+
+    function clampAvatarCropperOffsets() {
+      const canvas = document.getElementById('avatar-cropper-canvas');
+      const img = avatarCropperState.img;
+      if (!canvas || !img) return;
+      const scale = avatarCropperState.baseScale * avatarCropperState.zoom;
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const maxOffsetX = Math.max(0, (drawW - canvas.width) / 2);
+      const maxOffsetY = Math.max(0, (drawH - canvas.height) / 2);
+      avatarCropperState.offsetX = Math.min(maxOffsetX, Math.max(-maxOffsetX, avatarCropperState.offsetX));
+      avatarCropperState.offsetY = Math.min(maxOffsetY, Math.max(-maxOffsetY, avatarCropperState.offsetY));
+    }
+
+    function resetAvatarCropperTransform() {
+      avatarCropperState.zoom = 1;
+      avatarCropperState.offsetX = 0;
+      avatarCropperState.offsetY = 0;
+      const slider = document.getElementById('avatar-cropper-zoom');
+      if (slider) slider.value = '1';
+      clampAvatarCropperOffsets();
+      drawAvatarCropperCanvas();
+    }
+
+    function onAvatarCropperZoomInput(val) {
+      const num = parseFloat(val);
+      if (Number.isNaN(num)) return;
+      avatarCropperState.zoom = Math.min(4, Math.max(1, num));
+      clampAvatarCropperOffsets();
+      drawAvatarCropperCanvas();
+    }
+
+    function drawAvatarCropperCanvas() {
+      const canvas = document.getElementById('avatar-cropper-canvas');
+      const img = avatarCropperState.img;
+      if (!canvas || !img) return;
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(0, 0, size, size);
+
+      const scale = avatarCropperState.baseScale * avatarCropperState.zoom;
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const dx = (size - drawW) / 2 + avatarCropperState.offsetX;
+      const dy = (size - drawH) / 2 + avatarCropperState.offsetY;
+
+      ctx.drawImage(img, dx, dy, drawW, drawH);
+
+      // 圓形頭像遮罩與輔助線（1:1 裁切範圍內顯示圓形預覽圈）
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+      ctx.beginPath();
+      ctx.rect(0, 0, size, size);
+      ctx.arc(size / 2, size / 2, size * 0.46, 0, Math.PI * 2, true);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.46, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 十字微調參考虛線
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(size / 2, size * 0.08);
+      ctx.lineTo(size / 2, size * 0.92);
+      ctx.moveTo(size * 0.08, size / 2);
+      ctx.lineTo(size * 0.92, size / 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function openAvatarCropperWithSource(imageSource) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('avatar-cropper-modal');
+        const canvas = document.getElementById('avatar-cropper-canvas');
+        if (!modal || !canvas || !imageSource) {
+          resolve(null);
+          return;
+        }
+        bindAvatarCropperCanvasEvents();
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          avatarCropperState.img = img;
+          avatarCropperState.baseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
+          avatarCropperState.zoom = 1;
+          avatarCropperState.offsetX = 0;
+          avatarCropperState.offsetY = 0;
+          avatarCropperState.resolveCallback = resolve;
+
+          const slider = document.getElementById('avatar-cropper-zoom');
+          if (slider) slider.value = '1';
+
+          modal.style.display = 'flex';
+          drawAvatarCropperCanvas();
+        };
+        img.onerror = () => {
+          showNotice('無法載入圖片進行頭像裁切（可能受跨域限制，請重新上載原圖）');
+          resolve(null);
+        };
+        img.src = imageSource;
+      });
+    }
+
+    function closeAvatarCropperModal(confirmedBlob = null) {
+      const modal = document.getElementById('avatar-cropper-modal');
+      if (modal) modal.style.display = 'none';
+      const cb = avatarCropperState.resolveCallback;
+      avatarCropperState.resolveCallback = null;
+      avatarCropperState.img = null;
+      if (typeof cb === 'function') cb(confirmedBlob);
+    }
+
+    function confirmAvatarCrop() {
+      const canvas = document.getElementById('avatar-cropper-canvas');
+      const img = avatarCropperState.img;
+      if (!canvas || !img) {
+        closeAvatarCropperModal(null);
+        return;
+      }
+
+      const outSize = 256;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = outSize;
+      outCanvas.height = outSize;
+      const outCtx = outCanvas.getContext('2d');
+
+      const ratio = outSize / canvas.width;
+      const scale = avatarCropperState.baseScale * avatarCropperState.zoom * ratio;
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const dx = (outSize - drawW) / 2 + avatarCropperState.offsetX * ratio;
+      const dy = (outSize - drawH) / 2 + avatarCropperState.offsetY * ratio;
+
+      outCtx.drawImage(img, dx, dy, drawW, drawH);
+      outCanvas.toBlob((blob) => {
+        closeAvatarCropperModal(blob || null);
+      }, 'image/webp', 0.86);
+    }
+
+    async function reframeCurrentCharAvatar() {
+      const origUrl = (document.getElementById('char-avatar-url')?.value || '').trim();
+      if (!origUrl) {
+        showNotice('請先上載角色原圖，先可以重設頭像框');
+        return;
+      }
+      const btn = document.getElementById('btn-reframe-char-avatar');
+      const oldText = btn ? btn.textContent : '✂️ 重設頭像框';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 處理中...';
+      }
+      try {
+        const croppedBlob = await openAvatarCropperWithSource(origUrl);
+        if (!croppedBlob) return;
+        const headFile = new File([croppedBlob], `char_head_${Date.now()}.webp`, { type: 'image/webp' });
+        const uploadedHeadUrl = await uploadCompressedMedia(headFile, 'char_head', 256);
+        const headInput = document.getElementById('char-head-avatar-url');
+        if (headInput) headInput.value = uploadedHeadUrl;
+        showNotice('✂️ 已更新純頭像裁切框！記得按「儲存並同步至關係圖」');
+      } catch (err) {
+        console.error('重設頭像框失敗：', err);
+        showNotice(`重設頭像框失敗：${err.message || '請稍後再試'}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+      }
     }
 
     // =========================================================================
@@ -6432,7 +6739,7 @@
           subEl.textContent = '管理系列下各卷書目封面、風格與大綱；有封面圖時可直接喺 Banner 拖曳調整顯示位置';
           subEl.style.display = 'block';
         }
-        actionsEl.innerHTML = `<button type="button" class="btn-small-accent" id="btn-home-add-book" onclick="openInlineBookEditor(null)">＋ 新增書目</button>`;
+        actionsEl.innerHTML = '';
       }
     }
 
@@ -6472,16 +6779,128 @@ let bookEditorImportantItems = [];
     }
 
     function syncBookSettingsTopHeader() {
+      const bookPrefixEl = document.getElementById('book-settings-top-book-prefix');
       const headerEl = document.getElementById('book-settings-top-header');
+      const renameBtn = document.getElementById('btn-rename-book-setting');
+      const renameInput = document.getElementById('book-setting-rename-input');
       if (!headerEl) return;
+
       const titleInputVal = (document.getElementById('book-title-input')?.value || '').trim();
       const editId = (document.getElementById('edit-book-id')?.value || '').trim();
       const s = getCurrentSeries();
       const existingBook = editId ? (s.books || []).find(item => item.id === editId) : null;
       const bookTitle = titleInputVal || existingBook?.title || '未命名書目';
+      if (bookPrefixEl) {
+        bookPrefixEl.textContent = `《${bookTitle}》——`;
+      }
+
       const activeItem = bookEditorImportantItems.find(i => i.id === bookEditorActiveSettingId);
-      const settingName = activeItem?.title || '重要設定名';
-      headerEl.textContent = `《${bookTitle}》——${settingName}`;
+      const rawSettingName = activeItem?.title || '重要設定名';
+      const formattedSettingName = rawSettingName.startsWith('📝') ? rawSettingName : `📝${rawSettingName}`;
+      headerEl.textContent = formattedSettingName;
+
+      const isInlineRenaming = Boolean(renameInput && renameInput.dataset.renaming === '1' && activeItem);
+      headerEl.style.display = isInlineRenaming ? 'none' : 'inline';
+      if (renameInput) {
+        renameInput.style.display = isInlineRenaming ? 'inline-block' : 'none';
+      }
+      if (renameBtn) {
+        renameBtn.style.display = activeItem ? 'inline-flex' : 'none';
+      }
+    }
+
+    function startRenameBookImportantSetting() {
+      const activeItem = bookEditorImportantItems.find(i => i.id === bookEditorActiveSettingId);
+      const renameInput = document.getElementById('book-setting-rename-input');
+      if (!activeItem || !renameInput) return;
+
+      delete renameInput.dataset.cancelling;
+      renameInput.dataset.renaming = '1';
+      renameInput.value = String(activeItem.title || '').replace(/^📝\s*/, '').trim();
+      syncBookSettingsTopHeader();
+      renameInput.focus();
+      renameInput.select();
+    }
+
+    function cancelRenameBookImportantSetting() {
+      const renameInput = document.getElementById('book-setting-rename-input');
+      if (renameInput) {
+        renameInput.dataset.cancelling = '1';
+        delete renameInput.dataset.renaming;
+        renameInput.value = '';
+      }
+      syncBookSettingsTopHeader();
+      if (renameInput) {
+        setTimeout(() => {
+          delete renameInput.dataset.cancelling;
+        }, 0);
+      }
+    }
+
+    function applyRenamedBookImportantSetting(rawName, options = {}) {
+      const { skipEmptyNotice = false } = options;
+      const activeItem = bookEditorImportantItems.find(i => i.id === bookEditorActiveSettingId);
+      if (!activeItem) return false;
+
+      const cleaned = String(rawName || '').trim();
+      if (!cleaned) {
+        if (!skipEmptyNotice) {
+          showNotice('請輸入重要設定名稱');
+        }
+        return false;
+      }
+
+      const nextTitle = cleaned.startsWith('📝') ? cleaned : `📝${cleaned}`;
+      const changed = activeItem.title !== nextTitle;
+      activeItem.title = nextTitle;
+
+      const editId = (document.getElementById('edit-book-id')?.value || '').trim();
+      if (editId) {
+        const s = getCurrentSeries();
+        const existingBook = (s.books || []).find(item => item.id === editId);
+        if (existingBook) {
+          const itemsCopy = bookEditorImportantItems.map(i => ({
+            id: i.id,
+            title: String(i.title || '').trim() || '未命名設定',
+            content: String(i.content || '')
+          }));
+          existingBook.importantSettingsItems = itemsCopy;
+          existingBook.importantSettings = itemsCopy
+            .map(i => i.content.trim() ? `【${i.title}】${i.content.trim()}` : i.title)
+            .join('\n\n');
+        }
+      }
+
+      const renameInput = document.getElementById('book-setting-rename-input');
+      if (renameInput) {
+        delete renameInput.dataset.renaming;
+        delete renameInput.dataset.cancelling;
+      }
+
+      renderBookImportantSettingsEditor();
+      saveState();
+      if (changed) {
+        showNotice(`已將重要設定重新命名為「${activeItem.title}」`);
+      }
+      return true;
+    }
+
+    function confirmRenameBookImportantSetting(fromBlurOrEnter = false) {
+      const renameInput = document.getElementById('book-setting-rename-input');
+      if (!renameInput) return;
+
+      const rawName = renameInput.value.trim();
+      if (!rawName) {
+        if (fromBlurOrEnter) {
+          cancelRenameBookImportantSetting();
+        } else {
+          showNotice('請輸入重要設定名稱');
+          renameInput.focus();
+        }
+        return;
+      }
+
+      applyRenamedBookImportantSetting(rawName, { skipEmptyNotice: fromBlurOrEnter });
     }
 
     function renderBookImportantSettingsEditor() {
@@ -6494,7 +6913,7 @@ let bookEditorImportantItems = [];
       syncBookSettingsTopHeader();
 
       if (bookEditorActiveSettingId && !bookEditorImportantItems.some(i => i.id === bookEditorActiveSettingId)) {
-        bookEditorActiveSettingId = bookEditorImportantItems[0]?.id || '';
+        bookEditorActiveSettingId = '';
       }
 
       chipsWrap.innerHTML = '';
@@ -6590,6 +7009,12 @@ let bookEditorImportantItems = [];
           if (rightPickerSec) rightPickerSec.style.display = 'flex';
           activeTitleEl.textContent = '';
           textareaEl.value = '';
+          const renameInput = document.getElementById('book-setting-rename-input');
+          if (renameInput) {
+            delete renameInput.dataset.renaming;
+            delete renameInput.dataset.cancelling;
+            renameInput.style.display = 'none';
+          }
         }
       }
     }
@@ -6597,11 +7022,12 @@ let bookEditorImportantItems = [];
     function selectBookImportantSetting(settingId) {
       bookEditorActiveSettingId = settingId;
       isBookSettingRightWriterOpen = true;
+      const renameInput = document.getElementById('book-setting-rename-input');
+      if (renameInput) {
+        delete renameInput.dataset.renaming;
+        delete renameInput.dataset.cancelling;
+      }
       renderBookImportantSettingsEditor();
-      setTimeout(() => {
-        renderBookImportantSettingsEditor();
-        document.getElementById('book-important-settings-textarea')?.focus();
-      }, 0);
     }
 
     function closeBookSettingRightWriter() {
@@ -6653,6 +7079,16 @@ let bookEditorImportantItems = [];
     }
 
     function saveActiveBookImportantSetting() {
+      const renameInput = document.getElementById('book-setting-rename-input');
+      if (renameInput && renameInput.dataset.renaming === '1') {
+        const rawRename = renameInput.value.trim();
+        if (rawRename) {
+          applyRenamedBookImportantSetting(rawRename, { skipEmptyNotice: true });
+        } else {
+          cancelRenameBookImportantSetting();
+        }
+      }
+
       const textareaEl = document.getElementById('book-important-settings-textarea');
       const currentText = textareaEl ? textareaEl.value : '';
 
@@ -6908,7 +7344,7 @@ let bookEditorImportantItems = [];
         document.getElementById('book-notes-input').value = b.notes || '';
         updateBookEditorStats(b);
         bookEditorImportantItems = normalizeBookImportantSettings(b);
-        bookEditorActiveSettingId = bookEditorImportantItems[0]?.id || '';
+        bookEditorActiveSettingId = '';
         const summaryInput = document.getElementById('book-summary-input');
         summaryInput.value = b.summary || '';
         autoGrowBookSummaryTextarea(summaryInput);
@@ -7294,8 +7730,9 @@ let bookEditorImportantItems = [];
           const posX = typeof c.bannerPosX === 'number' ? c.bannerPosX : 50;
           const posY = typeof c.bannerPosY === 'number' ? c.bannerPosY : 50;
 
-          const avatarHtml = c.avatar
-            ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
+          const headAvatarUrl = getCharacterHeadAvatarUrl(c);
+          const avatarHtml = headAvatarUrl
+            ? `<img src="${escapeAttr(headAvatarUrl)}" alt="${escapeAttr(c.name)}" />`
             : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
           const bannerHtml = c.avatar
@@ -7371,8 +7808,9 @@ let bookEditorImportantItems = [];
           const faction = getFactionById(c.factionId);
           const stanceMeta = getStanceMeta(c.stance);
           const effColor = faction ? faction.color : (c.color || '#7c3aed');
-          const avatarHtml = c.avatar
-            ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
+          const headAvatarUrl = getCharacterHeadAvatarUrl(c);
+          const avatarHtml = headAvatarUrl
+            ? `<img src="${escapeAttr(headAvatarUrl)}" alt="${escapeAttr(c.name)}" />`
             : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
           const card = document.createElement('div');
@@ -7503,8 +7941,9 @@ let bookEditorImportantItems = [];
         const faction = getFactionById(c.factionId);
         const stanceMeta = getStanceMeta(c.stance);
         const effColor = faction ? faction.color : (c.color || '#7c3aed');
-        const avatarHtml = c.avatar
-          ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
+        const headAvatarUrl = getCharacterHeadAvatarUrl(c);
+        const avatarHtml = headAvatarUrl
+          ? `<img src="${escapeAttr(headAvatarUrl)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
         const item = document.createElement('div');
@@ -7618,8 +8057,9 @@ let bookEditorImportantItems = [];
               </div>
             </div>`;
 
-        const avatarInner = c.avatar
-          ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
+        const headAvatarUrl = getCharacterHeadAvatarUrl(c);
+        const avatarInner = headAvatarUrl
+          ? `<img src="${escapeAttr(headAvatarUrl)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
         const fieldsHtml = (c.fields || [])
@@ -7912,6 +8352,158 @@ let bookEditorImportantItems = [];
       showNotice(`已依「${styleLabel} • ${genderLabel}」生成姓名：${fullName}`);
     }
 
+    function getCharacterHeadAvatarUrl(c) {
+      if (!c) return '';
+      return String(c.avatarUrl || c.avatar || '').trim();
+    }
+
+    function openAvatarCropModal(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('讀取原圖失敗'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('載入原圖失敗'));
+          img.onload = () => {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+
+            const box = document.createElement('div');
+            box.style.cssText = 'background:var(--bg-card,#1e1b2e);color:var(--text-main,#fff);border:1px solid var(--border,#3b3554);border-radius:12px;padding:16px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px;';
+
+            const title = document.createElement('div');
+            title.textContent = '✂️ 裁切大頭貼（正方形頭像）';
+            title.style.cssText = 'font-weight:700;font-size:0.95rem;';
+
+            const canvas = document.createElement('canvas');
+            const size = 260;
+            canvas.width = size;
+            canvas.height = size;
+            canvas.style.cssText = 'width:260px;height:260px;margin:0 auto;border-radius:10px;border:1px solid var(--border,#4b4468);background:#111;cursor:grab;touch-action:none;';
+
+            const ctx = canvas.getContext('2d');
+            let scale = 1;
+            const baseScale = Math.max(size / img.width, size / img.height);
+            let offsetX = 0;
+            let offsetY = 0;
+            let dragging = false;
+            let lastX = 0;
+            let lastY = 0;
+
+            function drawCrop() {
+              ctx.clearRect(0, 0, size, size);
+              const drawW = img.width * baseScale * scale;
+              const drawH = img.height * baseScale * scale;
+              const maxOffsetX = Math.max(0, (drawW - size) / 2);
+              const maxOffsetY = Math.max(0, (drawH - size) / 2);
+              offsetX = clamp(offsetX, -maxOffsetX, maxOffsetX);
+              offsetY = clamp(offsetY, -maxOffsetY, maxOffsetY);
+
+              const x = (size - drawW) / 2 + offsetX;
+              const y = (size - drawH) / 2 + offsetY;
+              ctx.drawImage(img, x, y, drawW, drawH);
+            }
+
+            const zoomWrap = document.createElement('div');
+            zoomWrap.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:0.82rem;';
+            const zoomLabel = document.createElement('span');
+            zoomLabel.textContent = '縮放';
+            const zoomSlider = document.createElement('input');
+            zoomSlider.type = 'range';
+            zoomSlider.min = '1';
+            zoomSlider.max = '3';
+            zoomSlider.step = '0.05';
+            zoomSlider.value = '1';
+            zoomSlider.style.flex = '1';
+            zoomSlider.oninput = () => {
+              scale = Number(zoomSlider.value) || 1;
+              drawCrop();
+            };
+            zoomWrap.append(zoomLabel, zoomSlider);
+
+            canvas.onmousedown = (e) => {
+              dragging = true;
+              lastX = e.clientX;
+              lastY = e.clientY;
+              canvas.style.cursor = 'grabbing';
+            };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+
+            function onMove(e) {
+              if (!dragging) return;
+              offsetX += e.clientX - lastX;
+              offsetY += e.clientY - lastY;
+              lastX = e.clientX;
+              lastY = e.clientY;
+              drawCrop();
+            }
+
+            function onUp() {
+              if (!dragging) return;
+              dragging = false;
+              canvas.style.cursor = 'grab';
+            }
+
+            function cleanup() {
+              window.removeEventListener('mousemove', onMove);
+              window.removeEventListener('mouseup', onUp);
+              if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+            }
+
+            const btnRow = document.createElement('div');
+            btnRow.style.cssText = 'display:flex;justify-content:flex-end;gap:8px;';
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'icon-btn';
+            cancelBtn.textContent = '取消';
+            cancelBtn.onclick = () => {
+              cleanup();
+              resolve(null);
+            };
+
+            const confirmBtn = document.createElement('button');
+            confirmBtn.type = 'button';
+            confirmBtn.className = 'btn-small-accent';
+            confirmBtn.textContent = '確認裁切';
+            confirmBtn.onclick = () => {
+              drawCrop();
+              canvas.toBlob((blob) => {
+                cleanup();
+                if (!blob) {
+                  reject(new Error('產生裁切圖片失敗'));
+                  return;
+                }
+                const croppedFile = new File([blob], `avatar_${Date.now()}.jpg`, { type: 'image/jpeg' });
+                resolve(croppedFile);
+              }, 'image/jpeg', 0.92);
+            };
+
+            btnRow.append(cancelBtn, confirmBtn);
+            box.append(title, canvas, zoomWrap, btnRow);
+            overlay.appendChild(box);
+            document.body.appendChild(overlay);
+            drawCrop();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function ensureCharHeadAvatarInput() {
+      let inp = document.getElementById('char-head-avatar-url');
+      if (!inp) {
+        inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.id = 'char-head-avatar-url';
+        const form = document.getElementById('inline-char-editor') || document.body;
+        form.appendChild(inp);
+      }
+      return inp;
+    }
+
     function syncCharPhotoPreview() {
       const url = (document.getElementById('char-avatar-url')?.value || '').trim();
       const preview = document.getElementById('char-photo-preview');
@@ -7937,14 +8529,27 @@ let bookEditorImportantItems = [];
       const oldText = btn ? btn.textContent : '📁 上載圖片';
       if (btn) {
         btn.disabled = true;
-        btn.textContent = '⏳ 壓縮上傳中...';
+        btn.textContent = '⏳ 處理中...';
       }
 
       try {
-        const resultUrl = await uploadCompressedMedia(file, 'char', 900);
-        document.getElementById('char-avatar-url').value = resultUrl;
+        const croppedFile = await openAvatarCropModal(file);
+        if (!croppedFile) {
+          showNotice('已取消大頭貼裁切');
+          return;
+        }
+
+        if (btn) btn.textContent = '⏳ 壓縮上傳中...';
+
+        const [originalUrl, croppedAvatarUrl] = await Promise.all([
+          uploadCompressedMedia(file, 'char', 900),
+          uploadCompressedMedia(croppedFile, 'char_head', 400)
+        ]);
+
+        document.getElementById('char-avatar-url').value = originalUrl;
+        ensureCharHeadAvatarInput().value = croppedAvatarUrl;
         syncCharPhotoPreview();
-        showNotice('已壓縮並上傳至雲端 Storage！記得按「儲存」');
+        showNotice('已裁切並上傳原圖與大頭貼至雲端 Storage！記得按「儲存」');
       } catch (err) {
         console.error('角色圖片上載失敗：', err);
         showNotice(`圖片上載失敗：${err.message || '請稍後再試'}`);
@@ -7959,6 +8564,7 @@ let bookEditorImportantItems = [];
 
     function clearCharAvatar() {
       document.getElementById('char-avatar-url').value = '';
+      ensureCharHeadAvatarInput().value = '';
       document.getElementById('char-avatar-file').value = '';
       syncCharPhotoPreview();
     }
@@ -8036,6 +8642,7 @@ let bookEditorImportantItems = [];
         populateCharEditorControls(c.factionId || 'f_none', normalizeCharacterBooks(c, s));
         if (colorInput) colorInput.value = faction ? faction.color : (c.color || '#7c3aed');
         document.getElementById('char-avatar-url').value = c.avatar || '';
+        ensureCharHeadAvatarInput().value = getCharacterHeadAvatarUrl(c);
         syncCharPhotoPreview();
         (c.fields || []).forEach(fItem => addDynamicFieldRow(fItem.label, fItem.value));
       } else {
@@ -8053,6 +8660,7 @@ let bookEditorImportantItems = [];
         const defF = getFactionById('f_none');
         if (colorInput) colorInput.value = defF ? defF.color : '#7c3aed';
         document.getElementById('char-avatar-url').value = '';
+        ensureCharHeadAvatarInput().value = '';
         syncCharPhotoPreview();
       }
 
@@ -8105,6 +8713,7 @@ let bookEditorImportantItems = [];
         const fallbackColor = document.getElementById('char-color')?.value || '#7c3aed';
         const color = faction ? faction.color : fallbackColor;
         const avatar = (document.getElementById('char-avatar-url')?.value || '').trim();
+        const avatarUrl = (ensureCharHeadAvatarInput().value || '').trim() || avatar;
         const stance = document.getElementById('char-stance')?.value || 'neutral';
         const status = document.getElementById('char-status')?.value || 'alive';
         const gender = (document.getElementById('char-gender')?.value || '').trim();
@@ -8125,6 +8734,7 @@ let bookEditorImportantItems = [];
           bookIds,
           color,
           avatar,
+          avatarUrl,
           fields
         };
 
@@ -8134,6 +8744,9 @@ let bookEditorImportantItems = [];
             if (!avatar) {
               existing.bannerPosX = 50;
               existing.bannerPosY = 50;
+            }
+            if (!avatarUrl) {
+              existing.avatarUrl = '';
             }
             Object.assign(existing, payload);
           } else {
@@ -8397,9 +9010,10 @@ let bookEditorImportantItems = [];
         circle.setAttribute('class', 'node-circle');
         g.appendChild(circle);
 
-        if (c.avatar) {
+        const headAvatarUrl = getCharacterHeadAvatarUrl(c);
+        if (headAvatarUrl) {
           const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-          imgEl.setAttribute('href', c.avatar);
+          imgEl.setAttribute('href', headAvatarUrl);
           imgEl.setAttribute('x', '-26');
           imgEl.setAttribute('y', '-26');
           imgEl.setAttribute('width', '52');
@@ -8469,8 +9083,9 @@ let bookEditorImportantItems = [];
         ? `<div style="width:100%; height:115px; border-radius:7px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover; object-position:${posX}% ${posY}%;" /></div>`
         : '';
 
-      const avatarInner = c.avatar
-        ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
+      const headAvatarUrl = getCharacterHeadAvatarUrl(c);
+      const avatarInner = headAvatarUrl
+        ? `<img src="${escapeAttr(headAvatarUrl)}" alt="${escapeAttr(c.name)}" />`
         : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
       const metaBlock = [
