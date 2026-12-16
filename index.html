@@ -1761,6 +1761,19 @@
       border-color: rgba(239, 68, 68, 0.6);
     }
 
+    .map-pin.map-selected .pin-icon-badge {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+}
+
+.map-text-label.map-selected {
+  outline: 2px dashed #2563eb;
+  outline-offset: 3px;
+  border-radius: 4px;
+  background: rgba(37, 99, 235, 0.08);
+}
+
     .map-text-label {
   position: absolute !important;
   transform: translate(-50%, -50%) !important;
@@ -3144,12 +3157,7 @@
             <select id="map-style-select" style="font-size:0.8rem;" onchange="changeMapStyle(this.value)">
               <option value="shan-hai-map">預設</option>
             </select>
-
-            <label style="font-size:0.78rem; display:flex; align-items:center; gap:4px; cursor:pointer;">
-              <input type="checkbox" id="toggle-base-art" checked onchange="toggleBaseArt(this.checked)" />
-              經緯網格
-            </label>
-
+            
             <button class="icon-btn" id="btn-upload-map-img" onclick="document.getElementById('map-upload').click()">📁 自訂底圖</button>
             <input type="file" id="map-upload" accept="image/*" style="display:none" onchange="uploadMapImage(event)" />
             <button class="icon-btn" onclick="clearCustomMapImage()">刪除底圖</button>
@@ -3166,6 +3174,7 @@
           <div class="map-subbar">
             <button type="button" class="icon-btn" id="btn-paint-brush" onclick="setPanMode()" title="移動地圖（關閉畫筆）" style="padding:3px 8px; font-size:0.85rem;">✥</button>
             <button type="button" class="icon-btn" id="btn-add-text-label" title="新增文字標籤" onclick="toggleTextLabelMode()"><span class="text-tool-glyph">T</span></button>
+            <button type="button" id="btn-map-select-tool" class="icon-btn" title="選取填色／旗仔／文字（按住 Shift 可多選，Alt 可框選）" onclick="toggleMapSelectMode()">  選取</button>
 
             <select id="paint-terrain-type" style="display:none;" onchange="onPaintBrushSelectChange()"></select>
 
@@ -3203,9 +3212,9 @@
             <select id="new-pin-faction" style="font-size:0.79rem;" onchange="onPinFactionSelectChange()"></select>
             <input type="color" id="new-pin-color" value="#ef4444" style="width:28px; height:24px; border:none; background:none; cursor:pointer;" />
 
-            <label style="font-size:0.78rem; display:flex; align-items:center; gap:3px; cursor:pointer;">
-              <input type="checkbox" id="toggle-pin-mode" />
-              點擊插旗
+            <label id="btn-pin-mode-toggle" title="點擊插旗模式" style="font-size:0.82rem; display:inline-flex; align-items:center; gap:4px; cursor:pointer; background:var(--bg-card); border:1px solid var(--border); padding:3px 8px; border-radius:6px; font-weight:700; user-select:none;">
+              <input type="checkbox" id="toggle-pin-mode" style="display:none;" onchange="this.closest('label').style.background = this.checked ? 'var(--accent)' : 'var(--bg-card)'; this.closest('label').style.color = this.checked ? '#fff' : 'var(--text-main)'; this.closest('label').style.borderColor = this.checked ? 'var(--accent)' : 'var(--border)';" />
+              <span>🚩</span>
             </label>
 
             <button class="icon-btn" id="toggle-pin-lock-btn" style="padding:3px 7px; font-size:0.75rem;" onclick="togglePinLock()">🔓 地標可拖曳</button>
@@ -3274,7 +3283,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.14";
+    const APP_VERSION = "v0.0.15";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -3736,6 +3745,7 @@
 
     let state = createEmptyLockedState(false);
     let editorSelectedCharId = null;
+    let editorSelectedFactionId = null;
     let activeCharStanceFilter = 'ALL';
     let editingTimelineId = null;
     let isFactionEditorOpen = false;
@@ -6294,6 +6304,7 @@
             state.activeBookId = book.id;
             state.activeChapterId = ch.id;
             editorSelectedCharId = null;
+            editorSelectedFactionId = null;
             switchView('editor');
             renderBooksTree();
             loadChapterEditor();
@@ -7152,12 +7163,20 @@ let bookEditorImportantItems = [];
     }
 
     function openEditorRightCharacter(charId) {
+      editorSelectedFactionId = null;
       editorSelectedCharId = charId;
+      renderEditorRightPanel();
+    }
+
+    function openEditorRightFaction(factionId) {
+      editorSelectedCharId = null;
+      editorSelectedFactionId = factionId;
       renderEditorRightPanel();
     }
 
     function closeEditorRightDetail() {
       editorSelectedCharId = null;
+      editorSelectedFactionId = null;
       renderEditorRightPanel();
     }
 
@@ -7174,6 +7193,12 @@ let bookEditorImportantItems = [];
       return s.characters.filter(c => normalizeCharacterBooks(c, s).includes(curBook.id));
     }
 
+    function getBookSpecificFactions(s) {
+      const curBook = getCurrentBook();
+      if (!curBook) return [];
+      return (s.factions || []).filter(f => f.id !== 'f_none' && Array.isArray(f.bookIds) && f.bookIds.includes(curBook.id));
+    }
+
     function renderEditorRightPanel() {
       const s = getCurrentSeries();
       const curBook = getCurrentBook();
@@ -7182,10 +7207,80 @@ let bookEditorImportantItems = [];
       const wrap = document.getElementById('editor-right-content');
       wrap.innerHTML = '';
 
+      if (editorSelectedFactionId) {
+        const f = (s.factions || []).find(item => item.id === editorSelectedFactionId && item.id !== 'f_none');
+        if (f) {
+          titleEl.textContent = '🏛️ 完整勢力卡';
+          backBtn.style.display = 'inline-block';
+
+          const effColor = f.color || '#7c3aed';
+          const bookText = formatBookListText(f.bookIds, s);
+          const leaderName = resolveFactionLeaderName(f, s);
+          const members = getFactionMembersList(f.id);
+          const resolvedEmblem = getResolvedFactionEmblemUrl(f);
+          const uploadedSquare = isFactionUploadedEmblem(f);
+          const posX = typeof f.emblemPosX === 'number' ? f.emblemPosX : 50;
+          const posY = typeof f.emblemPosY === 'number' ? f.emblemPosY : 50;
+
+          const avatarHtml = resolvedEmblem
+            ? `<img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="object-fit:${uploadedSquare ? 'cover' : 'contain'}; object-position:${posX}% ${posY}%;" />`
+            : `<span>${escapeHtml(getDisplayGlyph(f.name))}</span>`;
+
+          const bannerHtml = resolvedEmblem
+            ? `<div style="width:100%; height:112px; border-radius:8px; overflow:hidden; border:1px solid var(--border); background:rgba(128,128,128,0.06); display:flex; align-items:center; justify-content:center; padding:${uploadedSquare ? '0' : '8px'};"><img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="width:100%; height:100%; object-fit:${uploadedSquare ? 'cover' : 'contain'}; object-position:${posX}% ${posY}%;" /></div>`
+            : '';
+
+          const metaLines = [
+            leaderName ? `<div class="compact-field-line"><span class="compact-field-label">首領:</span><span>${escapeHtml(leaderName)}</span></div>` : '',
+            f.headquarters ? `<div class="compact-field-line"><span class="compact-field-label">總部據點:</span><span>${escapeHtml(f.headquarters)}</span></div>` : '',
+            f.territory ? `<div class="compact-field-line"><span class="compact-field-label">勢力範圍:</span><span>${escapeHtml(f.territory)}</span></div>` : '',
+            f.creed ? `<div class="compact-field-line"><span class="compact-field-label">核心理念:</span><span>${escapeHtml(f.creed)}</span></div>` : '',
+            `<div class="compact-field-line"><span class="compact-field-label">背景簡介:</span><span>${escapeHtml(f.background || '未填寫')}</span></div>`
+          ].join('');
+
+          const fieldsHtml = (f.fields || [])
+            .filter(item => item.label || item.value)
+            .map(item => `
+              <div class="compact-field-line">
+                <span class="compact-field-label">${escapeHtml(item.label || '欄位')}:</span><span>${escapeHtml(item.value || '無')}</span>
+              </div>
+            `).join('');
+
+          const membersHtml = members.length
+            ? members.map(m => `<span style="font-size:0.74rem; padding:1px 7px; border-radius:999px; background:rgba(124,58,237,0.12); border:1px solid rgba(124,58,237,0.28);${(m.status || 'alive') === 'dead' ? ' opacity:0.7; text-decoration:line-through;' : ''}">${escapeHtml(m.name)}</span>`).join('')
+            : `<span style="font-size:0.75rem; color:var(--text-muted);">暫無成員</span>`;
+
+          wrap.innerHTML = `
+            <div class="right-full-char-card" style="border-top:3px solid ${effColor};">
+              ${bannerHtml}
+              <div style="display:flex; align-items:flex-start; gap:8px;">
+                <div class="avatar-box" style="width:38px; height:38px; font-size:1.05rem; background:${resolvedEmblem ? 'transparent' : effColor}; border-radius:${resolvedEmblem ? '8px' : '50%'};">${avatarHtml}</div>
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:800; font-size:0.95rem; word-break:break-word;">${escapeHtml(f.name)}</div>
+                  <div class="card-tags">
+                    <span class="faction-badge"><span class="faction-swatch" style="background:${effColor}"></span>${escapeHtml(effColor.toUpperCase())}</span>
+                    <span class="book-scope-badge">${escapeHtml(bookText)}</span>
+                  </div>
+                </div>
+              </div>
+              ${metaLines}
+              ${fieldsHtml}
+              <div style="background:var(--bg-sidebar); padding:6px 8px; border-radius:5px; font-size:0.75rem; line-height:1.45; word-break:break-word;">
+                <strong>成員（${members.length}）：</strong>
+                <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;">${membersHtml}</div>
+              </div>
+              <button class="btn-small-accent" onclick="openFactionFormForEdit('${f.id}')">✎ 喺勢力檔案編輯</button>
+            </div>
+          `;
+          return;
+        }
+        editorSelectedFactionId = null;
+      }
+
       if (editorSelectedCharId) {
         const c = s.characters.find(item => item.id === editorSelectedCharId);
         if (c) {
-          titleEl.textContent = '🪪 完整角色卡';
+          titleEl.textContent = '👥 完整角色卡';
           backBtn.style.display = 'inline-block';
 
           const faction = getFactionById(c.factionId);
@@ -7253,37 +7348,85 @@ let bookEditorImportantItems = [];
       }
 
       const listChars = getBookSpecificCharacters(s);
-      titleEl.textContent = curBook ? `👥 ${curBook.title}` : '👥 本書角色卡';
+      const listFactions = getBookSpecificFactions(s);
+      titleEl.textContent = curBook ? `📚 ${curBook.title}` : '📚 本書設定與角色';
       backBtn.style.display = 'none';
 
+      const charSectionHeader = document.createElement('div');
+      charSectionHeader.style.cssText = 'font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-top:2px;';
+      charSectionHeader.textContent = `👥 本書角色卡（${listChars.length}）`;
+      wrap.appendChild(charSectionHeader);
+
       if (!listChars.length) {
-        wrap.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); line-height:1.5; background:var(--bg-card); padding:10px; border-radius:8px; border:1px solid var(--border);">本書暫未綁定角色卡。<br>可到「角色卡庫」編輯角色並勾選此書目。</div>`;
-        return;
+        const emptyChar = document.createElement('div');
+        emptyChar.style.cssText = 'font-size:0.78rem; color:var(--text-muted); line-height:1.45; background:var(--bg-card); padding:8px 10px; border-radius:8px; border:1px solid var(--border);';
+        emptyChar.innerHTML = '本書暫未綁定角色卡。';
+        wrap.appendChild(emptyChar);
+      } else {
+        listChars.forEach(c => {
+          const faction = getFactionById(c.factionId);
+          const stanceMeta = getStanceMeta(c.stance);
+          const effColor = faction ? faction.color : (c.color || '#7c3aed');
+          const avatarHtml = c.avatar
+            ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
+            : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
+
+          const card = document.createElement('div');
+          card.className = 'picker-item-card';
+          card.style.borderLeft = `3px solid ${effColor}`;
+          card.onclick = () => openEditorRightCharacter(c.id);
+          card.innerHTML = `
+            <div class="mini-avatar" style="background:${effColor}">${avatarHtml}</div>
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)} <span style="font-size:0.72rem; font-weight:600; color:var(--text-muted);">(${stanceMeta.label})</span></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
+                ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
+              </div>
+            </div>
+          `;
+          wrap.appendChild(card);
+        });
       }
 
-      listChars.forEach(c => {
-        const faction = getFactionById(c.factionId);
-        const stanceMeta = getStanceMeta(c.stance);
-        const effColor = faction ? faction.color : (c.color || '#7c3aed');
-        const avatarHtml = c.avatar
-          ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
-          : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
+      const facSectionHeader = document.createElement('div');
+      facSectionHeader.style.cssText = 'font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-top:8px;';
+      facSectionHeader.textContent = `🏛️ 本書勢力檔案（${listFactions.length}）`;
+      wrap.appendChild(facSectionHeader);
 
-        const card = document.createElement('div');
-        card.className = 'picker-item-card';
-        card.style.borderLeft = `3px solid ${effColor}`;
-        card.onclick = () => openEditorRightCharacter(c.id);
-        card.innerHTML = `
-          <div class="mini-avatar" style="background:${effColor}">${avatarHtml}</div>
-          <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(c.name)} <span style="font-size:0.72rem; font-weight:600; color:var(--text-muted);">(${stanceMeta.label})</span></div>
-            <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
-              ${escapeHtml(c.role || '未設定定位')}${faction ? ' • ' + escapeHtml(faction.name) : ''}
+      if (!listFactions.length) {
+        const emptyFac = document.createElement('div');
+        emptyFac.style.cssText = 'font-size:0.78rem; color:var(--text-muted); line-height:1.45; background:var(--bg-card); padding:8px 10px; border-radius:8px; border:1px solid var(--border);';
+        emptyFac.innerHTML = '本書暫未綁定勢力檔案。<br>可到「勢力檔案」編輯勢力並勾選此書目。';
+        wrap.appendChild(emptyFac);
+      } else {
+        listFactions.forEach(f => {
+          const effColor = f.color || '#7c3aed';
+          const leaderName = resolveFactionLeaderName(f, s);
+          const members = getFactionMembersList(f.id);
+          const resolvedEmblem = getResolvedFactionEmblemUrl(f);
+          const uploadedSquare = isFactionUploadedEmblem(f);
+          const posX = typeof f.emblemPosX === 'number' ? f.emblemPosX : 50;
+          const posY = typeof f.emblemPosY === 'number' ? f.emblemPosY : 50;
+          const emblemHtml = resolvedEmblem
+            ? `<img src="${escapeAttr(resolvedEmblem)}" alt="${escapeAttr(f.name)}" style="object-fit:${uploadedSquare ? 'cover' : 'contain'}; object-position:${posX}% ${posY}%;" />`
+            : `<span>${escapeHtml(getDisplayGlyph(f.name))}</span>`;
+
+          const card = document.createElement('div');
+          card.className = 'picker-item-card';
+          card.style.borderLeft = `3px solid ${effColor}`;
+          card.onclick = () => openEditorRightFaction(f.id);
+          card.innerHTML = `
+            <div class="mini-avatar" style="background:${resolvedEmblem ? 'transparent' : effColor}; border-radius:${resolvedEmblem ? '8px' : '50%'};">${emblemHtml}</div>
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700; font-size:0.86rem; word-break:break-word;">${escapeHtml(f.name)}</div>
+              <div style="font-size:0.72rem; color:var(--text-muted); word-break:break-word;">
+                ${leaderName ? '首領：' + escapeHtml(leaderName) + ' • ' : ''}成員 ${members.length} 人
+              </div>
             </div>
-          </div>
-        `;
-        wrap.appendChild(card);
-      });
+          `;
+          wrap.appendChild(card);
+        });
+      }
     }
 
     // --- 角色卡庫 ---
@@ -9292,18 +9435,7 @@ function createNoise2D(seed = 12345) {
         const y = gy * TILE_SIZE;
         gridLines += `<line x1="${bounds.minX}" y1="${y}" x2="${bounds.minX + bounds.w}" y2="${y}" stroke="${pal.gridStroke}" stroke-width="1" />`;
       }
-      html += `<g>${gridLines}</g>`;
-
-      if (showGrid) {
-        html += `
-          <g fill="none" stroke="${pal.gridStroke}" stroke-width="2" stroke-dasharray="10 10">
-            <circle cx="1400" cy="900" r="360" />
-            <circle cx="1400" cy="900" r="720" />
-            <line x1="-2000" y1="900" x2="5000" y2="900" />
-            <line x1="1400" y1="-2000" x2="1400" y2="4000" />
-          </g>
-        `;
-      }
+      html += `<g>${gridLines}</g>`;      
 
       svg.innerHTML = html;
 
@@ -9314,16 +9446,96 @@ function createNoise2D(seed = 12345) {
       }
     }
 
+    function syncPinModeButtonUI() {
+      const cb = document.getElementById('toggle-pin-mode');
+      const btn = document.getElementById('btn-pin-mode-toggle');
+      if (!cb || !btn) return;
+      const active = Boolean(cb.checked);
+      btn.classList.toggle('active-tool', active);
+      btn.style.background = active ? 'var(--accent)' : 'var(--bg-card)';
+      btn.style.color = active ? '#fff' : 'var(--text-main)';
+      btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+    }
+
+    function setPinMode(active) {
+      const cb = document.getElementById('toggle-pin-mode');
+      if (!cb) return;
+      const next = Boolean(active);
+      if (next) {
+        if (typeof isMapSelectMode !== 'undefined') isMapSelectMode = false;
+        if (typeof isBoxSelectingMap !== 'undefined') isBoxSelectingMap = false;
+        const selectBtn = document.getElementById('btn-map-select-tool');
+        if (selectBtn) selectBtn.classList.remove('active-tool', 'active');
+        if (typeof removeElementsSafely === 'function') {
+          removeElementsSafely('.map-selection-marquee', document.body);
+        }
+        if (typeof setTextLabelMode === 'function') setTextLabelMode(false);
+        const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+        if (s && s.map && s.map.paintBrushEnabled) {
+          s.map.paintBrushEnabled = false;
+          if (typeof saveState === 'function') saveState();
+        }
+        if (typeof updatePaintBrushButton === 'function') updatePaintBrushButton();
+        const panBtn = document.getElementById('btn-paint-brush');
+        if (panBtn) panBtn.classList.remove('active-tool', 'active');
+        if (typeof updateBrushModeButtons === 'function') updateBrushModeButtons('none');
+      }
+      cb.checked = next;
+      syncPinModeButtonUI();
+    }
+
+    function bindPinModeToggleListener() {
+      const cb = document.getElementById('toggle-pin-mode');
+      if (!cb || cb.dataset.pinModeBound === '1') return;
+      cb.dataset.pinModeBound = '1';
+      cb.addEventListener('change', () => {
+        setPinMode(cb.checked);
+      });
+      syncPinModeButtonUI();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindPinModeToggleListener);
+    } else {
+      bindPinModeToggleListener();
+    }
+
     function setPanMode() {
+      isMapSelectMode = false;
+      isBoxSelectingMap = false;
+      const selectBtn = document.getElementById('btn-map-select-tool');
+      if (selectBtn) selectBtn.classList.remove('active-tool', 'active');
+      if (typeof removeElementsSafely === 'function') {
+        removeElementsSafely('.map-selection-marquee', document.body);
+      }
+      const stage = document.getElementById('map-stage');
+      if (stage) {
+        stage.style.cursor = '';
+        stage.classList.remove('panning');
+      }
+      const wrapper = document.getElementById('map-wrapper');
+      if (wrapper) wrapper.style.cursor = '';
+      setPinMode(false);
       if (typeof setTextLabelMode === 'function') setTextLabelMode(false);
-  const s = getCurrentSeries();
-  s.map.paintBrushEnabled = false;
-  saveState();
-  updatePaintBrushButton();
-  showNotice('已切換至移動模式');
-}
+      const s = getCurrentSeries();
+      s.map.paintBrushEnabled = false;
+      saveState();
+      updatePaintBrushButton();
+    }
 
 function activatePaintSubMode(mode) {
+  isMapSelectMode = false;
+  isBoxSelectingMap = false;
+  const selectBtn = document.getElementById('btn-map-select-tool');
+  if (selectBtn) selectBtn.classList.remove('active-tool', 'active');
+  if (typeof removeElementsSafely === 'function') {
+    removeElementsSafely('.map-selection-marquee', document.body);
+  }
+  const stage = document.getElementById('map-stage');
+  if (stage && stage.style.cursor === 'crosshair') {
+    stage.style.cursor = '';
+  }
+  setPinMode(false);
   if (typeof setTextLabelMode === 'function') setTextLabelMode(false);
   const s = getCurrentSeries();
   s.map.paintBrushEnabled = true;
@@ -9341,9 +9553,15 @@ function updatePaintBrushButton() {
   const panBtn = document.getElementById('btn-paint-brush');
   const stage = document.getElementById('map-stage');
   const painting = Boolean(s.map?.paintBrushEnabled);
+  const pinActive = Boolean(document.getElementById('toggle-pin-mode')?.checked);
+  const labelActive = typeof isTextLabelMode !== 'undefined' && Boolean(isTextLabelMode);
   const mode = document.getElementById('paint-terrain-type')?.value || 'paint';
+  const panActive = !painting && !isMapSelectMode && !pinActive && !labelActive;
 
-  if (panBtn) panBtn.classList.toggle('active-tool', !painting);
+  if (panBtn) {
+    panBtn.classList.toggle('active-tool', panActive);
+    if (!panActive) panBtn.classList.remove('active');
+  }
   if (stage) stage.classList.toggle('painting', painting);
   updateBrushModeButtons(painting ? mode : 'none');
   activePaintStrokeRecorded = false;
@@ -9585,8 +9803,20 @@ function redoMapPaint() {
 
     function resetMapView() {
       mapScale = 0.65;
-      mapPanX = 24;
-      mapPanY = 24;
+      const stage = document.getElementById('map-stage');
+      const wrapper = document.getElementById('map-wrapper');
+      const stageW = stage ? stage.clientWidth : window.innerWidth;
+      const stageH = stage ? stage.clientHeight : window.innerHeight;
+      const minX = wrapper ? Number(wrapper.dataset.minX || parseFloat(wrapper.style.left) || 0) : 0;
+      const minY = wrapper ? Number(wrapper.dataset.minY || parseFloat(wrapper.style.top) || 0) : 0;
+      const baseW = wrapper ? (parseFloat(wrapper.style.width) || 4000) : 4000;
+      const baseH = wrapper ? (parseFloat(wrapper.style.height) || 2800) : 2800;
+
+      const centerX = minX + baseW / 2;
+      const centerY = minY + baseH / 2;
+
+      mapPanX = stageW / 2 - centerX * mapScale;
+      mapPanY = stageH / 2 - centerY * mapScale;
       applyMapTransform();
     }
 
@@ -9617,10 +9847,349 @@ function redoMapPaint() {
       zoomMapAtPoint(factor, e.clientX, e.clientY);
     }
 
+    let isMapSelectMode = false;
+    let isBoxSelectingMap = false;
+    let mapSelectBoxStartX = 0;
+    let mapSelectBoxStartY = 0;
+    let isDraggingSelectedTiles = false;
+    let tileDragStartGX = 0;
+    let tileDragStartGY = 0;
+    let tileDragLastDeltaX = 0;
+    let tileDragLastDeltaY = 0;
+    let tileDragMoved = false;
+
+    const mapSelection = {
+      tiles: new Set(),
+      pins: new Set(),
+      labels: new Set(),
+    };
+
+    function clearMapSelection() {
+      mapSelection.tiles.clear();
+      mapSelection.pins.clear();
+      mapSelection.labels.clear();
+      updateMapSelectionVisuals();
+    }
+
+    function getConnectedTileKeys(s, startKey) {
+      const painted = s?.map?.paintedTiles || {};
+      const startEntry = painted[startKey];
+      if (!startEntry) return [startKey];
+      const targetColor = typeof startEntry === 'object' ? (startEntry.color || startEntry.key) : startEntry;
+      const visited = new Set([startKey]);
+      const queue = [startKey];
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+      while (queue.length > 0) {
+        const curKey = queue.shift();
+        const [cx, cy] = curKey.split(',').map(Number);
+        for (const [dx, dy] of dirs) {
+          const nKey = `${cx + dx},${cy + dy}`;
+          if (visited.has(nKey)) continue;
+          const nEntry = painted[nKey];
+          if (!nEntry) continue;
+          const nColor = typeof nEntry === 'object' ? (nEntry.color || nEntry.key) : nEntry;
+          if (nColor === targetColor) {
+            visited.add(nKey);
+            queue.push(nKey);
+          }
+        }
+      }
+      return Array.from(visited);
+    }
+
+    function exitSelectModeToPan() {
+      if (!isMapSelectMode) return;
+      isMapSelectMode = false;
+      const btn = document.getElementById('btn-map-select-tool');
+      if (btn) btn.classList.remove('active-tool', 'active');
+      removeElementsSafely('.map-selection-marquee', document.body);
+      const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+      if (s && s.map) s.map.paintBrushEnabled = false;
+      if (typeof setPinMode === 'function') setPinMode(false);
+      if (typeof setTextLabelMode === 'function') setTextLabelMode(false);
+      if (typeof updatePaintBrushButton === 'function') updatePaintBrushButton();
+      const stage = document.getElementById('map-stage');
+      if (stage) {
+        stage.style.cursor = '';
+        stage.classList.remove('panning');
+      }
+      const wrapper = document.getElementById('map-wrapper');
+      if (wrapper) wrapper.style.cursor = '';
+    }
+
+    function toggleTileSelection(key, additive = true) {
+      const s = getCurrentSeries();
+      const cluster = getConnectedTileKeys(s, key);
+      if (!additive) {
+        mapSelection.tiles.clear();
+        mapSelection.pins.clear();
+        mapSelection.labels.clear();
+      }
+      const allSelected = cluster.every(k => mapSelection.tiles.has(k));
+      if (allSelected && additive) {
+        cluster.forEach(k => mapSelection.tiles.delete(k));
+      } else {
+        cluster.forEach(k => mapSelection.tiles.add(k));
+      }
+      updateMapSelectionVisuals();
+      exitSelectModeToPan();
+    }
+
+    function togglePinSelection(pinId, additive = true) {
+      if (!additive) {
+        mapSelection.tiles.clear();
+        mapSelection.pins.clear();
+        mapSelection.labels.clear();
+      }
+      if (mapSelection.pins.has(pinId) && additive) {
+        mapSelection.pins.delete(pinId);
+      } else {
+        mapSelection.pins.add(pinId);
+      }
+      updateMapSelectionVisuals();
+      exitSelectModeToPan();
+    }
+
+    function toggleLabelSelection(labelId, additive = true) {
+      if (!additive) {
+        mapSelection.tiles.clear();
+        mapSelection.pins.clear();
+        mapSelection.labels.clear();
+      }
+      if (mapSelection.labels.has(labelId) && additive) {
+        mapSelection.labels.delete(labelId);
+      } else {
+        mapSelection.labels.add(labelId);
+      }
+      updateMapSelectionVisuals();
+      exitSelectModeToPan();
+    }
+
+    function setMapSelectMode(active) {
+      isMapSelectMode = Boolean(active);
+      const btn = document.getElementById('btn-map-select-tool');
+      if (btn) btn.classList.toggle('active-tool', isMapSelectMode);
+      const stage = document.getElementById('map-stage');
+      if (stage) stage.style.cursor = isMapSelectMode ? 'crosshair' : '';
+      if (isMapSelectMode) {
+        isPanningMap = false;
+        isBoxSelectingMap = false;
+        if (stage) stage.classList.remove('panning');
+        const panBtn = document.getElementById('btn-paint-brush');
+        if (panBtn) panBtn.classList.remove('active-tool', 'active');
+        if (typeof setPinMode === 'function') setPinMode(false);
+        if (typeof setTextLabelMode === 'function') setTextLabelMode(false);
+        const s = typeof getCurrentSeries === 'function' ? getCurrentSeries() : null;
+        if (s && s.map) {
+          const hadBrush = Boolean(s.map.paintBrushEnabled);
+          s.map.paintBrushEnabled = false;
+          if (hadBrush && typeof saveState === 'function') saveState();
+        }
+        if (typeof updatePaintBrushButton === 'function') updatePaintBrushButton();
+      } else {
+        removeElementsSafely('.map-selection-marquee', document.body);
+      }
+    }
+
+    function toggleMapSelectMode() {
+      setMapSelectMode(!isMapSelectMode);
+    }
+
+    function updateMapSelectionVisuals() {
+      const s = getCurrentSeries();
+      const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
+      const wrapper = document.getElementById('map-wrapper');
+      const minX = Number(wrapper?.dataset.minX || 0);
+      const minY = Number(wrapper?.dataset.minY || 0);
+
+      const baseSvg = document.getElementById('base-world-svg');
+      if (baseSvg) {
+        baseSvg.querySelectorAll('.map-selected-tile-overlay').forEach(el => el.remove());
+        if (mapSelection.tiles.size > 0) {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('class', 'map-selected-tile-overlay');
+          g.setAttribute('pointer-events', 'none');
+          mapSelection.tiles.forEach(key => {
+            if (!(s?.map?.paintedTiles && s.map.paintedTiles[key])) return;
+            const [gx, gy] = key.split(',').map(Number);
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', gx * tileSize);
+            rect.setAttribute('y', gy * tileSize);
+            rect.setAttribute('width', tileSize);
+            rect.setAttribute('height', tileSize);
+            rect.setAttribute('fill', 'rgba(59, 130, 246, 0.22)');
+            rect.setAttribute('stroke', '#2563eb');
+            rect.setAttribute('stroke-width', '2');
+            rect.setAttribute('stroke-dasharray', '4 2');
+            g.appendChild(rect);
+          });
+          baseSvg.appendChild(g);
+        }
+      }
+
+      document.querySelectorAll('.map-pin').forEach(el => {
+        const pid = el.dataset.pinId || '';
+        el.classList.toggle('map-selected', Boolean(pid && mapSelection.pins.has(pid)));
+      });
+
+      document.querySelectorAll('.map-text-label').forEach(el => {
+        const lid = el.dataset.labelId || '';
+        el.classList.toggle('map-selected', Boolean(lid && mapSelection.labels.has(lid)));
+      });
+
+      void minX;
+      void minY;
+    }
+
+    function applySelectionMarquee(x1, y1, x2, y2, additive = false) {
+      const s = getCurrentSeries();
+      if (!s || !s.map) return;
+      const left = Math.min(x1, x2);
+      const right = Math.max(x1, x2);
+      const top = Math.min(y1, y2);
+      const bottom = Math.max(y1, y2);
+
+      if (!additive) {
+        mapSelection.tiles.clear();
+        mapSelection.pins.clear();
+        mapSelection.labels.clear();
+      }
+
+      const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
+      const wrapper = document.getElementById('map-wrapper');
+      const wRect = wrapper?.getBoundingClientRect();
+      if (wRect) {
+        const minX = Number(wrapper.dataset.minX || 0);
+        const minY = Number(wrapper.dataset.minY || 0);
+        Object.keys(s.map.paintedTiles || {}).forEach(key => {
+          const [gx, gy] = key.split(',').map(Number);
+          const cx = wRect.left + ((gx + 0.5) * tileSize - minX) * mapScale;
+          const cy = wRect.top + ((gy + 0.5) * tileSize - minY) * mapScale;
+          if (cx >= left && cx <= right && cy >= top && cy <= bottom) {
+            mapSelection.tiles.add(key);
+          }
+        });
+      }
+
+      document.querySelectorAll('.map-pin').forEach(el => {
+        const pid = el.dataset.pinId;
+        if (!pid) return;
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        if (cx >= left && cx <= right && cy >= top && cy <= bottom) {
+          mapSelection.pins.add(pid);
+        }
+      });
+
+      document.querySelectorAll('.map-text-label').forEach(el => {
+        const lid = el.dataset.labelId;
+        if (!lid) return;
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        if (cx >= left && cx <= right && cy >= top && cy <= bottom) {
+          mapSelection.labels.add(lid);
+        }
+      });
+
+      updateMapSelectionVisuals();
+    }
+
+    function moveSelectedMapGroupByGrid(stepX, stepY, skipPinId = '') {
+      const s = getCurrentSeries();
+      if (!s || !s.map) return;
+      if (!stepX && !stepY) return;
+
+      if (mapSelection.tiles.size > 0 && s.map.paintedTiles) {
+        const entries = Array.from(mapSelection.tiles)
+          .filter(k => Object.prototype.hasOwnProperty.call(s.map.paintedTiles, k))
+          .map(k => ({ oldKey: k, val: s.map.paintedTiles[k] }));
+        const nextSelection = new Set();
+        entries.forEach(({ oldKey }) => {
+          delete s.map.paintedTiles[oldKey];
+        });
+        entries.forEach(({ oldKey, val }) => {
+          const [gx, gy] = oldKey.split(',').map(Number);
+          const newKey = `${gx + stepX},${gy + stepY}`;
+          s.map.paintedTiles[newKey] = val;
+          nextSelection.add(newKey);
+        });
+        mapSelection.tiles = nextSelection;
+      }
+
+      if (mapSelection.pins.size > 0 && Array.isArray(s.map.pins)) {
+        s.map.pins.forEach(p => {
+          if (mapSelection.pins.has(p.id) && p.id !== skipPinId) {
+            p.x = Number(p.x || 0) + stepX;
+            p.y = Number(p.y || 0) + stepY;
+          }
+        });
+      }
+
+      if (mapSelection.labels.size > 0 && Array.isArray(s.map.textLabels)) {
+        s.map.textLabels.forEach(lbl => {
+          if (mapSelection.labels.has(lbl.id)) {
+            lbl.x = Number(lbl.x || 0) + stepX;
+            lbl.y = Number(lbl.y || 0) + stepY;
+          }
+        });
+      }
+    }
+
+    function deleteSelectedMapItems() {
+      const s = getCurrentSeries();
+      if (!s || !s.map) return;
+      const hasTiles = mapSelection.tiles.size > 0;
+      const hasPins = mapSelection.pins.size > 0;
+      const hasLabels = mapSelection.labels.size > 0;
+      if (!hasTiles && !hasPins && !hasLabels) return;
+
+      if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
+
+      if (hasTiles && s.map.paintedTiles) {
+        mapSelection.tiles.forEach(k => delete s.map.paintedTiles[k]);
+      }
+      if (hasPins && Array.isArray(s.map.pins)) {
+        s.map.pins = s.map.pins.filter(p => !mapSelection.pins.has(p.id));
+      }
+      if (hasLabels && Array.isArray(s.map.textLabels)) {
+        s.map.textLabels = s.map.textLabels.filter(l => !mapSelection.labels.has(l.id));
+      }
+
+      clearMapSelection();
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderMap === 'function') renderMap();
+      if (typeof renderMapPins === 'function') renderMapPins();
+      if (typeof renderMapTextLabels === 'function') renderMapTextLabels();
+      showNotice('已刪除已選取嘅地圖項目');
+    }
+
     function onMapStageMouseDown(e) {
       if (e.target.closest('.map-pin') || e.target.closest('.map-text-label')) return;
       const s = getCurrentSeries();
       if (typeof isTextLabelMode !== 'undefined' && isTextLabelMode) return;
+
+      const pt = clientToWorldCoord(e.clientX, e.clientY);
+      const clickedKey = `${pt.x},${pt.y}`;
+      const hasPaintedAtPt = Boolean(s?.map?.paintedTiles && s.map.paintedTiles[clickedKey]);
+
+      if (e.button === 0 && hasPaintedAtPt && mapSelection.tiles.has(clickedKey) && !e.shiftKey && !e.altKey) {
+        if (s.map?.paintBrushEnabled) {
+          s.map.paintBrushEnabled = false;
+          updatePaintBrushButton();
+        }
+        isDraggingSelectedTiles = true;
+        tileDragStartGX = pt.x;
+        tileDragStartGY = pt.y;
+        tileDragLastDeltaX = 0;
+        tileDragLastDeltaY = 0;
+        tileDragMoved = false;
+        document.getElementById('map-stage')?.classList.add('panning');
+        return;
+      }
+
       if (s.map?.paintBrushEnabled && !s.map?.imageUrl && e.button === 0 && !e.shiftKey) {
         isPaintingTiles = true;
         lastPaintedKey = '';
@@ -9628,6 +10197,27 @@ function redoMapPaint() {
         if (paintTileAtClientPos(e.clientX, e.clientY)) paintStrokeMoved = true;
         return;
       }
+
+      if (e.button === 0 && (isMapSelectMode || e.altKey)) {
+        isBoxSelectingMap = true;
+        mapSelectBoxStartX = e.clientX;
+        mapSelectBoxStartY = e.clientY;
+        removeElementsSafely('.map-selection-marquee', document.body);
+        const box = document.createElement('div');
+        box.className = 'map-selection-marquee';
+        box.style.position = 'fixed';
+        box.style.left = e.clientX + 'px';
+        box.style.top = e.clientY + 'px';
+        box.style.width = '0px';
+        box.style.height = '0px';
+        box.style.border = '1.5px dashed #2563eb';
+        box.style.background = 'rgba(37, 99, 235, 0.12)';
+        box.style.pointerEvents = 'none';
+        box.style.zIndex = '9999';
+        document.body.appendChild(box);
+        return;
+      }
+
       isPanningMap = true;
       mapPanStartMouseX = e.clientX;
       mapPanStartMouseY = e.clientY;
@@ -9722,6 +10312,40 @@ function redoMapPaint() {
         return;
       }
 
+      if (isDraggingSelectedTiles) {
+        const pt = clientToWorldCoord(e.clientX, e.clientY);
+        const dx = pt.x - tileDragStartGX;
+        const dy = pt.y - tileDragStartGY;
+        const stepX = dx - tileDragLastDeltaX;
+        const stepY = dy - tileDragLastDeltaY;
+        if (stepX !== 0 || stepY !== 0) {
+          if (!tileDragMoved && typeof pushMapUndoSnapshot === 'function') {
+            pushMapUndoSnapshot();
+          }
+          tileDragMoved = true;
+          moveSelectedMapGroupByGrid(stepX, stepY);
+          tileDragLastDeltaX = dx;
+          tileDragLastDeltaY = dy;
+          renderMap();
+        }
+        return;
+      }
+
+      if (isBoxSelectingMap) {
+        const box = document.querySelector('.map-selection-marquee');
+        if (box) {
+          const left = Math.min(mapSelectBoxStartX, e.clientX);
+          const top = Math.min(mapSelectBoxStartY, e.clientY);
+          const w = Math.abs(e.clientX - mapSelectBoxStartX);
+          const h = Math.abs(e.clientY - mapSelectBoxStartY);
+          box.style.left = left + 'px';
+          box.style.top = top + 'px';
+          box.style.width = w + 'px';
+          box.style.height = h + 'px';
+        }
+        return;
+      }
+
       if (isPaintingTiles) {
         if (paintTileAtClientPos(e.clientX, e.clientY)) paintStrokeMoved = true;
       }
@@ -9772,10 +10396,33 @@ function redoMapPaint() {
         const totalDy = (e.clientY - pinDragStartY) / mapScale;
         pinDragTotalDist = Math.hypot(e.clientX - pinDragStartX, e.clientY - pinDragStartY);
         if (pinDragTotalDist > 4) {
+          if (!pinDragMoved && typeof pushMapUndoSnapshot === 'function') {
+            pushMapUndoSnapshot();
+          }
           pinDragMoved = true;
-          draggedPin.x = pinDragOriginGX + totalDx / tileSize;
-          draggedPin.y = pinDragOriginGY + totalDy / tileSize;
-          renderMapPins();
+          const deltaGX = totalDx / tileSize;
+          const deltaGY = totalDy / tileSize;
+          const s = getCurrentSeries();
+          const isMultiSelected = mapSelection.pins.has(draggedPin.id) &&
+            (mapSelection.pins.size > 1 || mapSelection.tiles.size > 0 || mapSelection.labels.size > 0);
+
+          if (isMultiSelected) {
+            const curGX = Math.round(Number(draggedPin.x || 0));
+            const curGY = Math.round(Number(draggedPin.y || 0));
+            const targetGX = Math.round(pinDragOriginGX + deltaGX);
+            const targetGY = Math.round(pinDragOriginGY + deltaGY);
+            const stepX = targetGX - curGX;
+            const stepY = targetGY - curGY;
+            if (stepX !== 0 || stepY !== 0) {
+              moveSelectedMapGroupByGrid(stepX, stepY, draggedPin.id);
+            }
+            draggedPin.x = pinDragOriginGX + deltaGX;
+            draggedPin.y = pinDragOriginGY + deltaGY;
+          } else {
+            draggedPin.x = pinDragOriginGX + deltaGX;
+            draggedPin.y = pinDragOriginGY + deltaGY;
+          }
+          renderMap();
         }
       }
     });
@@ -9860,12 +10507,53 @@ function redoMapPaint() {
         saveState();
         renderFactionRelationGraph();
       }
+      if (isDraggingSelectedTiles) {
+        const didMove = tileDragMoved;
+        isDraggingSelectedTiles = false;
+        tileDragMoved = false;
+        tileDragLastDeltaX = 0;
+        tileDragLastDeltaY = 0;
+        document.getElementById('map-stage')?.classList.remove('panning');
+        if (didMove) {
+          paintStrokeMoved = true;
+          saveState();
+          renderMap();
+          setTimeout(() => { paintStrokeMoved = false; }, 50);
+        }
+      }
+
+      if (isBoxSelectingMap) {
+        const box = document.querySelector('.map-selection-marquee');
+        const x1 = mapSelectBoxStartX;
+        const y1 = mapSelectBoxStartY;
+        const x2 = window.event ? window.event.clientX : x1;
+        const y2 = window.event ? window.event.clientY : y1;
+        removeElementsSafely('.map-selection-marquee', document.body);
+        isBoxSelectingMap = false;
+        if (box || Math.hypot(x2 - x1, y2 - y1) > 4) {
+          applySelectionMarquee(x1, y1, x2, y2, Boolean(window.event && window.event.shiftKey));
+        }
+      }
+
       if (draggedPin) {
-        const tileSize = typeof TILE_SIZE === 'number' ? TILE_SIZE : 40;
         const wasMoved = pinDragMoved;
+        const s = getCurrentSeries();
         if (wasMoved) {
           draggedPin.x = Math.round(draggedPin.x);
           draggedPin.y = Math.round(draggedPin.y);
+          (s?.map?.pins || []).forEach(p => {
+            if (typeof p._dragOrigX === 'number') {
+              p.x = Math.round(p.x);
+              p.y = Math.round(p.y);
+              delete p._dragOrigX;
+              delete p._dragOrigY;
+            }
+          });
+        } else {
+          (s?.map?.pins || []).forEach(p => {
+            delete p._dragOrigX;
+            delete p._dragOrigY;
+          });
         }
         draggedPin = null;
         if (wasMoved) {
@@ -9979,7 +10667,8 @@ function renderFactionEmblemHtml(faction, fallbackIcon) {
         const py = (pin.y || 0) * tileSize;
 
         const el = document.createElement('div');
-        el.className = 'map-pin' + (isLocked ? ' locked' : '');
+        el.className = 'map-pin' + (isLocked ? ' locked' : '') + (mapSelection.pins.has(pin.id) ? ' map-selected' : '');
+        el.dataset.pinId = pin.id;
         el.style.left = (px - minX) + 'px';
         el.style.top = (py - minY) + 'px';
 
@@ -9996,6 +10685,13 @@ function renderFactionEmblemHtml(faction, fallbackIcon) {
 
         el.onmousedown = (e) => {
           e.stopPropagation();
+          if (e.shiftKey || isMapSelectMode) {
+            togglePinSelection(pin.id, e.shiftKey);
+            return;
+          }
+          if (!mapSelection.pins.has(pin.id)) {
+            togglePinSelection(pin.id, false);
+          }
           if (isLocked) return;
           if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
           draggedPin = pin;
@@ -10009,7 +10705,7 @@ function renderFactionEmblemHtml(faction, fallbackIcon) {
 
         el.onclick = (e) => {
           e.stopPropagation();
-          if (!pinDragMoved) {
+          if (!pinDragMoved && !e.shiftKey && !isMapSelectMode) {
             openInlinePinEditorForEdit(pin);
           }
         };
@@ -10110,15 +10806,13 @@ function renderHallownestParchmentLayer(
       const baseSvg = document.getElementById('base-world-svg');
       const styleSel = document.getElementById('map-style-select');
       const noteToggle = document.getElementById('toggle-pin-notes');
-      const artToggle = document.getElementById('toggle-base-art');
 
       const mapStyle = s.map.style || 'shan-hai-map';
       const terrainSeed = s.map.terrainSeed || 202612;
-      const showGrid = s.map.showBaseArt !== false;
+      const showGrid = false;
 
       styleSel.value = mapStyle;
       noteToggle.checked = s.map.showNotes !== false;
-      artToggle.checked = showGrid;
 
       if (s.map.imageUrl) {
         img.src = s.map.imageUrl;
@@ -10133,9 +10827,31 @@ function renderHallownestParchmentLayer(
 
         renderMapPins();
         renderMapTextLabels();
+        if (typeof updateMapSelectionVisuals === 'function') updateMapSelectionVisuals();
 
-        const mapStage = document.getElementById('map-stage') || document.getElementById('map-wrapper');
-        if (mapStage && mapStage.dataset.contextmenuBound !== '1') {
+        const stageEl = document.getElementById('map-stage');
+      if (stageEl && stageEl.dataset.autoCenterBound !== '1') {
+        stageEl.dataset.autoCenterBound = '1';
+        if (typeof ResizeObserver === 'function') {
+          const ro = new ResizeObserver(() => {
+            if (stageEl.clientWidth > 0 && stageEl.clientHeight > 0 && wrapper.dataset.centeredOnce !== '1') {
+              wrapper.dataset.centeredOnce = '1';
+              resetMapView();
+            }
+          });
+          ro.observe(stageEl);
+        }
+      }
+
+      if (stageEl && stageEl.clientWidth > 0 && stageEl.clientHeight > 0 && wrapper.dataset.centeredOnce !== '1') {
+        wrapper.dataset.centeredOnce = '1';
+        requestAnimationFrame(() => {
+          resetMapView();
+        });
+      }
+
+      const mapStage = document.getElementById('map-stage') || document.getElementById('map-wrapper');
+      if (mapStage && mapStage.dataset.contextmenuBound !== '1') {
           mapStage.dataset.contextmenuBound = '1';
           mapStage.addEventListener('contextmenu', (e) => {
             e.preventDefault();
@@ -10326,6 +11042,7 @@ function setTextLabelMode(active) {
   const wrapper = document.getElementById('map-wrapper');
 
   if (isTextLabelMode) {
+    setPinMode(false);
     if (stage) {
       stage.classList.remove('panning');
       stage.style.cursor = 'text';
@@ -10530,9 +11247,12 @@ function renderMapTextLabels() {
     const baseSize = typeof lbl.fontSize === 'number' && lbl.fontSize >= 10 ? lbl.fontSize : 34;
 
     const el = document.createElement('div');
-    el.className = 'map-text-label';
+    const labelId = lbl.id || `lbl_${lbl.x}_${lbl.y}`;
+    lbl.id = labelId;
+    el.className = 'map-text-label' + (mapSelection.labels.has(labelId) ? ' map-selected' : '');
+    el.dataset.labelId = labelId;
     el.textContent = lbl.text;
-    el.title = '拖曳移動｜雙擊改字｜拖右下角拉大拉細';
+    el.title = '拖曳移動｜雙擊改字｜拖右下角拉大拉細｜Shift 多選';
     el.style.left = (pos.left + tileSize) + 'px';
     el.style.top = pos.top + 'px';
     el.style.fontSize = baseSize + 'px';
@@ -10592,14 +11312,113 @@ function renderMapTextLabels() {
       const startTop = parseFloat(el.style.top) || 0;
       const scale = getMapScaleFactor() || 1;
 
+      if (e.shiftKey || isMapSelectMode) {
+        toggleLabelSelection(labelId, e.shiftKey);
+        return;
+      }
+      if (!mapSelection.labels.has(labelId)) {
+        toggleLabelSelection(labelId, false);
+      }
+
+      const siblingItems = [];
+      if (mapSelection.labels.size > 1 && Array.isArray(s?.map?.textLabels)) {
+        s.map.textLabels.forEach(other => {
+          if (other !== lbl && mapSelection.labels.has(other.id)) {
+            const otherEl = container.querySelector(`.map-text-label[data-label-id="${other.id}"]`);
+            siblingItems.push({
+              lbl: other,
+              el: otherEl,
+              startLeft: otherEl ? (parseFloat(otherEl.style.left) || 0) : 0,
+              startTop: otherEl ? (parseFloat(otherEl.style.top) || 0) : 0,
+            });
+          }
+        });
+      }
+
+      const siblingPins = [];
+      if ((mapSelection.tiles.size > 0 || mapSelection.pins.size > 0) && Array.isArray(s?.map?.pins)) {
+        s.map.pins.forEach(pin => {
+          if (mapSelection.pins.has(pin.id)) {
+            siblingPins.push({
+              pin,
+              origX: Number(pin.x || 0),
+              origY: Number(pin.y || 0),
+            });
+          }
+        });
+      }
+
+      const origTilesSnapshot = mapSelection.tiles.size > 0
+        ? clonePaintedTiles(s?.map?.paintedTiles || {})
+        : null;
+      const origSelectedTileKeys = Array.from(mapSelection.tiles);
+      let labelUndoSaved = false;
+      let lastGridDeltaX = 0;
+      let lastGridDeltaY = 0;
+
       function onMove(ev) {
         const dx = ev.clientX - startClientX;
         const dy = ev.clientY - startClientY;
         if (Math.hypot(dx, dy) > 2) moved = true;
         if (!moved) return;
 
+        if (!labelUndoSaved && typeof pushMapUndoSnapshot === 'function') {
+          pushMapUndoSnapshot();
+          labelUndoSaved = true;
+        }
+
         el.style.left = (startLeft + dx / scale) + 'px';
         el.style.top = (startTop + dy / scale) + 'px';
+        siblingItems.forEach(item => {
+          if (item.el) {
+            item.el.style.left = (item.startLeft + dx / scale) + 'px';
+            item.el.style.top = (item.startTop + dy / scale) + 'px';
+          }
+        });
+
+        const tileSize = typeof TILE_SIZE === 'number' && TILE_SIZE > 0 ? TILE_SIZE : 40;
+        const gridDeltaX = Math.round((dx / scale) / tileSize);
+        const gridDeltaY = Math.round((dy / scale) / tileSize);
+
+        if (siblingPins.length > 0) {
+          siblingPins.forEach(item => {
+            item.pin.x = item.origX + (dx / scale) / tileSize;
+            item.pin.y = item.origY + (dy / scale) / tileSize;
+          });
+          if (typeof renderMapPins === 'function') renderMapPins();
+        }
+
+        if (origTilesSnapshot && (gridDeltaX !== lastGridDeltaX || gridDeltaY !== lastGridDeltaY) && s?.map) {
+          lastGridDeltaX = gridDeltaX;
+          lastGridDeltaY = gridDeltaY;
+          const nextPainted = clonePaintedTiles(origTilesSnapshot);
+          const nextSel = new Set();
+          origSelectedTileKeys.forEach(k => delete nextPainted[k]);
+          origSelectedTileKeys.forEach(k => {
+            if (!Object.prototype.hasOwnProperty.call(origTilesSnapshot, k)) return;
+            const [gx, gy] = k.split(',').map(Number);
+            const nk = `${gx + gridDeltaX},${gy + gridDeltaY}`;
+            nextPainted[nk] = origTilesSnapshot[k];
+            nextSel.add(nk);
+          });
+          s.map.paintedTiles = nextPainted;
+          mapSelection.tiles = nextSel;
+          if (typeof renderMap === 'function') {
+            const baseSvg = document.getElementById('base-world-svg');
+            if (baseSvg && !s.map.imageUrl) {
+              renderProceduralTerrainSvg(
+                s.map.style || 'shan-hai-map',
+                s.map.terrainSeed || 202612,
+                s.map.terrainOptions,
+                s.map.paintedTiles,
+                false,
+                getMapBounds(s),
+                s.map.customBrushColorByKey
+              );
+              updateMapSelectionVisuals();
+            }
+          }
+        }
       }
 
       function onUp(ev) {
@@ -10609,27 +11428,40 @@ function renderMapTextLabels() {
         if (!moved) return;
 
         const tileSize = typeof TILE_SIZE === 'number' && TILE_SIZE > 0 ? TILE_SIZE : 40;
-        const rawLeft = (parseFloat(el.style.left) || 0) - tileSize;
-        const rawTop = parseFloat(el.style.top) || 0;
-
         const originPos = worldToWrapperPx(0, 0);
         const unitXPos = worldToWrapperPx(1, 0);
         const unitYPos = worldToWrapperPx(0, 1);
-
         const stepX = (unitXPos.left - originPos.left) || tileSize;
         const stepY = (unitYPos.top - originPos.top) || tileSize;
 
+        const rawLeft = (parseFloat(el.style.left) || 0) - tileSize;
+        const rawTop = parseFloat(el.style.top) || 0;
         const nextX = (rawLeft - originPos.left) / stepX;
         const nextY = (rawTop - originPos.top) / stepY;
-
         if (Number.isFinite(nextX) && Number.isFinite(nextY)) {
-          pushMapUndoSnapshot();
           lbl.x = nextX;
           lbl.y = nextY;
         }
 
+        siblingItems.forEach(item => {
+          if (!item.el) return;
+          const oLeft = (parseFloat(item.el.style.left) || 0) - tileSize;
+          const oTop = parseFloat(item.el.style.top) || 0;
+          const ox = (oLeft - originPos.left) / stepX;
+          const oy = (oTop - originPos.top) / stepY;
+          if (Number.isFinite(ox) && Number.isFinite(oy)) {
+            item.lbl.x = ox;
+            item.lbl.y = oy;
+          }
+        });
+
+        siblingPins.forEach(item => {
+          item.pin.x = Math.round(item.pin.x);
+          item.pin.y = Math.round(item.pin.y);
+        });
+
         if (typeof saveState === 'function') saveState();
-        if (typeof renderMapTextLabels === 'function') renderMapTextLabels();
+        if (typeof renderMap === 'function') renderMap();
       }
 
       window.addEventListener('mousemove', onMove, true);
