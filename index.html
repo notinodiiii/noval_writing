@@ -659,6 +659,11 @@
       border-color: var(--accent);
       color: #fff;
     }
+    .stance-tab-btn[data-stance="lead"].active {
+      background: #7c3aed;
+      border-color: #7c3aed;
+      color: #fff;
+    }
     .stance-tab-btn[data-stance="ally"].active {
       background: #059669;
       border-color: #059669;
@@ -950,6 +955,13 @@
       padding: 1px 7px;
       border-radius: 999px;
       font-weight: 700;
+    }
+    .stance-badge.lead {
+      background: rgba(124, 58, 237, 0.16);
+      color: #7c3aed;
+    }
+    body.dark-mode .stance-badge.lead {
+      color: #a78bfa;
     }
     .stance-badge.ally {
       background: rgba(5, 150, 105, 0.15);
@@ -2761,12 +2773,13 @@
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-stance">立場／分類：</label>
+                      <label class="char-aligned-label" for="char-stance">立場：</label>
                       <div class="char-aligned-control">
-                        <select id="char-stance" style="flex:1;">
-                          <option value="ally">🤝 同伴／友方</option>
-                          <option value="enemy">⚔️ 敵人／反派</option>
-                          <option value="neutral">⚖️ 中立／其他</option>
+                        <select id="char-stance" style="flex:1;">                          
+                          <option value="lead">👑 主角</option>
+                          <option value="ally">🤝 同伴</option>
+                          <option value="enemy">⚔️ 敵人</option>
+                          <option value="neutral">⚖️ 中立</option>
                         </select>
                       </div>
                     </div>
@@ -2816,9 +2829,10 @@
               <div id="char-browse-area" style="display:flex; flex-direction:column; gap:14px;">
                 <div class="stance-tabs-bar" id="char-stance-tabs">
                   <button type="button" class="stance-tab-btn active" data-stance="ALL" onclick="selectCharStanceFilter('ALL')">👥 全部角色</button>
-                  <button type="button" class="stance-tab-btn" data-stance="ally" onclick="selectCharStanceFilter('ally')">🤝 同伴／友方</button>
-                  <button type="button" class="stance-tab-btn" data-stance="enemy" onclick="selectCharStanceFilter('enemy')">⚔️ 敵人／反派</button>
-                  <button type="button" class="stance-tab-btn" data-stance="neutral" onclick="selectCharStanceFilter('neutral')">⚖️ 中立／其他</button>
+                  <button type="button" class="stance-tab-btn" data-stance="lead" onclick="selectCharStanceFilter('lead')">👑 主角</button>
+                  <button type="button" class="stance-tab-btn" data-stance="ally" onclick="selectCharStanceFilter('ally')">🤝 同伴</button>
+                  <button type="button" class="stance-tab-btn" data-stance="enemy" onclick="selectCharStanceFilter('enemy')">⚔️ 敵人</button>
+                  <button type="button" class="stance-tab-btn" data-stance="neutral" onclick="selectCharStanceFilter('neutral')">⚖️ 中立</button>
                 </div>
 
                 <div class="filter-bar">
@@ -3887,7 +3901,7 @@
           renderCharactersGrid();
           renderCharacterRightPickerList(s);
         }
-        showNotice('✂️ 已完成頭像裁剪並自動儲存！');
+        showNotice('已完成頭像裁剪並自動儲存！');
       } catch (err) {
         console.error('重設頭像框失敗：', err);
         showNotice(`重設頭像框失敗：${err.message || '請稍後再試'}`);
@@ -4310,6 +4324,7 @@
 
     function getStanceMeta(stance) {
       const map = {
+        lead: { key: 'lead', label: '👑 主角' },
         ally: { key: 'ally', label: '🤝 同伴' },
         enemy: { key: 'enemy', label: '⚔️ 敵人' },
         neutral: { key: 'neutral', label: '⚖️ 中立' }
@@ -5737,7 +5752,7 @@
         if (posXInput) posXInput.value = '50';
         if (posYInput) posYInput.value = '50';
         syncFactionBadgePreview();
-        showNotice('勢力圖徽已壓縮並上傳至雲端！可拖曳正方形調整位置並按「儲存勢力」');
+        showNotice('勢力圖徽已壓縮並上傳至雲端');
       } catch (err) {
         console.error('勢力圖徽上傳失敗：', err);
         showNotice(`圖徽上傳失敗：${err.message || '請稍後再試'}`);
@@ -7898,12 +7913,14 @@ let bookEditorImportantItems = [];
       const s = getCurrentSeries();
       const counts = {
         ALL: s.characters.length,
+        lead: s.characters.filter(c => (c.stance || 'neutral') === 'lead').length,
         ally: s.characters.filter(c => (c.stance || 'neutral') === 'ally').length,
         enemy: s.characters.filter(c => (c.stance || 'neutral') === 'enemy').length,
         neutral: s.characters.filter(c => (c.stance || 'neutral') === 'neutral').length
       };
       const labels = {
         ALL: `👥 全部 (${counts.ALL})`,
+        lead: `👑 主角 (${counts.lead})`,
         ally: `🤝 同伴 (${counts.ally})`,
         enemy: `⚔️ 敵人 (${counts.enemy})`,
         neutral: `⚖️ 中立／其他 (${counts.neutral})`
@@ -8551,7 +8568,7 @@ let bookEditorImportantItems = [];
       try {
         const croppedFile = await openAvatarCropModal(file);
         if (!croppedFile) {
-          showNotice('已取消大頭貼裁切');
+          showNotice('已取消裁切');
           return;
         }
 
@@ -8565,7 +8582,7 @@ let bookEditorImportantItems = [];
         document.getElementById('char-avatar-url').value = originalUrl;
         ensureCharHeadAvatarInput().value = croppedAvatarUrl;
         syncCharPhotoPreview();
-        showNotice('已裁切並上傳原圖與大頭貼至雲端 Storage！記得按「儲存」');
+        showNotice('已裁切並上傳原圖與頭像至雲端 Storage！記得按「儲存」');
       } catch (err) {
         console.error('角色圖片上載失敗：', err);
         showNotice(`圖片上載失敗：${err.message || '請稍後再試'}`);
@@ -9073,7 +9090,7 @@ let bookEditorImportantItems = [];
       const to = document.getElementById('rel-to').value;
       const dir = document.getElementById('rel-dir').value;
       const label = document.getElementById('rel-label').value.trim();
-      if (!from || !to || from === to) { showNotice('請選擇兩個唔同角色'); return; }
+      if (!from || !to || from === to) { showNotice('請選擇兩個不同角色'); return; }
       if (!label) { showNotice('請輸入關係名稱'); return; }
 
       const s = getCurrentSeries();
@@ -9264,7 +9281,7 @@ let bookEditorImportantItems = [];
 
     function deleteSelectedFactionRelation() {
       const relId = document.getElementById('fac-rel-delete-select')?.value;
-      if (!relId) { showNotice('請先選擇要刪除嘅勢力關係'); return; }
+      if (!relId) { showNotice('請先選擇要刪除的勢力關係'); return; }
       const s = getCurrentSeries();
       const target = (s.factionRelations || []).find(r => r.id === relId);
       s.factionRelations = (s.factionRelations || []).filter(r => r.id !== relId);
@@ -9452,7 +9469,7 @@ let bookEditorImportantItems = [];
       const to = document.getElementById('fac-rel-to')?.value;
       const dir = document.getElementById('fac-rel-dir')?.value || 'one';
       const label = (document.getElementById('fac-rel-label')?.value || '').trim();
-      if (!from || !to || from === to) { showNotice('請選擇兩個唔同勢力'); return; }
+      if (!from || !to || from === to) { showNotice('請選擇兩個不同勢力'); return; }
       if (!label) { showNotice('請輸入勢力關係名稱'); return; }
 
       const s = getCurrentSeries();
