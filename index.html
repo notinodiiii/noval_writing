@@ -3334,7 +3334,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.13";
+    const APP_VERSION = "v0.0.16";
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
@@ -3871,7 +3871,23 @@
         const uploadedHeadUrl = await uploadCompressedMedia(headFile, 'char_head', 256);
         const headInput = document.getElementById('char-head-avatar-url');
         if (headInput) headInput.value = uploadedHeadUrl;
-        showNotice('✂️ 已更新純頭像裁切框！記得按「儲存並同步至關係圖」');
+
+        const editId = (document.getElementById('edit-char-id')?.value || '').trim();
+        const s = getCurrentSeries();
+        const targetChar = editId ? (s.characters || []).find(item => item.id === editId) : null;
+        if (targetChar) {
+          targetChar.avatarUrl = uploadedHeadUrl;
+          if (!targetChar.avatar) targetChar.avatar = origUrl;
+        }
+
+        if (typeof saveCharacter === 'function') {
+          saveCharacter();
+        } else {
+          saveState();
+          renderCharactersGrid();
+          renderCharacterRightPickerList(s);
+        }
+        showNotice('✂️ 已完成頭像裁剪並自動儲存！');
       } catch (err) {
         console.error('重設頭像框失敗：', err);
         showNotice(`重設頭像框失敗：${err.message || '請稍後再試'}`);
