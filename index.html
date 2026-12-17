@@ -2358,15 +2358,22 @@
 
     .sloth-mascot-workspace {
       position: fixed;
-      right: 18px;
-      bottom: 14px;
-      width: 96px;
+      right: 22px;
+      bottom: 18px;
+      width: 165px;
       height: auto;
       opacity: 0.25;
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
       z-index: 5;
+    }
+
+    .sloth-mascot-workspace:hover {
+      opacity: 0.95;
+      transform: translateY(-3px) scale(1.03);
     }
 
     .sloth-img-day,
@@ -2374,8 +2381,62 @@
       width: 100%;
       height: auto;
       display: block;
-      pointer-events: none;
+      pointer-events: auto;
       user-select: none;
+    }
+
+    .sloth-speech-bubble {
+      position: absolute;
+      right: 6px;
+      bottom: calc(100% + 12px);
+      width: 248px;
+      max-width: calc(100vw - 36px);
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(251, 247, 238, 0.96), rgba(242, 232, 212, 0.96));
+      border: 1px solid rgba(158, 71, 59, 0.34);
+      box-shadow: 0 8px 22px rgba(41, 36, 30, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      color: #29241e;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      letter-spacing: 0.2px;
+      text-align: left;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px) scale(0.97);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 6;
+    }
+
+    .sloth-speech-bubble::after {
+      content: '';
+      position: absolute;
+      right: 54px;
+      top: 100%;
+      width: 10px;
+      height: 10px;
+      background: rgba(242, 232, 212, 0.96);
+      border-right: 1px solid rgba(158, 71, 59, 0.34);
+      border-bottom: 1px solid rgba(158, 71, 59, 0.34);
+      transform: translateY(-5px) rotate(45deg);
+    }
+
+    .sloth-speech-bubble.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    body.dark-mode .sloth-speech-bubble {
+      background: linear-gradient(180deg, rgba(38, 36, 44, 0.95), rgba(29, 27, 34, 0.95));
+      border: 1px solid rgba(184, 90, 76, 0.38);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      color: #e6e1d8;
+    }
+
+    body.dark-mode .sloth-speech-bubble::after {
+      background: rgba(29, 27, 34, 0.95);
+      border-right: 1px solid rgba(184, 90, 76, 0.38);
+      border-bottom: 1px solid rgba(184, 90, 76, 0.38);
     }
 
     .sloth-img-day {
@@ -3392,20 +3453,13 @@
                 <div class="map-blocks-layer" id="map-blocks-layer"></div>
                 <div class="map-pins-layer" id="map-pins-layer"></div>
               </div>
-            </div>
-
-            <svg id="fixed-compass-svg" width="90" height="90" viewBox="0 0 90 90" style="position:absolute; right:16px; bottom:16px; pointer-events:none; z-index:12;">
-              <g class="svg-compass" transform="translate(45,45)" stroke="rgba(25,45,70,0.85)" fill="rgba(25,45,70,0.45)">
-                <circle r="32" fill="none" stroke-width="1.5" />
-                <polygon points="0,-38 7,-7 38,0 7,7 0,38 -7,7 -38,0 -7,-7" />
-                <text x="0" y="-41" text-anchor="middle" font-size="11" font-weight="bold" stroke="none">N</text>
-              </g>
-            </svg>
+            </div>            
           </div>
         </div>
       </section>
 
-      <div class="sloth-mascot-workspace" aria-hidden="true">
+      <div class="sloth-mascot-workspace" id="sloth-mascot-workspace" title="點一下樹懶睇寫作提示" onclick="triggerWorkspaceSlothTip(event)">
+        <div class="sloth-speech-bubble" id="sloth-speech-bubble" role="status" aria-live="polite"></div>
         <img src="./sloth-day.png" alt="樹懶吉祥物（日間）" class="sloth-img-day" />
         <img src="./sloth-night.png" alt="樹懶吉祥物（夜間）" class="sloth-img-night" />
       </div>
@@ -3441,7 +3495,68 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.16";
+    const APP_VERSION = "v0.0.17";
+
+    // 工作區右下角樹懶互動彩蛋：日夜模式各自句庫與計時器
+    const WORKSPACE_SLOTH_TIPS_DAY = [
+      '慢半拍寫，反而唔易寫爛～',
+      '今日卡文？不如去整理一下勢力表！',
+      '先寫完一章，邏輯之後再執！',
+      '飲啖維他檸檬茶抖下再繼續！',
+      '零讀者都無所謂，自己寫得爽最緊要！',
+      '主角今日有冇偷懶？',
+      '試下換個角色視角開新場？'
+    ];
+
+    const WORKSPACE_SLOTH_TIPS_NIGHT = [
+      '夜深啦，記得存檔再瞓～',
+      '我都戴埋睡帽啦，你仲寫？',
+      '唔好飲茶同咖啡喇，一陣成晚瞓唔著！',
+      '今晩寫到呢度好叻叻，聽日再戰！',
+      '存咗檔、同步咗雲端未？',
+      '熬夜傷身，早少少抖啦～'
+    ];
+
+    let slothTipHideTimer = null;
+    let lastSlothTipIndexByMode = {
+      day: -1,
+      night: -1
+    };
+
+    function pickNonRepeatingSlothTip(modeKey) {
+      const bank = modeKey === 'night' ? WORKSPACE_SLOTH_TIPS_NIGHT : WORKSPACE_SLOTH_TIPS_DAY;
+      if (!Array.isArray(bank) || bank.length === 0) return '';
+      if (bank.length === 1) return bank[0];
+      let nextIdx = Math.floor(Math.random() * bank.length);
+      if (nextIdx === lastSlothTipIndexByMode[modeKey]) {
+        nextIdx = (nextIdx + 1 + Math.floor(Math.random() * (bank.length - 1))) % bank.length;
+      }
+      lastSlothTipIndexByMode[modeKey] = nextIdx;
+      return bank[nextIdx];
+    }
+
+    function triggerWorkspaceSlothTip(event) {
+      if (event) event.stopPropagation();
+      const bubble = document.getElementById('sloth-speech-bubble');
+      if (!bubble) return;
+
+      const isNight = document.body.classList.contains('dark-mode');
+      const modeKey = isNight ? 'night' : 'day';
+      const tipText = pickNonRepeatingSlothTip(modeKey);
+
+      bubble.textContent = tipText;
+      bubble.classList.add('show');
+
+      if (slothTipHideTimer) {
+        clearTimeout(slothTipHideTimer);
+        slothTipHideTimer = null;
+      }
+
+      slothTipHideTimer = setTimeout(() => {
+        bubble.classList.remove('show');
+        slothTipHideTimer = null;
+      }, 3800);
+    }
 
     function applyAppVersionBranding() {
       const fullTitle = `世界觀小說創作台 ${APP_VERSION}`;
