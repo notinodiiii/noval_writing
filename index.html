@@ -2337,6 +2337,57 @@
       border: none !important;
       outline: none !important;
     }
+
+    /* 樹懶吉祥物圖片：日夜自動切換 */
+    .sloth-mascot-gate {
+      position: fixed;
+      right: 22px;
+      bottom: 18px;
+      width: 165px;
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      z-index: 10000;
+    }
+
+    .sloth-mascot-workspace {
+      position: fixed;
+      right: 18px;
+      bottom: 14px;
+      width: 96px;
+      height: auto;
+      opacity: 0.25;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      z-index: 5;
+    }
+
+    .sloth-img-day,
+    .sloth-img-night {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .sloth-img-day {
+      mix-blend-mode: multiply;
+    }
+
+    .sloth-img-night {
+      display: none;
+    }
+
+    body.dark-mode .sloth-img-day {
+      display: none;
+    }
+
+    body.dark-mode .sloth-img-night {
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -2374,6 +2425,11 @@
           <button type="button" id="btn-gate-signup" class="icon-btn" style="width:100%; padding:10px; font-size:0.88rem; font-weight:700; background:var(--rose-soft); color:#85392F; border-color:rgba(158,71,59,0.25);" onclick="handleCloudSignUp('gate')">註冊新帳號</button>
         </div>
       </form>
+    </div>
+
+    <div class="sloth-mascot-gate" aria-hidden="true">
+      <img src="./sloth-day.png" alt="樹懶吉祥物（日間）" class="sloth-img-day" />
+      <img src="./sloth-night.png" alt="樹懶吉祥物（夜間）" class="sloth-img-night" />
     </div>
   </section>
 
@@ -3339,6 +3395,10 @@
         </div>
       </section>
 
+      <div class="sloth-mascot-workspace" aria-hidden="true">
+        <img src="./sloth-day.png" alt="樹懶吉祥物（日間）" class="sloth-img-day" />
+        <img src="./sloth-night.png" alt="樹懶吉祥物（夜間）" class="sloth-img-night" />
+      </div>
     </main>
 
     <!-- 輕量純原生 Canvas 1:1 頭像裁切彈窗 -->
