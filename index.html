@@ -2369,8 +2369,8 @@
     }
 
     .studio-header-sloth-icon {
-      width: 60px;
-      height: 60px;
+      width: 30px;
+      height: 30px;
       object-fit: contain;
       flex-shrink: 0;
       display: none;
@@ -2513,14 +2513,16 @@
   <section class="auth-gate-screen" id="auth-gate-screen">
     <div class="auth-gate-card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <span style="font-size:12.5px; font-weight:700; color:#78716A;">帳號驗證</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="./sloth-icon-day.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-day" />
+          <img src="./sloth-icon-night.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-night" />
+          <span style="font-size:11px; font-weight:600; letter-spacing:0.14em; color:#78716A; text-transform:uppercase;">SLEEPWALK SLOTH STUDIO</span>
+        </div>
         <button type="button" class="icon-btn" id="theme-toggle-gate" onclick="toggleDarkMode()">夜間模式</button>
       </div>
 
       <div>
         <div style="display:flex; align-items:center; gap:8px;">
-          <img src="./sloth-icon-day.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-day" />
-          <img src="./sloth-icon-night.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-night" />
           <h1 id="gate-app-title" style="font-size:1.55rem; font-weight:800; letter-spacing:0.4px;">世界觀小說創作台</h1>
         </div>
         <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6; margin-top:6px;">
@@ -2558,14 +2560,16 @@
   <section class="landing-screen hidden" id="landing-screen">
     <div class="landing-card">
       <div class="landing-top-bar">
-        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="./sloth-icon-day.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-day" />
+          <img src="./sloth-icon-night.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-night" />
+          <span style="font-size:11px; font-weight:600; letter-spacing:0.14em; color:#78716A; text-transform:uppercase;">SLEEPWALK SLOTH STUDIO</span>
+        </div>
         <button class="icon-btn" id="theme-toggle-landing" onclick="toggleDarkMode()">🌙 切換夜間模式</button>
       </div>
 
       <div>
         <div style="display:flex; align-items:center; gap:8px;">
-          <img src="./sloth-icon-day.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-day" />
-          <img src="./sloth-icon-night.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-night" />
           <h1 class="landing-title" id="landing-app-title">世界觀小說創作台</h1>
         </div>
         <p class="landing-sub">
@@ -2906,12 +2910,19 @@
         <div class="split-studio">
           <div class="center-main-col">
             <div class="center-inner-paper">
-              <div class="panel-header">
+              <div class="panel-header" id="char-home-header">
+                <div>
+                  <h2 style="font-size: 1.24rem;">👤 角色卡庫</h2>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">管理角色卡庫與Banner圖、拖拽Banner可更改圖片顯示位置。</p>
+                </div>
+                <button type="button" class="btn-small-accent" id="btn-home-add-char" onclick="openInlineCharEditor(null, 'characters')">＋ 新增角色</button>
+              </div>
+
+              <div class="panel-header" id="char-edit-header" style="display:none;">
                 <div>
                   <h2 style="font-size: 1.24rem;">✎ 編輯角色卡</h2>
                   <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">編輯角色卡庫與Banner圖等詳細資料</p>
                 </div>
-                <button type="button" class="btn-small-accent" id="btn-home-add-char" onclick="openInlineCharEditor(null, 'characters')">＋ 新增角色</button>
               </div>
 
               <!-- 編輯角色卡 -->
@@ -3086,8 +3097,8 @@
             <div class="center-inner-paper">
               <div class="panel-header">
                 <div>
-                  <h2 style="font-size: 1.24rem;">✎ 編輯勢力</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">編輯現有勢力圖徽、理念與成員等詳細資訊</p>
+                  <h2 id="factions-header-title" style="font-size: 1.24rem;">🏷️ 勢力檔案</h2>
+                  <p id="factions-header-subtitle" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">管理現有勢力圖徽、理念與成員。</p>
                 </div>
                 <button type="button" class="btn-small-accent" id="btn-home-add-faction" onclick="openFactionFormForCreate()">＋ 新增勢力</button>
               </div>
@@ -3558,7 +3569,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.17-1";
+    const APP_VERSION = "v0.0.18";
 
     // 工作區右下角樹懶互動彩蛋：日夜模式各自句庫與計時器
     const WORKSPACE_SLOTH_TIPS_DAY = [
@@ -6441,6 +6452,10 @@
       activeFactionEditId = null;
       const editFacIdEl = document.getElementById('edit-faction-id');
       if (editFacIdEl) editFacIdEl.value = '';
+      const headerTitleEl = document.getElementById('factions-header-title');
+      const headerSubEl = document.getElementById('factions-header-subtitle');
+      if (headerTitleEl) headerTitleEl.textContent = '🏷️ 勢力檔案';
+      if (headerSubEl) headerSubEl.textContent = '管理現有勢力圖徽、理念與成員。';
       renderFactionsPage();
     }
 
@@ -6610,8 +6625,18 @@
       const rightWrap = document.getElementById('factions-page-orgs');
       const pickerCol = document.getElementById('faction-right-picker-col');
       const pickerWrap = document.getElementById('faction-right-picker-list');
+      const headerTitleEl = document.getElementById('factions-header-title');
+      const headerSubEl = document.getElementById('factions-header-subtitle');
 
       editorBox.classList.toggle('open', isFactionEditorOpen);
+      if (headerTitleEl) {
+        headerTitleEl.textContent = isFactionEditorOpen ? '✎ 編輯勢力' : '🏷️ 勢力檔案';
+      }
+      if (headerSubEl) {
+        headerSubEl.textContent = isFactionEditorOpen
+          ? '編輯現有勢力圖徽、理念與成員等詳細資訊'
+          : '管理現有勢力圖徽、理念與成員。';
+      }
       const addFactionBtn = document.getElementById('btn-home-add-faction');
       if (addFactionBtn) addFactionBtn.style.display = isFactionEditorOpen ? 'none' : 'inline-flex';
       if (browseArea) browseArea.style.display = isFactionEditorOpen ? 'none' : 'flex';
@@ -8269,6 +8294,10 @@ let bookEditorImportantItems = [];
 
     function syncCharacterEditorLayoutState() {
       const isEditing = document.getElementById('inline-char-editor').classList.contains('open');
+      const homeHeader = document.getElementById('char-home-header');
+      const editHeader = document.getElementById('char-edit-header');
+      if (homeHeader) homeHeader.style.display = isEditing ? 'none' : 'flex';
+      if (editHeader) editHeader.style.display = isEditing ? 'flex' : 'none';
       const addCharBtn = document.getElementById('btn-home-add-char');
       if (addCharBtn) addCharBtn.style.display = isEditing ? 'none' : 'inline-flex';
       document.getElementById('char-browse-area').style.display = isEditing ? 'none' : 'flex';
@@ -9507,7 +9536,7 @@ let bookEditorImportantItems = [];
         ${metaBlock}
         ${fieldsBlock}
         <div style="background:var(--bg-card); padding:8px 10px; border-radius:6px; font-size:0.82rem; line-height:1.5; word-break:break-word;">
-          <strong>人際關係網：</strong><br>${related}
+          <strong style="color:var(--accent);">人際關係網：</strong><br><span style="color:var(--text-main);">${related}</span>
         </div>
         <button class="btn-small-accent" style="padding:7px;" onclick="openInlineCharEditor('${c.id}', 'characters')">✎ 喺角色卡庫編輯</button>
       `;
@@ -9890,10 +9919,11 @@ let bookEditorImportantItems = [];
         ${metaBlock}
         ${fieldsBlock}
         <div style="background:var(--bg-card); padding:8px 10px; border-radius:6px; font-size:0.82rem; line-height:1.5; word-break:break-word;">
-          <strong>旗下成員：</strong>${membersText}
+          <strong style="color:var(--accent);">旗下成員：</strong><br><span style="color:var(--text-main);">${membersText}</span>        
+
         </div>
         <div style="background:var(--bg-card); padding:8px 10px; border-radius:6px; font-size:0.82rem; line-height:1.5; word-break:break-word;">
-          <strong>勢力外交網：</strong><br>${related}
+          <strong style="color:var(--accent);">勢力外交網：</strong><br><span style="color:var(--text-main);">${related}</span>
         </div>
         <button class="btn-small-accent" style="padding:7px;" onclick="openFactionFormForEdit('${f.id}')">✎ 喺勢力檔案編輯</button>
       `;
