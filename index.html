@@ -2339,7 +2339,8 @@
     }
 
     /* 樹懶吉祥物圖片：日夜自動切換 */
-    .sloth-mascot-gate {
+    .sloth-mascot-gate,
+    .sloth-mascot-landing {
       position: fixed;
       right: 22px;
       bottom: 18px;
@@ -2349,6 +2350,10 @@
       user-select: none;
       -webkit-user-select: none;
       z-index: 10000;
+    }
+
+    .sloth-mascot-landing {
+      z-index: 20;
     }
 
     .sloth-mascot-workspace {
@@ -2477,6 +2482,11 @@
         <span style="font-size:12.5px; color:#78716A;">已驗證雲端帳號 • 手機與電腦變更自動同步</span>
         <button class="btn-primary-lg" onclick="enterWorkspace()">進入創作工作台</button>
       </div>
+    </div>
+
+    <div class="sloth-mascot-landing" aria-hidden="true">
+      <img src="./sloth-day.png" alt="樹懶吉祥物（日間）" class="sloth-img-day" />
+      <img src="./sloth-night.png" alt="樹懶吉祥物（夜間）" class="sloth-img-night" />
     </div>
   </section>
 
