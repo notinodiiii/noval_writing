@@ -14,15 +14,18 @@
       --bg-hover: #e3d9c3;
       --text-main: #29241e;
       --text-muted: #6b6154;
-      --accent: #7c3aed;
-      --accent-hover: #6d28d9;
-      --border: #d6cbb6;
+      --accent: #9E473B;
+      --accent-hover: #85392F;
+      --rose-soft: #F3E6E3;
+      --rose-hover: #EAD6D1;
+      --on-accent: #FAF7F2;
+      --border: rgba(60, 50, 40, 0.14);
       --danger: #dc2626;
       --success: #059669;
       --canvas-bg: #f8f3e8;
       --grid-line: rgba(120, 96, 62, 0.14);
-      --scroll-thumb: rgba(124, 58, 237, 0.35);
-      --scroll-thumb-hover: rgba(109, 40, 217, 0.65);
+      --scroll-thumb: rgba(158, 71, 59, 0.32);
+      --scroll-thumb-hover: rgba(133, 57, 47, 0.62);
     }
 
     body.dark-mode {
@@ -32,15 +35,18 @@
       --bg-hover: #2c2c35;
       --text-main: #e4e4e7;
       --text-muted: #9ca3af;
-      --accent: #8b5cf6;
-      --accent-hover: #7c3aed;
+      --accent: #b85a4c;
+      --accent-hover: #9E473B;
+      --rose-soft: rgba(158, 71, 59, 0.22);
+      --rose-hover: rgba(158, 71, 59, 0.34);
+      --on-accent: #FAF7F2;
       --border: #32323c;
       --danger: #ef4444;
       --success: #10b981;
       --canvas-bg: #14141a;
-      --grid-line: rgba(139, 92, 246, 0.12);
-      --scroll-thumb: rgba(139, 92, 246, 0.35);
-      --scroll-thumb-hover: rgba(167, 139, 250, 0.65);
+      --grid-line: rgba(184, 90, 76, 0.14);
+      --scroll-thumb: rgba(184, 90, 76, 0.35);
+      --scroll-thumb-hover: rgba(184, 90, 76, 0.65);
     }
 
     * {
@@ -81,8 +87,8 @@
       align-items: center;
       padding: 24px;
       background:
-        radial-gradient(circle at 18% 22%, rgba(124, 58, 237, 0.11), transparent 45%),
-        radial-gradient(circle at 82% 78%, rgba(180, 130, 70, 0.16), transparent 50%),
+        radial-gradient(circle at 18% 22%, rgba(158, 71, 59, 0.08), transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(180, 130, 70, 0.14), transparent 50%),
         var(--bg-main);
       overflow-y: auto;
     }
@@ -93,12 +99,12 @@
       width: 100%;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 32px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+      border-radius: 14px;
+      padding: 36px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.10);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 20px;
     }
 
     .auth-field-group {
@@ -108,23 +114,23 @@
     }
 
     .auth-field-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #78716A;
     }
 
     .auth-gate-input {
       width: 100%;
       padding: 10px 12px !important;
       font-size: 0.94rem !important;
-      border-radius: 9px !important;
+      border-radius: 6px !important;
     }
 
     .auth-gate-msg {
       font-size: 0.82rem;
       padding: 8px 12px;
-      border-radius: 8px;
-      background: rgba(124, 58, 237, 0.12);
+      border-radius: 6px;
+      background: var(--rose-soft);
       border: 1px solid var(--accent);
       color: var(--text-main);
       line-height: 1.45;
@@ -147,8 +153,8 @@
       align-items: center;
       padding: 24px;
       background:
-        radial-gradient(circle at 18% 22%, rgba(124, 58, 237, 0.08), transparent 45%),
-        radial-gradient(circle at 82% 78%, rgba(180, 130, 70, 0.14), transparent 50%),
+        radial-gradient(circle at 18% 22%, rgba(158, 71, 59, 0.06), transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(180, 130, 70, 0.12), transparent 50%),
         var(--bg-main);
       overflow-y: auto;
     }
@@ -159,39 +165,40 @@
       width: 100%;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 32px;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.08);
+      border-radius: 14px;
+      padding: 36px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.07);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 20px;
     }
 
     .landing-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .landing-title { font-size: 1.85rem; font-weight: 800; letter-spacing: 0.5px; }
-    .landing-sub { color: var(--text-muted); font-size: 0.92rem; line-height: 1.6; }
-    .landing-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }
+    .landing-sub { color: var(--text-muted); font-size: 0.92rem; line-height: 1.65; }
+    .landing-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 14px; }
 
     .stat-box {
       background: var(--bg-sidebar);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px;
+      border-radius: 10px;
+      padding: 15px;
     }
     .stat-num { font-size: 1.45rem; font-weight: 800; color: var(--accent); }
-    .stat-lbl { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .stat-lbl { font-size: 12.5px; color: #78716A; margin-top: 2px; }
 
     .landing-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 
     .btn-primary-lg {
       background: var(--accent);
-      color: #fff;
+      color: var(--on-accent);
       border: none;
-      padding: 12px 24px;
-      border-radius: 10px;
-      font-size: 1rem;
+      padding: 11px 22px;
+      border-radius: 6px;
+      font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
+      transition: background-color 0.15s;
     }
     .btn-primary-lg:hover { background: var(--accent-hover); }
     .btn-primary-lg:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -200,11 +207,11 @@
     .cloud-box {
       background: var(--bg-sidebar);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 8px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       font-size: 0.8rem;
     }
 
@@ -216,8 +223,8 @@
       border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 700;
-      background: rgba(124, 58, 237, 0.14);
-      color: var(--accent);
+      background: var(--rose-soft);
+      color: #85392F;
     }
 
     .cloud-status-pill.online {
@@ -276,37 +283,38 @@
 
     .inline-notice {
       font-size: 0.78rem;
-      padding: 6px 10px;
+      padding: 7px 10px;
       border-radius: 6px;
-      background: rgba(124, 58, 237, 0.14);
+      background: var(--rose-soft);
       border: 1px solid var(--accent);
+      color: var(--text-main);
       display: none;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .inline-notice.show { display: block; }
 
     .series-box {
       background: var(--bg-card);
-      padding: 9px 10px;
-      border-radius: 8px;
+      padding: 11px 12px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
-    .series-label { font-size: 0.75rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
-    .series-row { display: flex; gap: 5px; align-items: center; }
+    .series-label { font-size: 12.5px; color: #78716A; display: flex; justify-content: space-between; align-items: center; }
+    .series-row { display: flex; gap: 6px; align-items: center; }
 
     .inline-drawer-form {
       display: none;
       flex-direction: column;
-      gap: 6px;
-      background: var(--bg-main);
-      padding: 8px;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.55);
+      padding: 10px;
       border-radius: 6px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(60, 50, 40, 0.12);
     }
     .inline-drawer-form.open { display: flex; }
 
@@ -315,24 +323,36 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      background: rgba(220, 38, 38, 0.12);
+      background: rgba(220, 38, 38, 0.10);
       border: 1px solid var(--danger);
-      padding: 6px 8px;
+      padding: 7px 9px;
       border-radius: 6px;
       font-size: 0.76rem;
     }
     .inline-confirm-bar.open { display: flex; }
 
     select, input[type="text"], input[type="email"], input[type="password"], textarea {
-      background: var(--bg-main);
+      background: rgba(255, 255, 255, 0.55);
       color: var(--text-main);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(60, 50, 40, 0.12);
       border-radius: 6px;
-      padding: 6px 8px;
+      padding: 7px 10px;
       outline: none;
       font-size: 0.85rem;
+      transition: border-color 0.15s, background-color 0.15s;
     }
-    select:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, textarea:focus { border-color: var(--accent); }
+    body.dark-mode select,
+    body.dark-mode input[type="text"],
+    body.dark-mode input[type="email"],
+    body.dark-mode input[type="password"],
+    body.dark-mode textarea {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    select:hover, input[type="text"]:hover, input[type="email"]:hover, input[type="password"]:hover, textarea:hover,
+    select:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, textarea:focus {
+      border-color: var(--accent);
+    }
 
     .series-select { flex: 1; font-weight: 600; font-size: 0.85rem; }
 
@@ -340,22 +360,23 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 5px 8px;
+      padding: 5px 9px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 0.78rem;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
     }
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .icon-btn.active-tool { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .icon-btn.active-tool { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
     .icon-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
 
-    .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; }
+    .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; flex-shrink: 0; }
 
     .nav-btn {
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      padding: 7px 6px;
+      padding: 8px 8px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 0.8rem;
@@ -363,20 +384,21 @@
       text-align: center;
       transition: all 0.15s;
     }
-    .nav-btn:hover { color: var(--text-main); border-color: var(--accent); }
-    .nav-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .nav-btn:hover { color: var(--text-main); border-color: var(--accent); background: var(--rose-soft); }
+    .nav-btn.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
-    .sidebar-section-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--text-muted); flex-shrink: 0; }
+    .sidebar-section-header { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #78716A; flex-shrink: 0; }
 
     .btn-small-accent {
       background: var(--accent);
-      color: #fff;
+      color: var(--on-accent);
       border: none;
-      padding: 5px 9px;
-      border-radius: 5px;
+      padding: 6px 11px;
+      border-radius: 6px;
       font-size: 0.78rem;
       cursor: pointer;
       font-weight: 600;
+      transition: background-color 0.15s;
     }
     .btn-small-accent:hover { background: var(--accent-hover); }
 
@@ -384,20 +406,20 @@
       background: var(--danger);
       color: #fff;
       border: none;
-      padding: 5px 9px;
-      border-radius: 5px;
+      padding: 6px 11px;
+      border-radius: 6px;
       font-size: 0.78rem;
       cursor: pointer;
       font-weight: 600;
     }
     .btn-small-danger:hover { opacity: 0.9; }
 
-    .books-tree { display: flex; flex-direction: column; gap: 7px; }
-    .book-group { background: var(--bg-card); border-radius: 7px; border: 1px solid var(--border); overflow: hidden; }
+    .books-tree { display: flex; flex-direction: column; gap: 8px; }
+    .book-group { background: var(--bg-card); border-radius: 6px; border: 1px solid var(--border); overflow: hidden; }
 
     .book-header {
-      padding: 7px 9px;
-      background: rgba(128, 128, 128, 0.06);
+      padding: 8px 10px;
+      background: rgba(128, 128, 128, 0.05);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -407,11 +429,11 @@
       gap: 6px;
     }
 
-    .chapter-list { display: flex; flex-direction: column; padding: 3px; gap: 2px; max-height: 165px; overflow-y: auto; }
+    .chapter-list { display: flex; flex-direction: column; padding: 4px; gap: 2px; max-height: 165px; overflow-y: auto; }
 
     .list-item {
-      padding: 6px 8px;
-      border-radius: 5px;
+      padding: 7px 9px;
+      border-radius: 6px;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
@@ -419,9 +441,11 @@
       font-size: 0.82rem;
       color: var(--text-muted);
       flex-shrink: 0;
+      transition: background-color 0.15s, color 0.15s;
     }
     .list-item:hover { background: var(--bg-hover); color: var(--text-main); }
-    .list-item.active { background: rgba(124, 58, 237, 0.18); color: var(--text-main); font-weight: 700; }
+    .list-item.active { background: var(--rose-soft); color: #85392F; font-weight: 700; }
+    .list-item.active:hover { background: var(--rose-hover); }
 
     .item-title { white-space: normal; word-break: break-word; flex: 1; }
 
@@ -510,7 +534,7 @@
     .picker-item-card:hover { border-color: var(--accent); }
     .picker-item-card.selected-item {
       border-color: var(--accent);
-      background: rgba(124, 58, 237, 0.12);
+      background: var(--rose-soft);
     }
 
     /* 章節寫作編輯器 */
@@ -660,9 +684,9 @@
       color: #fff;
     }
     .stance-tab-btn[data-stance="lead"].active {
-      background: #7c3aed;
-      border-color: #7c3aed;
-      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
     }
     .stance-tab-btn[data-stance="ally"].active {
       background: #059669;
@@ -717,10 +741,10 @@
       flex-shrink: 0;
       overflow: hidden;
       position: relative;
-      background: linear-gradient(145deg, rgba(124, 58, 237, 0.08), rgba(180, 140, 80, 0.14));
+      background: linear-gradient(145deg, rgba(158, 71, 59, 0.06), rgba(180, 140, 80, 0.12));
       border-bottom: 1px solid var(--border);
-      border-top-left-radius: 10px;
-      border-top-right-radius: 10px;
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
     }
 
     .book-portrait-banner {
@@ -942,8 +966,8 @@
       font-size: 0.72rem;
       padding: 1px 8px;
       border-radius: 999px;
-      background: rgba(124, 58, 237, 0.14);
-      color: var(--accent);
+      background: var(--rose-soft);
+      color: #85392F;
       font-weight: 600;
     }
 
@@ -957,11 +981,11 @@
       font-weight: 700;
     }
     .stance-badge.lead {
-      background: rgba(124, 58, 237, 0.16);
-      color: #7c3aed;
+      background: var(--rose-soft);
+      color: #85392F;
     }
     body.dark-mode .stance-badge.lead {
-      color: #a78bfa;
+      color: #e4b4ad;
     }
     .stance-badge.ally {
       background: rgba(5, 150, 105, 0.15);
@@ -1144,9 +1168,9 @@
     }
 
     .char-aligned-label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #78716A;
       text-align: left;
       white-space: nowrap;
     }
@@ -1486,10 +1510,10 @@
     }
 
     .member-link-btn {
-      background: rgba(124, 58, 237, 0.13);
-      border: 1px solid rgba(124, 58, 237, 0.35);
-      color: var(--text-main);
-      border-radius: 999px;
+      background: var(--rose-soft);
+      border: 1px solid rgba(158, 71, 59, 0.28);
+      color: #85392F;
+      border-radius: 6px;
       padding: 2px 10px;
       font-size: 0.78rem;
       font-weight: 600;
@@ -1497,7 +1521,7 @@
     }
     .member-link-btn:hover {
       background: var(--accent);
-      color: #fff;
+      color: var(--on-accent);
       border-color: var(--accent);
     }
 
@@ -1620,9 +1644,9 @@
     }
     .book-chip-check.selected {
       border-color: var(--accent);
-      background: rgba(124, 58, 237, 0.16);
+      background: var(--rose-soft);
       font-weight: 700;
-      color: var(--accent);
+      color: #85392F;
     }
 
     .timeline-form {
@@ -1827,7 +1851,7 @@
   transform: translate(-50%, -50%) !important;
   z-index: 99999 !important;
   padding: 4px 10px !important;
-  border: 1.5px solid #8b5cf6 !important;
+  border: 1.5px solid var(--accent) !important;
   border-radius: 6px !important;
   background: rgba(255, 255, 255, 0.78) !important;
   backdrop-filter: blur(2px);
@@ -1835,7 +1859,7 @@
   font-weight: 700 !important;
   line-height: 1.25 !important;
   text-align: center !important;
-  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.22) !important;
+  box-shadow: 0 2px 8px rgba(158, 71, 59, 0.18) !important;
   outline: none !important;
   user-select: text !important;
   -webkit-user-select: text !important;
@@ -1850,7 +1874,7 @@
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: #8b5cf6;
+  background: var(--accent);
   border: 2px solid #ffffff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   cursor: nwse-resize;
@@ -2196,10 +2220,10 @@
     }
 
     .book-detail-section-label {
-      font-size: 0.82rem;
-      font-weight: 700;
+      font-size: 12.5px;
+      font-weight: 600;
       letter-spacing: 0.04em;
-      color: var(--text-muted);
+      color: #78716A;
     }
 
     .book-detail-prose {
@@ -2240,9 +2264,9 @@
     }
 
     .book-setting-chip.active {
-      background: var(--accent);
+      background: var(--rose-soft);
       border-color: var(--accent);
-      color: #fff;
+      color: #85392F;
     }
 
     .book-setting-chip-del {
@@ -2321,18 +2345,18 @@
   <section class="auth-gate-screen" id="auth-gate-screen">
     <div class="auth-gate-card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <span style="font-size:0.8rem; font-weight:800; color:var(--accent);">🔒 帳號驗證</span>
-        <button type="button" class="icon-btn" id="theme-toggle-gate" onclick="toggleDarkMode()">🌙 切換夜間模式</button>
+        <span style="font-size:12.5px; font-weight:700; color:#78716A;">帳號驗證</span>
+        <button type="button" class="icon-btn" id="theme-toggle-gate" onclick="toggleDarkMode()">夜間模式</button>
       </div>
 
       <div>
         <h1 id="gate-app-title" style="font-size:1.55rem; font-weight:800; letter-spacing:0.4px;">世界觀小說創作台</h1>
-        <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.55; margin-top:4px;">
+        <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6; margin-top:6px;">
           本創作台採用雲端帳號保護機制，請先登入或註冊新帳號以同步並管理您的系列設定、角色卡庫與小說手稿。
         </p>
       </div>
 
-      <form onsubmit="event.preventDefault(); handleCloudLogin('gate');" style="display:flex; flex-direction:column; gap:12px;">
+      <form onsubmit="event.preventDefault(); handleCloudLogin('gate');" style="display:flex; flex-direction:column; gap:14px;">
         <div class="auth-field-group">
           <label class="auth-field-label" for="gate-auth-email">電子郵件（Email）</label>
           <input type="email" id="gate-auth-email" class="auth-gate-input" placeholder="name@example.com" required autocomplete="email" />
@@ -2345,9 +2369,9 @@
 
         <div id="gate-auth-msg" class="auth-gate-msg"></div>
 
-        <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
-          <button type="submit" id="btn-gate-login" class="btn-primary-lg" style="width:100%;">🔑 登入並載入雲端創作台</button>
-          <button type="button" id="btn-gate-signup" class="icon-btn" style="width:100%; padding:10px; font-size:0.88rem; font-weight:700;" onclick="handleCloudSignUp('gate')">✨ 註冊新帳號</button>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+          <button type="submit" id="btn-gate-login" class="btn-primary-lg" style="width:100%;">登入並載入雲端創作台</button>
+          <button type="button" id="btn-gate-signup" class="icon-btn" style="width:100%; padding:10px; font-size:0.88rem; font-weight:700; background:var(--rose-soft); color:#85392F; border-color:rgba(158,71,59,0.25);" onclick="handleCloudSignUp('gate')">註冊新帳號</button>
         </div>
       </form>
     </div>
@@ -2378,8 +2402,8 @@
         <div id="landing-auth-logged-in" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <span>已登入：<strong id="landing-user-email"></strong></span>
           <div style="display:flex; gap:6px;">
-            <button class="icon-btn" onclick="manualCloudPull()">⬇️ 從雲端拉取最新</button>
-            <button class="btn-small-accent" onclick="manualCloudPush()">⬆️ 立即上傳雲端</button>
+            <button class="icon-btn" onclick="manualCloudPull()">從雲端拉取最新</button>
+            <button class="btn-small-accent" onclick="manualCloudPush()">立即同步</button>
             <button class="icon-btn danger" onclick="handleCloudLogout()">登出</button>
           </div>
         </div>
@@ -2387,15 +2411,15 @@
       </div>
 
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <label style="font-size:0.86rem; font-weight:700;">選擇目前系列：</label>
+        <label style="font-size:12.5px; font-weight:600; color:#78716A;">選擇目前系列：</label>
         <select id="landing-series-select" style="flex:1; min-width:220px; font-size:0.92rem;" onchange="switchSeries(this.value)"></select>
       </div>
 
       <div class="landing-stats-grid" id="landing-stats-grid"></div>
 
       <div class="landing-actions">
-        <span style="font-size:0.8rem; color:var(--text-muted);">已驗證雲端帳號 • 手機與電腦變更自動同步</span>
-        <button class="btn-primary-lg" onclick="enterWorkspace()">🚀 進入創作工作台</button>
+        <span style="font-size:12.5px; color:#78716A;">已驗證雲端帳號 • 手機與電腦變更自動同步</span>
+        <button class="btn-primary-lg" onclick="enterWorkspace()">進入創作工作台</button>
       </div>
     </div>
   </section>
@@ -2417,23 +2441,23 @@
       <div class="inline-notice" id="inline-notice"></div>
 
       <!-- 側邊欄雲端帳號快捷區 -->
-      <div class="series-box" style="padding:7px 9px;">
+      <div class="series-box" style="padding:10px 12px;">
         <div class="series-label">
-          <span>☁️ 雲端同步</span>
+          <span>雲端同步</span>
           <div style="display:flex; align-items:center; gap:5px;">
-            <span class="save-badge" id="save-badge">☁️ 已同步</span>
+            <span class="save-badge" id="save-badge">已同步</span>
             <span class="cloud-status-pill online" id="sidebar-cloud-pill" style="font-size:0.68rem;">🟢 已連線</span>
           </div>
         </div>
 
-        <div id="sidebar-auth-logged-in" style="display:flex; flex-direction:column; gap:5px;">
+        <div id="sidebar-auth-logged-in" style="display:flex; flex-direction:column; gap:6px;">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.74rem;">
             <span id="sidebar-user-email" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:185px;"></span>
-            <button class="icon-btn danger" style="padding:2px 6px; font-size:0.7rem;" onclick="handleCloudLogout()">登出</button>
+            <button class="icon-btn danger" style="padding:2px 7px; font-size:0.7rem;" onclick="handleCloudLogout()">登出</button>
           </div>
-          <div style="display:flex; gap:5px;">
-            <button class="icon-btn" style="flex:1; font-size:0.72rem; padding:3px 5px;" onclick="manualCloudPull()">⬇️ 拉取雲端</button>
-            <button class="btn-small-accent" style="flex:1; font-size:0.72rem; padding:3px 5px;" onclick="manualCloudPush()">⬆️ 立即同步</button>
+          <div style="display:flex; gap:6px;">
+            <button class="icon-btn" style="flex:1; font-size:0.72rem; padding:4px 6px;" onclick="manualCloudPull()">拉取雲端</button>
+            <button class="btn-small-accent" style="flex:1; font-size:0.72rem; padding:4px 6px;" onclick="manualCloudPush()">立即同步</button>
           </div>
         </div>
       </div>
@@ -2529,15 +2553,15 @@
                     <input type="file" id="book-cover-file" accept="image/*" style="display:none" onchange="uploadBookCover(event)" />
                     <input type="hidden" id="book-cover-url" value="" />
                     <div class="char-photo-actions">
-                      <button type="button" class="char-photo-btn" id="btn-upload-book-cover" onclick="document.getElementById('book-cover-file').click()">📁 上載封面</button>
+                      <button type="button" class="char-photo-btn" id="btn-upload-book-cover" style="background:var(--rose-soft); color:#85392F; border-color:rgba(158,71,59,0.24);" onclick="document.getElementById('book-cover-file').click()">上載封面</button>
                       <button type="button" class="char-photo-btn" onclick="clearBookCover()">清除</button>
                     </div>
                   </div>
 
                   <!-- 右側：水平雙欄排列基本資料欄位 -->
-                  <div class="char-form-rows" style="display:flex; flex-direction:column; justify-content:flex-start; gap:6px; padding:2px 0; height:auto;">
+                  <div class="char-form-rows" style="display:flex; flex-direction:column; justify-content:flex-start; gap:10px; padding:2px 0; height:auto;">
                     <div class="char-aligned-row" style="display:grid; grid-template-columns:108px minmax(0, 1fr); gap:12px; align-items:center;">
-                      <label class="char-aligned-label" for="book-title-input" style="text-align:left; white-space:nowrap;">書目名稱：</label>
+                      <label class="char-aligned-label" for="book-title-input" style="text-align:left; white-space:nowrap;">書目名稱</label>
                       <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
                         <input type="text" id="book-title-input" value="第一卷：初章" placeholder="例如：第一卷：初章" style="width:100%; flex:1; font-weight:700; text-align:left;" />
                       </div>
@@ -2547,10 +2571,10 @@
                       <label class="char-aligned-label" for="book-style-input" style="text-align:left; white-space:nowrap;">世界觀風格：</label>
                       <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
                         <select id="book-style-input" style="width:100%; flex:1; text-align:left;">
-                          <option value="ancient">🏮 古風</option>
-                          <option value="modern">🏙️ 現代</option>
-                          <option value="western">🏰 歐美</option>
-                          <option value="japanese">🌸 日本</option>
+                          <option value="ancient">古風</option>
+                          <option value="modern">現代</option>
+                          <option value="western">歐美</option>
+                          <option value="japanese">日本</option>
                         </select>
                       </div>
                     </div>
@@ -2559,10 +2583,10 @@
                       <label class="char-aligned-label" for="book-status-input" style="text-align:left; white-space:nowrap;">創作狀態：</label>
                       <div class="char-aligned-control" style="display:flex; width:100%; min-width:0;">
                         <select id="book-status-input" style="width:100%; flex:1; text-align:left;">
-                          <option value="planning">🗂️ 構思</option>
-                          <option value="writing">✍️ 連載</option>
-                          <option value="hiatus">⏸️ 暫停更新</option>
-                          <option value="completed">✅ 已完結</option>                          
+                          <option value="planning">構思</option>
+                          <option value="writing">連載</option>
+                          <option value="hiatus">暫停更新</option>
+                          <option value="completed">已完結</option>                          
                         </select>
                       </div>
                     </div>
@@ -2610,9 +2634,9 @@
                   <div id="book-dynamic-fields-container" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
 
-                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:2px;">
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
                   <button type="button" class="icon-btn" onclick="cancelInlineBookEdit()">取消</button>
-                  <button type="button" class="btn-small-accent" style="padding: 7px 14px;" onclick="saveBookFromEditor()">儲存</button>
+                  <button type="button" class="btn-small-accent" style="padding: 7px 16px;" onclick="saveBookFromEditor()">儲存</button>
                 </div>
               </div>
 
@@ -2625,20 +2649,20 @@
                     風格：
                     <select id="filter-book-style" style="font-size:0.82rem;" onchange="renderBooksGrid()">
                       <option value="ALL">全部風格</option>
-                      <option value="ancient">🏮 古風</option>
-                      <option value="modern">🏙️ 現代</option>
-                      <option value="western">🏰 歐美</option>
-                      <option value="japanese">🌸 日本</option>
+                      <option value="ancient">古風</option>
+                      <option value="modern">現代</option>
+                      <option value="western">歐美</option>
+                      <option value="japanese">日本</option>
                     </select>
                   </label>
                   <label style="display:inline-flex; align-items:center; gap:5px;">
                     狀態：
                     <select id="filter-book-status" style="font-size:0.82rem;" onchange="renderBooksGrid()">
                       <option value="ALL">全部狀態</option>                      
-                      <option value="planning">🗂️ 構思</option>
-                      <option value="writing">✍️ 連載</option>
-                      <option value="hiatus">⏸️ 暫停更新</option>
-                      <option value="completed">✅ 已完結</option>                      
+                      <option value="planning">構思</option>
+                      <option value="writing">連載</option>
+                      <option value="hiatus">暫停更新</option>
+                      <option value="completed">已完結</option>                      
                     </select>
                   </label>
                   <button class="icon-btn" onclick="resetBookFilters()">重設篩選</button>
@@ -2663,9 +2687,9 @@
                   <input type="text" id="book-setting-rename-input" placeholder="輸入新設定名稱..." style="display:none; width:140px; max-width:100%; padding:1px 6px; font-size:0.84rem; font-weight:700;" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmRenameBookImportantSetting(true);}else if(event.key==='Escape'){event.preventDefault();cancelRenameBookImportantSetting();}" onblur="if(this.dataset.renaming==='1'&&!this.dataset.cancelling){confirmRenameBookImportantSetting(true);}" />
                   <button type="button" class="icon-btn" id="btn-rename-book-setting" style="padding:1px 6px; font-size:0.74rem; line-height:1.2;" title="修改重要設定名稱" onclick="startRenameBookImportantSetting()">✎</button>
                 </div>
-                <div style="display:flex; align-items:center; gap:5px;">
-                  <button type="button" class="btn-small-accent" style="padding:2px 9px; font-size:0.74rem;" onclick="saveActiveBookImportantSetting()">💾 儲存</button>
-                  <button type="button" class="icon-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="closeBookSettingRightWriter()">✕ 收起</button>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <button type="button" class="btn-small-accent" style="padding:3px 10px; font-size:0.74rem;" onclick="saveActiveBookImportantSetting()">儲存</button>
+                  <button type="button" class="icon-btn" style="padding:3px 8px; font-size:0.74rem;" onclick="closeBookSettingRightWriter()">收起</button>
                 </div>
               </div>
               <div class="book-settings-editor-sub" id="book-settings-active-title"></div>
@@ -2705,8 +2729,8 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                   <strong id="inline-char-editor-title" style="font-size:1rem; color:var(--accent);">編輯角色卡</strong>
                   <div style="display:flex; align-items:center; gap:6px;">
-                    <button type="button" class="btn-small-accent" onclick="addDynamicFieldRow('', '')">＋ 加欄位</button>
-                    <button class="icon-btn" onclick="closeInlineCharEditor()">✕ 關閉編輯並返回列表</button>
+                    <button type="button" class="btn-small-accent" style="background:var(--rose-soft); color:#85392F;" onclick="addDynamicFieldRow('', '')">+ 加欄位</button>
+                    <button class="icon-btn" onclick="closeInlineCharEditor()">關閉編輯並返回列表</button>
                   </div>
                 </div>
 
@@ -2716,96 +2740,95 @@
                   <!-- 左側：角色照片框（與右側資料區塊等高） -->
                   <div class="char-photo-box">
                     <div class="char-photo-preview" id="char-photo-preview">
-                      <span>🖼️</span>
                       <span>角色照片</span>
                     </div>
                     <input type="file" id="char-avatar-file" accept="image/*" style="display:none" onchange="uploadCharAvatar(event)" />
                     <input type="hidden" id="char-avatar-url" value="" />
                     <input type="hidden" id="char-head-avatar-url" value="" />
                     <div class="char-photo-actions">
-                      <button type="button" class="char-photo-btn" id="btn-upload-char-avatar" title="上載角色圖片" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
-                      <button type="button" class="char-photo-btn" id="btn-reframe-char-avatar" title="用現有原圖重新框選圓形頭像" onclick="reframeCurrentCharAvatar()">✂️ 頭像框</button>
+                      <button type="button" class="char-photo-btn" id="btn-upload-char-avatar" title="上載角色圖片" style="background:var(--rose-soft); color:#85392F; border-color:rgba(158,71,59,0.24);" onclick="document.getElementById('char-avatar-file').click()">上載圖片</button>
+                      <button type="button" class="char-photo-btn" id="btn-reframe-char-avatar" title="用現有原圖重新框選圓形頭像" onclick="reframeCurrentCharAvatar()">頭像框</button>
                       <button type="button" class="char-photo-btn" title="清除角色圖片" onclick="clearCharAvatar()">清除</button>
                     </div>
                   </div>
 
                   <!-- 右側：對齊欄位列 -->
-                  <div class="char-form-rows">
+                  <div class="char-form-rows" style="gap:10px;">
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-name">角色姓名：</label>
+                      <label class="char-aligned-label" for="char-name">角色姓名</label>
                       <div class="char-aligned-control">
                         <input type="text" id="char-name" placeholder="輸入角色姓名..." style="flex:1; font-weight:700;" />
-                        <button type="button" class="icon-btn" title="依性別與所屬書目風格隨機生成姓名" onclick="generateRandomCharacterName()">🎲 隨機</button>
+                        <button type="button" class="icon-btn" title="依性別與所屬書目風格隨機生成姓名" onclick="generateRandomCharacterName()">隨機</button>
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-gender">性別：</label>
+                      <label class="char-aligned-label" for="char-gender">性別</label>
                       <div class="char-aligned-control">
                         <select id="char-gender" style="flex:1;">
                           <option value="">未設定</option>
-                          <option value="男">♂️ 男</option>
-                          <option value="女">♀️ 女</option>
-                          <option value="未知／其他">⚧️ 未知／其他</option>
+                          <option value="男">男</option>
+                          <option value="女">女</option>
+                          <option value="未知／其他">未知／其他</option>
                         </select>
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-age">年齡：</label>
+                      <label class="char-aligned-label" for="char-age">年齡</label>
                       <div class="char-aligned-control">
                         <input type="text" id="char-age" placeholder="例如：19 歲／不詳..." style="flex:1;" />
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-role">身份：</label>
+                      <label class="char-aligned-label" for="char-role">身份</label>
                       <div class="char-aligned-control">
                         <input type="text" id="char-role" placeholder="例如：核心主角／宗門長老／情報販子..." style="flex:1;" />
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-personality">性格：</label>
+                      <label class="char-aligned-label" for="char-personality">性格</label>
                       <div class="char-aligned-control">
                         <input type="text" id="char-personality" placeholder="例如：冷靜克制、外冷內熱..." style="flex:1;" />
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-stance">立場：</label>
+                      <label class="char-aligned-label" for="char-stance">立場</label>
                       <div class="char-aligned-control">
                         <select id="char-stance" style="flex:1;">                          
-                          <option value="lead">👑 主角</option>
-                          <option value="ally">🤝 同伴</option>
-                          <option value="enemy">⚔️ 敵人</option>
-                          <option value="neutral">⚖️ 中立</option>
+                          <option value="lead">主角</option>
+                          <option value="ally">同伴</option>
+                          <option value="enemy">敵人</option>
+                          <option value="neutral">中立</option>
                         </select>
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-status">角色存活狀態：</label>
+                      <label class="char-aligned-label" for="char-status">角色存活狀態</label>
                       <div class="char-aligned-control">
                         <select id="char-status" style="flex:1;">
-                          <option value="alive">🟢 存活</option>
-                          <option value="injured">🩹 受傷</option>
-                          <option value="dead">💀 死亡</option>
-                          <option value="unknown">❓ 未知</option>
+                          <option value="alive">存活</option>
+                          <option value="injured">受傷</option>
+                          <option value="dead">死亡</option>
+                          <option value="unknown">未知</option>
                         </select>
                       </div>
                     </div>
 
                     <div class="char-aligned-row">
-                      <label class="char-aligned-label" for="char-faction">所屬勢力：</label>
+                      <label class="char-aligned-label" for="char-faction">所屬勢力</label>
                       <div class="char-aligned-control">
                         <select id="char-faction" style="flex:1;" onchange="onCharFactionChange()"></select>
-                        <input type="hidden" id="char-color" value="#7c3aed" />
+                        <input type="hidden" id="char-color" value="#9E473B" />
                       </div>
                     </div>
 
                     <div class="char-aligned-row" style="align-items:flex-start;">
-                      <label class="char-aligned-label" style="padding-top:6px;">所屬書目：</label>
+                      <label class="char-aligned-label" style="padding-top:6px;">所屬書目</label>
                       <div class="char-aligned-control" style="flex:1;">
                         <div id="char-books-checkboxes" class="book-checkbox-list" style="width:100%;"></div>
                       </div>
@@ -5637,7 +5660,7 @@
       const pool = getFactionEmblemPoolForStyle(styleKey);
       const idx = ((Number(presetIndex) % pool.length) + pool.length) % pool.length;
       const preset = pool[idx];
-      const c1 = primaryColor || '#6366f1';
+      const c1 = primaryColor || '#9E473B';
       const uid = `p_${styleKey}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
       const svgInner = preset.render(c1, uid);
 
@@ -6674,8 +6697,8 @@
     // --- 系列書目管理（版面與結構對齊角色卡庫） ---
     function getBookStatusMeta(status) {
       const map = {
-        writing: { key: 'writing', label: '✍️ 連載', bg: 'rgba(5, 150, 105, 0.15)', color: '#059669' },
-        planning: { key: 'planning', label: '🗂️ 構思', bg: 'rgba(124, 58, 237, 0.15)', color: '#7c3aed' },
+        writing: { key: 'writing', label: '🗂️ 連載', bg: 'rgba(5, 150, 105, 0.15)', color: '#059669' },
+        planning: { key: 'planning', label: '✍️ 構思', bg: 'var(--rose-soft)', color: '#85392F' },
         completed: { key: 'completed', label: '✅ 已完結', bg: 'rgba(37, 99, 235, 0.15)', color: '#2563eb' },
         hiatus: { key: 'hiatus', label: '⏸️ 暫停更新', bg: 'rgba(217, 119, 6, 0.16)', color: '#b45309' }
       };
@@ -7923,7 +7946,7 @@ let bookEditorImportantItems = [];
         lead: `👑 主角 (${counts.lead})`,
         ally: `🤝 同伴 (${counts.ally})`,
         enemy: `⚔️ 敵人 (${counts.enemy})`,
-        neutral: `⚖️ 中立／其他 (${counts.neutral})`
+        neutral: `⚖️ 中立 (${counts.neutral})`
       };
       document.querySelectorAll('#char-stance-tabs .stance-tab-btn').forEach(btn => {
         const key = btn.dataset.stance;
@@ -8402,17 +8425,17 @@ let bookEditorImportantItems = [];
             overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center;padding:16px;';
 
             const box = document.createElement('div');
-            box.style.cssText = 'background:var(--bg-card,#1e1b2e);color:var(--text-main,#fff);border:1px solid var(--border,#3b3554);border-radius:12px;padding:16px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px;';
+            box.style.cssText = 'background:var(--bg-card,#FAF7F2);color:var(--text-main,#2C2622);border:1px solid var(--border,rgba(60,50,40,0.16));border-radius:6px;padding:18px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:14px;';
 
             const title = document.createElement('div');
-            title.textContent = '✂️ 裁切大頭貼（正方形頭像）';
+            title.textContent = '裁切大頭貼（正方形頭像）';
             title.style.cssText = 'font-weight:700;font-size:0.95rem;';
 
             const canvas = document.createElement('canvas');
             const size = 260;
             canvas.width = size;
             canvas.height = size;
-            canvas.style.cssText = 'width:260px;height:260px;margin:0 auto;border-radius:10px;border:1px solid var(--border,#4b4468);background:#111;cursor:grab;touch-action:none;';
+            canvas.style.cssText = 'width:260px;height:260px;margin:0 auto;border-radius:6px;border:1px solid var(--border,rgba(60,50,40,0.16));background:#F3E6E3;cursor:grab;touch-action:none;';
 
             const ctx = canvas.getContext('2d');
             let scale = 1;
@@ -8559,10 +8582,10 @@ let bookEditorImportantItems = [];
       const file = e.target.files?.[0];
       if (!file) return;
       const btn = document.getElementById('btn-upload-char-avatar');
-      const oldText = btn ? btn.textContent : '📁 上載圖片';
+      const oldText = btn ? btn.textContent : '上載圖片';
       if (btn) {
         btn.disabled = true;
-        btn.textContent = '⏳ 處理中...';
+        btn.textContent = '處理中...';
       }
 
       try {
@@ -8572,7 +8595,7 @@ let bookEditorImportantItems = [];
           return;
         }
 
-        if (btn) btn.textContent = '⏳ 壓縮上傳中...';
+        if (btn) btn.textContent = '壓縮上傳中...';
 
         const [originalUrl, croppedAvatarUrl] = await Promise.all([
           uploadCompressedMedia(file, 'char', 900),
@@ -8673,7 +8696,7 @@ let bookEditorImportantItems = [];
         document.getElementById('char-role').value = c.role || '';
         document.getElementById('char-personality').value = c.personality || '';
         populateCharEditorControls(c.factionId || 'f_none', normalizeCharacterBooks(c, s));
-        if (colorInput) colorInput.value = faction ? faction.color : (c.color || '#7c3aed');
+        if (colorInput) colorInput.value = faction ? faction.color : (c.color || '#9E473B');
         document.getElementById('char-avatar-url').value = c.avatar || '';
         ensureCharHeadAvatarInput().value = getCharacterHeadAvatarUrl(c);
         syncCharPhotoPreview();
@@ -8691,7 +8714,7 @@ let bookEditorImportantItems = [];
         const defaultBooks = state.activeBookId ? [state.activeBookId] : (s.books[0] ? [s.books[0].id] : []);
         populateCharEditorControls('f_none', defaultBooks);
         const defF = getFactionById('f_none');
-        if (colorInput) colorInput.value = defF ? defF.color : '#7c3aed';
+        if (colorInput) colorInput.value = defF ? defF.color : '#9E473B';
         document.getElementById('char-avatar-url').value = '';
         ensureCharHeadAvatarInput().value = '';
         syncCharPhotoPreview();
@@ -8743,7 +8766,7 @@ let bookEditorImportantItems = [];
         const factionSelect = document.getElementById('char-faction');
         const factionId = factionSelect?.value || 'f_none';
         const faction = getFactionById(factionId);
-        const fallbackColor = document.getElementById('char-color')?.value || '#7c3aed';
+        const fallbackColor = document.getElementById('char-color')?.value || '#9E473B';
         const color = faction ? faction.color : fallbackColor;
         const avatar = (document.getElementById('char-avatar-url')?.value || '').trim();
         const avatarUrl = (ensureCharHeadAvatarInput().value || '').trim() || avatar;
@@ -8940,10 +8963,10 @@ let bookEditorImportantItems = [];
       svg.innerHTML = `
         <defs>
           <marker id="arrow-end" viewBox="0 0 10 10" refX="33" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8b5cf6" />
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9E473B" />
           </marker>
           <marker id="arrow-start" viewBox="0 0 10 10" refX="-23" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M 9 1.5 L 0 5 L 9 8.5 z" fill="#8b5cf6" />
+            <path d="M 9 1.5 L 0 5 L 9 8.5 z" fill="#9E473B" />
           </marker>
         </defs>
       `;
@@ -8970,9 +8993,45 @@ let bookEditorImportantItems = [];
         pairGroups[key].push(rel);
       });
 
+      const PARALLEL_GAP = 30;
+
+      function getParallelOffsetsForCount(count) {
+        if (count <= 1) return [0];
+        if (count === 2) return [-PARALLEL_GAP, PARALLEL_GAP];
+        const center = (count - 1) / 2;
+        return Array.from({ length: count }, (_, i) => Math.round((i - center) * PARALLEL_GAP));
+      }
+
+      const deferredLabelGroups = [];
+
       Object.values(pairGroups).forEach(group => {
         const count = group.length;
-        group.forEach((rel, idx) => {
+        const baseOffsets = getParallelOffsetsForCount(count);
+
+        // 雙向（both）優先排中間 0px；單向依方向分組，讓 A -> B 在上、B -> A 在下
+        const bothRels = group.filter(r => r.dir === 'both');
+        const oneWayRels = group.filter(r => r.dir !== 'both');
+
+        const firstNodeId = group[0]?.from;
+        const upperRels = oneWayRels.filter(r => r.from === firstNodeId);
+        const lowerRels = oneWayRels.filter(r => r.from !== firstNodeId);
+
+        const orderedGroup = [...upperRels, ...bothRels, ...lowerRels];
+        const sortedOffsetsByCenter = [...baseOffsets].sort((a, b) => Math.abs(a) - Math.abs(b));
+        const offsetMap = new Map();
+
+        let centerIdx = 0;
+        bothRels.forEach(r => {
+          offsetMap.set(r.id, sortedOffsetsByCenter[centerIdx++] ?? 0);
+        });
+        [...upperRels, ...lowerRels].forEach(r => {
+          while (centerIdx < sortedOffsetsByCenter.length && sortedOffsetsByCenter[centerIdx] === 0 && bothRels.length > 0) {
+            centerIdx++;
+          }
+          offsetMap.set(r.id, sortedOffsetsByCenter[centerIdx++] ?? 0);
+        });
+
+        orderedGroup.forEach((rel, idx) => {
           const c1 = s.characters.find(c => c.id === rel.from);
           const c2 = s.characters.find(c => c.id === rel.to);
           if (!c1 || !c2) return;
@@ -8980,50 +9039,90 @@ let bookEditorImportantItems = [];
           const dx = c2.x - c1.x;
           const dy = c2.y - c1.y;
           const len = Math.hypot(dx, dy) || 1;
-          const nx = -dy / len;
-          const ny = dx / len;
 
-          const offsetIndex = idx - (count - 1) / 2;
-          const curveBend = offsetIndex * 38;
+          // 連線方向單位向量 (tx, ty) 與法向量 (rawNx, rawNy)
+          const tx = dx / len;
+          const ty = dy / len;
+          const rawNx = -dy / len;
+          const rawNy = dx / len;
 
-          const midX = (c1.x + c2.x) / 2 + nx * curveBend;
-          const midY = (c1.y + c2.y) / 2 + ny * curveBend;
+          const sign = rel.from === firstNodeId ? -1 : 1;
+          const rawOffset = offsetMap.get(rel.id) ?? ((idx - (count - 1) / 2) * PARALLEL_GAP);
+          const parallelOffset = rawOffset * sign;
+
+          const startX = c1.x + rawNx * parallelOffset;
+          const startY = c1.y + rawNy * parallelOffset;
+          const endX = c2.x + rawNx * parallelOffset;
+          const endY = c2.y + rawNy * parallelOffset;
+
+          const midX = (startX + endX) / 2;
+          const midY = (startY + endY) / 2;
 
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          path.setAttribute('d', `M ${c1.x} ${c1.y} Q ${midX} ${midY} ${c2.x} ${c2.y}`);
+          path.setAttribute('d', `M ${startX} ${startY} L ${endX} ${endY}`);
           path.setAttribute('fill', 'none');
-          path.setAttribute('stroke', '#8b5cf6');
+          path.setAttribute('stroke', '#9E473B');
           path.setAttribute('stroke-width', '2.2');
           path.setAttribute('marker-end', 'url(#arrow-end)');
           if (rel.dir === 'both') path.setAttribute('marker-start', 'url(#arrow-start)');
           svg.appendChild(path);
 
-          const labelX = midX;
-          const labelY = midY + (idx % 2 === 0 ? -21 : 23) + (offsetIndex * 8);
-          const textContent = rel.label;
-          const labelWidth = Math.max(48, textContent.length * 11 + 14);
+          // 階梯式錯開：中間線維持中點，左右／上下線沿連線切線方向交替前後錯開，並往線外側微偏移
+          const isCenterLine = Math.abs(rawOffset) < 1;
+          const stepRank = Math.round(Math.abs(rawOffset) / PARALLEL_GAP);
+          const alongStagger = isCenterLine
+            ? 0
+            : (stepRank % 2 === 1 ? -1 : 1) * Math.min(44, 18 + stepRank * 10) * (idx % 2 === 0 ? 1 : -1);
+
+          const outwardSign = rawOffset === 0 ? -1 : (parallelOffset < 0 ? -1 : 1);
+          const outwardShift = isCenterLine ? 0 : outwardSign * 9;
+
+          const labelX = midX + tx * alongStagger + rawNx * outwardShift;
+          const labelY = midY + ty * alongStagger + rawNy * outwardShift;
+
+          const textContent = String(rel.label || '');
+          const compactFontSize = 11;
+          const labelWidth = Math.max(36, textContent.length * 9.5 + 10);
+          const labelHeight = 18;
+
+          const labelGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          labelGroup.setAttribute('class', 'relation-label-group');
 
           const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
           rect.setAttribute('x', labelX - labelWidth / 2);
-          rect.setAttribute('y', labelY - 11);
+          rect.setAttribute('y', labelY - labelHeight / 2);
           rect.setAttribute('width', labelWidth);
-          rect.setAttribute('height', 22);
+          rect.setAttribute('height', labelHeight);
+          rect.setAttribute('rx', '4');
+          rect.setAttribute('fill', '#FAF7F2');
+          rect.setAttribute('stroke', '#9E473B');
+          rect.setAttribute('stroke-width', '1');
           rect.setAttribute('class', 'edge-label-bg');
 
           const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           text.setAttribute('x', labelX);
-          text.setAttribute('y', labelY);
+          text.setAttribute('y', labelY + 1);
+          text.setAttribute('dominant-baseline', 'middle');
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('font-size', `${compactFontSize}px`);
           text.setAttribute('class', 'edge-label');
           text.textContent = textContent;
 
-          svg.appendChild(rect);
-          svg.appendChild(text);
+          labelGroup.appendChild(rect);
+          labelGroup.appendChild(text);
+
+          // 最後再 append 標籤，確保中間與各條標籤清晰不被線條或相鄰標籤蓋住
+          deferredLabelGroups.push({ group: labelGroup, isCenter: isCenterLine });
         });
       });
 
+      deferredLabelGroups
+        .sort((a, b) => (a.isCenter === b.isCenter ? 0 : a.isCenter ? 1 : -1))
+        .forEach(item => svg.appendChild(item.group));
+
       s.characters.forEach(c => {
         const faction = getFactionById(c.factionId);
-        const effColor = faction ? faction.color : (c.color || '#7c3aed');
+        const effColor = faction ? faction.color : (c.color || '#9E473B');
         const clipId = `avatar-clip-${c.id}`;
 
         const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
@@ -9107,7 +9206,7 @@ let bookEditorImportantItems = [];
 
       const faction = getFactionById(c.factionId);
       const stanceMeta = getStanceMeta(c.stance);
-      const effColor = faction ? faction.color : (c.color || '#7c3aed');
+      const effColor = faction ? faction.color : (c.color || '#9E473B');
       const bookText = formatBookListText(c.bookIds, s);
       const posX = typeof c.bannerPosX === 'number' ? c.bannerPosX : 50;
       const posY = typeof c.bannerPosY === 'number' ? c.bannerPosY : 50;
@@ -9314,10 +9413,10 @@ let bookEditorImportantItems = [];
       svg.innerHTML = `
         <defs>
           <marker id="fac-arrow-end" viewBox="0 0 10 10" refX="33" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8b5cf6" />
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9E473B" />
           </marker>
           <marker id="fac-arrow-start" viewBox="0 0 10 10" refX="-23" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M 9 1.5 L 0 5 L 9 8.5 z" fill="#8b5cf6" />
+            <path d="M 9 1.5 L 0 5 L 9 8.5 z" fill="#9E473B" />
           </marker>
         </defs>
       `;
@@ -9371,7 +9470,7 @@ let bookEditorImportantItems = [];
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           path.setAttribute('d', `M ${f1.x} ${f1.y} Q ${midX} ${midY} ${f2.x} ${f2.y}`);
           path.setAttribute('fill', 'none');
-          path.setAttribute('stroke', '#8b5cf6');
+          path.setAttribute('stroke', '#9E473B');
           path.setAttribute('stroke-width', '2.2');
           path.setAttribute('marker-end', 'url(#fac-arrow-end)');
           if (rel.dir === 'both') path.setAttribute('marker-start', 'url(#fac-arrow-start)');
@@ -9401,7 +9500,7 @@ let bookEditorImportantItems = [];
       });
 
       graphFactions.forEach(f => {
-        const effColor = f.color || '#7c3aed';
+        const effColor = f.color || '#9E473B';
         const resolvedEmblem = getResolvedFactionEmblemUrl(f);
         const uploadedSquare = isFactionUploadedEmblem(f);
         const clipId = `faction-clip-${f.id}`;
@@ -9485,7 +9584,7 @@ let bookEditorImportantItems = [];
       const f = getFactionById(factionId);
       if (!f) return;
 
-      const effColor = f.color || '#7c3aed';
+      const effColor = f.color || '#9E473B';
       const resolvedEmblem = getResolvedFactionEmblemUrl(f);
       const uploadedSquare = isFactionUploadedEmblem(f);
       const posX = typeof f.emblemPosX === 'number' ? f.emblemPosX : 50;
@@ -9600,7 +9699,7 @@ let bookEditorImportantItems = [];
       const chipsEl = document.getElementById('tl-book-filter-chips');
       chipsEl.innerHTML = '';
 
-      const options = s.books.map(b => ({ id: b.id, label: `📘 ${b.title}` }));
+      const options = s.books.map(b => ({ id: b.id, label: b.title }));
 
       options.forEach(opt => {
         const checked = isAll || selected.includes(opt.id);
@@ -9943,7 +10042,7 @@ function updateBrushModeButtons(activeMode) {
       const key = 'custom_' + Date.now();
       s.map.terrainOptions.push({
         key,
-        label: `🎨 ${name}`,
+        label: name,
         color,
         defaultColor: color,
         kind: 'custom',
@@ -11806,7 +11905,7 @@ function openMapTextInputAt(worldX, worldY, existingLabel = null) {
   input.style.fontWeight = '700';
   input.style.lineHeight = '1.25';
   input.style.padding = '4px 10px';
-  input.style.border = '1.5px solid #8b5cf6';
+  input.style.border = '1.5px solid #9E473B';
   input.style.borderRadius = '6px';
   input.style.outline = 'none';
 
