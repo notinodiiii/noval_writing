@@ -2368,6 +2368,39 @@
       outline: none !important;
     }
 
+    .studio-header-sloth-icon {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      flex-shrink: 0;
+      display: none;
+    }
+    .sidebar-sloth-icon {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      flex-shrink: 0;
+      display: none;
+    }
+    .sidebar-sloth-icon.sloth-icon-day {
+      display: inline-block;
+    }
+    body.dark-mode .sidebar-sloth-icon.sloth-icon-day {
+      display: none;
+    }
+    body.dark-mode .sidebar-sloth-icon.sloth-icon-night {
+      display: inline-block;
+    }
+    .studio-header-sloth-icon.sloth-icon-day {
+      display: inline-block;
+    }
+    body.dark-mode .studio-header-sloth-icon.sloth-icon-day {
+      display: none;
+    }
+    body.dark-mode .studio-header-sloth-icon.sloth-icon-night {
+      display: inline-block;
+    }
+
     /* 登入頁與首頁桌布已內建樹懶與書房，隱藏舊右下角樹懶 */
     .sloth-mascot-gate,
     .sloth-mascot-landing {
@@ -2485,7 +2518,11 @@
       </div>
 
       <div>
-        <h1 id="gate-app-title" style="font-size:1.55rem; font-weight:800; letter-spacing:0.4px;">世界觀小說創作台</h1>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="./sloth-icon-day.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-day" />
+          <img src="./sloth-icon-night.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-night" />
+          <h1 id="gate-app-title" style="font-size:1.55rem; font-weight:800; letter-spacing:0.4px;">世界觀小說創作台</h1>
+        </div>
         <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6; margin-top:6px;">
           本創作台採用雲端帳號保護機制，請先登入或註冊新帳號以同步並管理您的系列設定、角色卡庫與小說手稿。
         </p>
@@ -2526,7 +2563,11 @@
       </div>
 
       <div>
-        <h1 class="landing-title" id="landing-app-title">世界觀小說創作台</h1>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <img src="./sloth-icon-day.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-day" />
+          <img src="./sloth-icon-night.png" alt="" aria-hidden="true" class="studio-header-sloth-icon sloth-icon-night" />
+          <h1 class="landing-title" id="landing-app-title">世界觀小說創作台</h1>
+        </div>
         <p class="landing-sub">
           支援大容量本機 IndexedDB（突破 5MB 限制）、多用戶雲端帳號跨手機／電腦即時同步、圖片自動壓縮上傳 Supabase 雲端儲存。
         </p>
@@ -2576,7 +2617,11 @@
     <aside class="sidebar" id="main-sidebar">
       <div class="sidebar-resizer-handle" title="拖曳調整左側欄寬度" onmousedown="startLeftSidebarResize(event)"></div>
       <div class="brand">
-        <span id="sidebar-app-title">世界觀創作台</span>
+        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+          <img src="./sloth-icon-day.png" alt="" aria-hidden="true" class="sidebar-sloth-icon sloth-icon-day" />
+          <img src="./sloth-icon-night.png" alt="" aria-hidden="true" class="sidebar-sloth-icon sloth-icon-night" />
+          <span id="sidebar-app-title" style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">世界觀創作台</span>
+        </div>
         <div class="brand-controls">          
           <button class="icon-btn" title="返回首頁" onclick="backToLanding()">🏠</button>
           <button class="icon-btn" id="theme-toggle-sidebar" title="切換淺米色／夜間模式" onclick="toggleDarkMode()">🌙</button>          
@@ -3513,7 +3558,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.17-1";
+    const APP_VERSION = "v0.0.18";
 
     // 工作區右下角樹懶互動彩蛋：日夜模式各自句庫與計時器
     const WORKSPACE_SLOTH_TIPS_DAY = [
