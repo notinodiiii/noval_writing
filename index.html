@@ -2251,6 +2251,11 @@
       transform: translateY(-3px) scale(1.03);
     }
 
+    .sloth-mascot-workspace.speaking {
+      opacity: 0.95;
+      z-index: 30;
+    }
+
     .sloth-img-day,
     .sloth-img-night {
       width: 100%;
@@ -3369,7 +3374,7 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.19";
+    const APP_VERSION = "v0.0.20";
 
     // 工作區右下角樹懶互動彩蛋：日夜模式各自句庫與計時器
     const WORKSPACE_SLOTH_TIPS_DAY = [
@@ -3409,17 +3414,15 @@
       return bank[nextIdx];
     }
 
-    function triggerWorkspaceSlothTip(event) {
-      if (event) event.stopPropagation();
+    function showWorkspaceSlothBubble(message, durationMs = 2200) {
+      if (!message) return;
       const bubble = document.getElementById('sloth-speech-bubble');
+      const mascot = document.getElementById('sloth-mascot-workspace');
       if (!bubble) return;
 
-      const isNight = document.body.classList.contains('dark-mode');
-      const modeKey = isNight ? 'night' : 'day';
-      const tipText = pickNonRepeatingSlothTip(modeKey);
-
-      bubble.textContent = tipText;
+      bubble.textContent = String(message);
       bubble.classList.add('show');
+      if (mascot) mascot.classList.add('speaking');
 
       if (slothTipHideTimer) {
         clearTimeout(slothTipHideTimer);
@@ -3428,8 +3431,17 @@
 
       slothTipHideTimer = setTimeout(() => {
         bubble.classList.remove('show');
+        if (mascot) mascot.classList.remove('speaking');
         slothTipHideTimer = null;
-      }, 3800);
+      }, durationMs);
+    }
+
+    function triggerWorkspaceSlothTip(event) {
+      if (event) event.stopPropagation();
+      const isNight = document.body.classList.contains('dark-mode');
+      const modeKey = isNight ? 'night' : 'day';
+      const tipText = pickNonRepeatingSlothTip(modeKey);
+      showWorkspaceSlothBubble(tipText, 3800);
     }
 
     function applyAppVersionBranding() {
@@ -6521,12 +6533,9 @@
               <span class="compact-field-label">簡介:</span><span>${escapeHtml(f.background || '未填寫')}</span>
             </div>
             ${extraFieldsHtml}
-            <div class="org-card-members-footer">
-              <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">成員（${members.length}）:</span>
-              ${membersHtml}
-            </div>
           </div>
         `;
+
         rightWrap.appendChild(orgCard);
       });
 
@@ -9927,42 +9936,7 @@ let bookEditorImportantItems = [];
 }
 
 function showSlothHintBubble(message, durationMs = 2200) {
-  if (!message) return;
-  let bubble = document.getElementById('sloth-hint-bubble');
-  if (!bubble) {
-    bubble = document.createElement('div');
-    bubble.id = 'sloth-hint-bubble';
-    bubble.style.cssText = [
-      'position:fixed',
-      'right:24px',
-      'bottom:84px',
-      'z-index:100001',
-      'max-width:280px',
-      'padding:9px 13px',
-      'border-radius:12px',
-      'background:rgba(250,247,242,0.96)',
-      'color:#2C2622',
-      'border:1px solid rgba(158,71,59,0.35)',
-      'box-shadow:0 8px 24px rgba(0,0,0,0.14)',
-      'font-size:0.84rem',
-      'line-height:1.45',
-      'pointer-events:none',
-      'opacity:0',
-      'transform:translateY(6px)',
-      'transition:opacity 0.18s ease,transform 0.18s ease'
-    ].join(';');
-    document.body.appendChild(bubble);
-  }
-  bubble.textContent = `🦥 ${message}`;
-  requestAnimationFrame(() => {
-    bubble.style.opacity = '1';
-    bubble.style.transform = 'translateY(0)';
-  });
-  clearTimeout(showSlothHintBubble._timer);
-  showSlothHintBubble._timer = setTimeout(() => {
-    bubble.style.opacity = '0';
-    bubble.style.transform = 'translateY(6px)';
-  }, durationMs);
+  showWorkspaceSlothBubble(message, durationMs);
 }
 
 function syncPaintColorBar(hex) {
