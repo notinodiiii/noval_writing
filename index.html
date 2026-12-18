@@ -775,9 +775,6 @@
       border-bottom: 1px solid var(--border);
       border-top-left-radius: 6px;
       border-top-right-radius: 6px;
-    }
-
-    .book-portrait-banner {
       --book-cover-blur: 8px;
       --book-cover-backdrop-opacity: 0.5;
     }
@@ -1778,6 +1775,7 @@
       color: #fff;
       padding: 8px 10px;
       font-size: 14px;
+      cursor: text;
     }
 
     .pin-popover-header {
@@ -1792,24 +1790,6 @@
       user-select: text !important;
       -webkit-user-select: text !important;
       pointer-events: auto !important;
-    }
-
-    .inline-pin-editor input[type="text"] {
-      cursor: text;
-    }
-
-    .inline-pin-editor textarea {
-      width: 100%;
-      box-sizing: border-box;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 6px;
-      color: #fff;
-      padding: 8px 10px;
-      font-size: 14px;
-      line-height: 1.45;
-      min-height: 76px;
-      resize: vertical;
     }
 
     .pin-popover-icon-btns {
@@ -1917,14 +1897,6 @@
   opacity: 1;
 }
 
-    .ms-paint-a {
-      font-family: Georgia, "Times New Roman", serif;
-      font-weight: 900;
-      font-size: 1.05em;
-      line-height: 1;
-      display: inline-block;
-    }
-
     #btn-add-text-label {
       position: relative;
       z-index: 5;
@@ -1980,31 +1952,6 @@
       object-fit: cover;
       pointer-events: none;
       z-index: 1;
-    }
-
-    /* 手繪水彩＋墨線區域 SVG 圖層（疊加於底圖/格線之上、Pin 之下） */
-    .hallownest-watercolor-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      overflow: visible;
-      z-index: 2;
-    }
-
-    /* 水彩內部填色：低飽和度微幅柔化，配合 0.25 ~ 0.35 透明度 */
-    .hallownest-watercolor-fill {
-      mix-blend-mode: multiply;
-    }
-
-    /* Cornifer 手繪墨線外框：深炭灰／墨黑 #2c303a，約 1.9px 線寬 */
-    .hallownest-ink-border {
-      stroke: #2c303a;
-      stroke-width: 1.9px;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      fill: none;
     }
 
     .map-pins-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
@@ -2148,123 +2095,6 @@
       flex-shrink: 0;
     }
 
-    .book-detail-page {
-      display: none;
-      width: 100%;
-      flex-direction: column;
-      gap: 20px;
-      padding: 4px 0 12px;
-      background: transparent;
-    }
-    .book-detail-page.open {
-      display: flex;
-    }
-
-    .book-detail-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .book-detail-hero {
-      display: grid;
-      grid-template-columns: 220px minmax(0, 1fr);
-      gap: 28px;
-      align-items: start;
-    }
-    @media (max-width: 720px) {
-      .book-detail-hero {
-        grid-template-columns: 1fr;
-        gap: 18px;
-      }
-    }
-
-    .book-detail-cover-wrap {
-      width: 100%;
-      max-width: 220px;
-      aspect-ratio: 3 / 4;
-      border-radius: 10px;
-      overflow: hidden;
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-    }
-    .book-detail-cover-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 4px;
-      display: block;
-    }
-
-    .book-detail-main {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    .book-detail-title {
-      margin: 0;
-      font-size: 1.65rem;
-      line-height: 1.28;
-      font-weight: 800;
-      color: var(--text-main);
-      word-break: break-word;
-    }
-
-    .book-detail-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .book-detail-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      background: var(--bg-panel);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .book-detail-prose-block {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 4px;
-    }
-
-    .book-detail-section-label {
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: #78716A;
-    }
-
-    .book-detail-prose {
-      margin: 0;
-      font-size: 0.95rem;
-      line-height: 1.75;
-      color: var(--text-main);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
     .book-settings-chip-bar {
       display: flex;
       flex-wrap: wrap;
@@ -2399,12 +2229,6 @@
     }
     body.dark-mode .studio-header-sloth-icon.sloth-icon-night {
       display: inline-block;
-    }
-
-    /* 登入頁與首頁桌布已內建樹懶與書房，隱藏舊右下角樹懶 */
-    .sloth-mascot-gate,
-    .sloth-mascot-landing {
-      display: none !important;
     }
 
     .sloth-mascot-workspace {
@@ -2549,11 +2373,6 @@
         </div>
       </form>
     </div>
-
-    <div class="sloth-mascot-gate" aria-hidden="true">
-      <img src="./sloth-day.png" alt="樹懶吉祥物（日間）" class="sloth-img-day" />
-      <img src="./sloth-night.png" alt="樹懶吉祥物（夜間）" class="sloth-img-night" />
-    </div>
   </section>
 
   <!-- 登入後首頁總覽 -->
@@ -2606,11 +2425,6 @@
         <span style="font-size:12.5px; color:#78716A;">已驗證雲端帳號 • 手機與電腦變更自動同步</span>
         <button class="btn-primary-lg" onclick="enterWorkspace()">進入創作工作台</button>
       </div>
-    </div>
-
-    <div class="sloth-mascot-landing" aria-hidden="true">
-      <img src="./sloth-day.png" alt="樹懶吉祥物（日間）" class="sloth-img-day" />
-      <img src="./sloth-night.png" alt="樹懶吉祥物（夜間）" class="sloth-img-night" />
     </div>
   </section>
 
@@ -3489,20 +3303,6 @@
             </label>
           </div>
 
-          <div class="inline-drawer-form" id="custom-terrain-form" style="flex-direction:row; align-items:center; flex-wrap:wrap;">
-            <strong style="font-size:0.8rem;">新增畫筆顏色選項：</strong>
-            <input type="text" id="new-terrain-name" placeholder="名稱（例：熔岩／沼澤／紫晶）" style="width:200px; font-size:0.8rem;" />
-            <input type="color" id="new-terrain-color" value="#a855f7" style="width:36px; height:28px; border:none; background:none; cursor:pointer;" />
-            <button class="btn-small-accent" onclick="addCustomTerrainOption()">確定新增</button>
-            <button class="icon-btn" onclick="closeInlineForm('custom-terrain-form')">取消</button>
-          </div>
-
-          <div class="inline-drawer-form" id="map-url-form" style="flex-direction:row; align-items:center;">
-            <input type="text" id="map-url-input" placeholder="貼上地圖圖片網址 (https://...)" style="flex:1; font-size:0.82rem;" />
-            <button class="btn-small-accent" onclick="confirmMapUrl()">套用底圖</button>
-            <button class="icon-btn" onclick="closeInlineForm('map-url-form')">取消</button>
-          </div>
-
           <div class="inline-pin-editor" id="inline-pin-editor">
             <div class="pin-popover-header">
               <strong id="pin-editor-mode-label">新增地標：</strong>
@@ -3569,26 +3369,26 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.18";
+    const APP_VERSION = "v0.0.19";
 
     // 工作區右下角樹懶互動彩蛋：日夜模式各自句庫與計時器
     const WORKSPACE_SLOTH_TIPS_DAY = [
       '慢半拍寫，反而唔易寫爛～',
-      '今日卡文？不如去整理一下勢力表！',
+      '無諗法？不如去整理一下勢力表！',
       '先寫完一章，邏輯之後再執！',
-      '飲啖維他檸檬茶抖下再繼續！',
+      '飲啖茶，食個包，抖下再繼續！',
       '零讀者都無所謂，自己寫得爽最緊要！',
-      '主角今日有冇偷懶？',
+      '今日有冇偷懶？',
       '試下換個角色視角開新場？'
     ];
 
     const WORKSPACE_SLOTH_TIPS_NIGHT = [
       '夜深啦，記得存檔再瞓～',
-      '我都戴埋睡帽啦，你仲寫？',
+      '我都戴帽準備瞓啦，你仲寫？',
       '唔好飲茶同咖啡喇，一陣成晚瞓唔著！',
       '今晩寫到呢度好叻叻，聽日再戰！',
       '存咗檔、同步咗雲端未？',
-      '熬夜傷身，早少少抖啦～'
+      '熬夜傷身，早啲瞓啦～'
     ];
 
     let slothTipHideTimer = null;
@@ -3668,15 +3468,6 @@
     // =========================================================================
     // 1. 大容量本機 IndexedDB + 圖片自動壓縮上傳 Supabase Storage
     // =========================================================================
-    const STORAGE_KEY = 'world_novel_studio_v0_0_1';
-    const LEGACY_KEYS = [
-      'world_novel_studio_v16',
-      'world_novel_studio_v15', 'world_novel_studio_v14', 'world_novel_studio_v13',
-      'world_novel_studio_v12', 'world_novel_studio_v11', 'world_novel_studio_v10',
-      'world_novel_studio_v9', 'world_novel_studio_v8', 'world_novel_studio_v7',
-      'world_novel_studio_v6', 'world_novel_studio_v5', 'world_novel_studio_v4',
-      'world_novel_studio_v3', 'world_novel_studio_v2', 'world_novel_studio_v1'
-    ];
     const IDB_NAME = 'WorldNovelStudioDB_v0_0_1';
     const IDB_STORE = 'studio_state';
     const IDB_KEY = 'main_state';
@@ -3758,15 +3549,6 @@
           reject(err);
         };
         img.src = objectUrl;
-      });
-    }
-
-    function blobToDataURL(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target.result);
-        reader.onerror = (e) => reject(e);
-        reader.readAsDataURL(blob);
       });
     }
 
@@ -3927,12 +3709,6 @@
         .getPublicUrl(filePath);
 
       return pubData.publicUrl;
-    }
-
-    // 優先取得純頭像，若無則 fallback 原本圖片（維持向後兼容）
-    function getCharacterHeadAvatarUrl(c) {
-      if (!c) return '';
-      return String(c.avatarUrl || c.avatar || '').trim();
     }
 
     // 輕量純原生 Canvas 1:1 頭像裁切器狀態
@@ -4415,8 +4191,6 @@
     let lastPaintedKey = '';
     let paintStrokeMoved = false;
     let draggedPin = null;
-    let lastPinMouseX = 0;
-    let lastPinMouseY = 0;
     let pinDragTotalDist = 0;
     let pinDragMoved = false;
 
@@ -5165,16 +4939,6 @@
       '#0f766e', '#a16207', '#5b21b6', '#1e40af', '#881337',
       '#115e59', '#92400e', '#4c1d95', '#075985', '#701a75'
     ];
-
-    function normalizeHexColor(hex) {
-      let c = String(hex || '').trim().toLowerCase();
-      if (!c) return '';
-      if (!c.startsWith('#')) c = '#' + c;
-      if (c.length === 4) {
-        c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
-      }
-      return c;
-    }
 
     function hexToRgbTuple(hex) {
       const norm = normalizeHexColor(hex);
@@ -6898,25 +6662,6 @@
       return map[style] || map.ancient;
     }
 
-    function changeBookStyle(bookId, newStyle) {
-      const s = getCurrentSeries();
-      const b = s.books.find(item => item.id === bookId);
-      if (!b) return;
-      b.style = newStyle;
-      saveState();
-      renderBooksTree();
-      renderCharactersSection();
-      if (isFactionEditorOpen) {
-        const presetIdx = Number(document.getElementById('faction-emblem-preset')?.value ?? -1);
-        const styleInput = document.getElementById('faction-emblem-style');
-        if (styleInput && presetIdx >= 0) {
-          styleInput.value = getActiveBookStyleForFactionEditor();
-        }
-        syncFactionBadgePreview();
-      }
-      showNotice(`已將《${b.title}》風格設為 ${getBookStyleMeta(newStyle).label}`);
-    }
-
     function renderBooksTree() {
       const container = document.getElementById('books-tree');
       container.innerHTML = '';
@@ -7066,7 +6811,7 @@
           subEl.textContent = '管理系列下各卷書目封面、風格與大綱；有封面圖時可直接喺 Banner 拖曳調整顯示位置';
           subEl.style.display = 'block';
         }
-        actionsEl.innerHTML = '';
+        actionsEl.innerHTML = `<button type="button" class="btn-small-accent" id="btn-home-add-book" onclick="openInlineBookEditor(null)">＋ 新增書目</button>`;
       }
     }
 
@@ -7485,37 +7230,6 @@ let bookEditorImportantItems = [];
       });
     }
 
-    function startBookCoverBannerDrag(e, bookId) {
-      if (e.button !== 0) return;
-      const s = getCurrentSeries();
-      const b = (s.books || []).find(item => item.id === bookId);
-      if (!b || !b.cover) return;
-      e.preventDefault();
-      e.stopPropagation();
-
-      const bannerEl = e.currentTarget;
-      const imgEl = bannerEl.querySelector('img');
-      if (!imgEl) return;
-
-      // 復用全頁 Banner 拖曳狀態物件（charObj 同時支援 coverPosX / coverPosY）
-      draggingCharBanner = {
-        charObj: b,
-        isBookCover: true,
-        bannerEl,
-        imgEl,
-        rect: bannerEl.getBoundingClientRect()
-      };
-      bannerDragStartMouseX = e.clientX;
-      bannerDragStartMouseY = e.clientY;
-      bannerDragStartPosX = typeof b.coverPosX === 'number' ? b.coverPosX : 50;
-      bannerDragStartPosY = typeof b.coverPosY === 'number' ? b.coverPosY : 50;
-      bannerDragMoved = false;
-
-      bannerEl.classList.add('dragging-banner');
-      document.body.style.cursor = 'grabbing';
-      document.body.style.userSelect = 'none';
-    }
-
     function resetBookFilters() {
       const searchEl = document.getElementById('filter-book-search');
       const styleEl = document.getElementById('filter-book-style');
@@ -7827,26 +7541,6 @@ let bookEditorImportantItems = [];
       refreshAll();
       renderBooksSection();
       showNotice(target ? `已刪除書目「${target.title}」` : '已刪除書目');
-    }
-
-    function confirmAddBook() {
-      const title = document.getElementById('new-book-title').value.trim();
-      if (!title) { showNotice('請輸入書名'); return; }
-      const style = document.getElementById('new-book-style')?.value || 'ancient';
-      const s = getCurrentSeries();
-      const newBook = {
-        id: 'b_' + Date.now(),
-        title,
-        style,
-        chapters: [{ id: 'c_' + Date.now(), title: '第一章', content: '' }]
-      };
-      s.books.push(newBook);
-      state.activeBookId = newBook.id;
-      state.activeChapterId = newBook.chapters[0].id;
-      closeInlineForm('book-form');
-      saveState();
-      refreshAll();
-      showNotice(`已新增書本「${title}」（${getBookStyleMeta(style).label}）`);
     }
 
     function createChapter(bookId) {
@@ -10232,6 +9926,45 @@ let bookEditorImportantItems = [];
   activatePaintSubMode(mode === 'erase' ? 'erase' : 'paint');
 }
 
+function showSlothHintBubble(message, durationMs = 2200) {
+  if (!message) return;
+  let bubble = document.getElementById('sloth-hint-bubble');
+  if (!bubble) {
+    bubble = document.createElement('div');
+    bubble.id = 'sloth-hint-bubble';
+    bubble.style.cssText = [
+      'position:fixed',
+      'right:24px',
+      'bottom:84px',
+      'z-index:100001',
+      'max-width:280px',
+      'padding:9px 13px',
+      'border-radius:12px',
+      'background:rgba(250,247,242,0.96)',
+      'color:#2C2622',
+      'border:1px solid rgba(158,71,59,0.35)',
+      'box-shadow:0 8px 24px rgba(0,0,0,0.14)',
+      'font-size:0.84rem',
+      'line-height:1.45',
+      'pointer-events:none',
+      'opacity:0',
+      'transform:translateY(6px)',
+      'transition:opacity 0.18s ease,transform 0.18s ease'
+    ].join(';');
+    document.body.appendChild(bubble);
+  }
+  bubble.textContent = `🦥 ${message}`;
+  requestAnimationFrame(() => {
+    bubble.style.opacity = '1';
+    bubble.style.transform = 'translateY(0)';
+  });
+  clearTimeout(showSlothHintBubble._timer);
+  showSlothHintBubble._timer = setTimeout(() => {
+    bubble.style.opacity = '0';
+    bubble.style.transform = 'translateY(6px)';
+  }, durationMs);
+}
+
 function syncPaintColorBar(hex) {
   const bar = document.getElementById('paint-color-bar');
   if (bar && hex) bar.style.background = hex;
@@ -10249,14 +9982,28 @@ function updateBrushModeButtons(activeMode) {
   if (eraseBtn) eraseBtn.classList.toggle('active-tool', activeMode === 'erase');
 }
 
+    function normalizePaintedTileEntry(entry, terrainOptions = [], customBrushColorByKey = {}) {
+      if (!entry) return null;
+      if (typeof entry === 'object') {
+        const key = entry.key || 'paint';
+        const color = entry.color || customBrushColorByKey[key] || '#8ec07c';
+        return { key, color };
+      }
+      const key = String(entry);
+      const opt = (terrainOptions || []).find(o => o.key === key);
+      const color = customBrushColorByKey[key] || opt?.color || '#8ec07c';
+      return { key, color };
+    }
+
     function getActiveBrushColor(s) {
-      const key = document.getElementById('paint-terrain-type')?.value || 'grass';
-      if (s.map.customBrushColorByKey && s.map.customBrushColorByKey[key]) {
+      const key = document.getElementById('paint-terrain-type')?.value || 'paint';
+      if (key === 'erase') return '';
+      if (s?.map?.customBrushColorByKey && s.map.customBrushColorByKey[key]) {
         return s.map.customBrushColorByKey[key];
       }
-      const opt = (s.map.terrainOptions || []).find(o => o.key === key);
+      const opt = (s?.map?.terrainOptions || []).find(o => o.key === key);
       if (opt && opt.color) return opt.color;
-      return s.map.customBrushColor || '#8ec07c';
+      return s?.map?.customBrushColor || '#8ec07c';
     }
 
     function syncSelectedTerrainColorPicker(s) {
@@ -10280,111 +10027,24 @@ function updateBrushModeButtons(activeMode) {
     }
 
     function onEditSelectedTerrainColor(newColor) {
+      const normHex = normalizeHexColor(newColor);
+      if (!normHex) return;
       const s = getCurrentSeries();
-      const key = document.getElementById('paint-terrain-type').value;
-      if (!key || key === 'erase') return;
+      const key = document.getElementById('paint-terrain-type')?.value || 'paint';
+      if (key === 'erase') return;
       if (!s.map.customBrushColorByKey) s.map.customBrushColorByKey = {};
-      s.map.customBrushColorByKey[key] = newColor;
-      s.map.customBrushColor = newColor;
+      s.map.customBrushColorByKey[key] = normHex;
+      s.map.customBrushColor = normHex;
       const opt = (s.map.terrainOptions || []).find(o => o.key === key);
-      if (opt) opt.color = newColor;
+      if (opt) opt.color = normHex;
+      syncPaintColorBar(normHex);
       saveState();
       renderMap();
-    }
-
-    function resetSelectedTerrainColor() {
-      const s = getCurrentSeries();
-      const key = document.getElementById('paint-terrain-type').value;
-      if (!key || key === 'erase') return;
-
-      const opt = (s.map.terrainOptions || []).find(o => o.key === key);
-      const defColor = opt?.defaultColor || '#8ec07c';
-      if (opt) opt.color = defColor;
-      if (s.map.customBrushColorByKey) {
-        delete s.map.customBrushColorByKey[key];
-      }
-      s.map.customBrushColor = defColor;
-
-      saveState();
-      syncSelectedTerrainColorPicker(s);
-      renderMap();
-      showNotice(`已將「${opt ? opt.label : key}」還原為預設顏色`);
-    }
-
-    function addCustomTerrainOption() {
-      const name = document.getElementById('new-terrain-name').value.trim();
-      const color = document.getElementById('new-terrain-color').value || '#a855f7';
-      if (!name) { showNotice('請輸入地貌或顏色名稱'); return; }
-
-      const s = getCurrentSeries();
-      const key = 'custom_' + Date.now();
-      s.map.terrainOptions.push({
-        key,
-        label: name,
-        color,
-        defaultColor: color,
-        kind: 'custom',
-        custom: true
-      });
-      if (!s.map.customBrushColorByKey) s.map.customBrushColorByKey = {};
-      s.map.customBrushColorByKey[key] = color;
-      closeInlineForm('custom-terrain-form');
-      saveState();
-      renderTerrainSelect(s);
-      document.getElementById('paint-terrain-type').value = key;
-      syncSelectedTerrainColorPicker(s);
-      showNotice(`已新增選項「${name}」`);
-    }
-
-    function deleteCurrentCustomTerrain() {
-      const s = getCurrentSeries();
-      const key = document.getElementById('paint-terrain-type').value;
-      const opt = (s.map.terrainOptions || []).find(o => o.key === key);
-      if (!opt || !opt.custom) {
-        showNotice('只可以刪除自己新增嘅選項（預設項可用「↺ 返回預設」）');
-        return;
-      }
-      s.map.terrainOptions = s.map.terrainOptions.filter(o => o.key !== key);
-      if (s.map.customBrushColorByKey) delete s.map.customBrushColorByKey[key];
-      saveState();
-      renderTerrainSelect(s);
-      renderMap();
-      showNotice(`已刪除「${opt.label}」`);
     }
 
     function generateGridTileMap(seed) {
       return {};
     }
-
-// 簡易可設種子 2D Value Noise + fBm（多層疊加）
-function createNoise2D(seed = 12345) {
-  function hash(x, y) {
-    let n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123;
-    return n - Math.floor(n);
-  }
-  function smoothstep(t) {
-    return t * t * (3 - 2 * t);
-  }
-  function valueNoise(x, y) {
-    const xi = Math.floor(x), yi = Math.floor(y);
-    const xf = smoothstep(x - xi), yf = smoothstep(y - yi);
-    const v00 = hash(xi, yi),     v10 = hash(xi + 1, yi);
-    const v01 = hash(xi, yi + 1), v11 = hash(xi + 1, yi + 1);
-    const x1 = v00 + (v10 - v00) * xf;
-    const x2 = v01 + (v11 - v01) * xf;
-    return x1 + (x2 - x1) * yf;
-  }
-  return function fbm(x, y, octaves = 4) {
-    let value = 0, amp = 0.5, freq = 1, maxAmp = 0;
-    for (let i = 0; i < octaves; i++) {
-      value += valueNoise(x * freq, y * freq) * amp;
-      maxAmp += amp;
-      amp *= 0.5;
-      freq *= 2.02;
-    }
-    return value / maxAmp; // 回傳 0 ~ 1
-  };
-}
 
     function renderProceduralTerrainSvg(styleName, seed, terrainOptions, paintedTiles, showGrid, bounds, customBrushColorByKey = {}) {
       const svg = document.getElementById('base-world-svg');
@@ -10598,46 +10258,92 @@ function updatePaintBrushButton() {
   activePaintStrokeRecorded = false;
 }
 
-    function paintTileAtClientPos(clientX, clientY) {
-  const s = getCurrentSeries();
-  if (!s.map?.paintBrushEnabled) return false;
-  if (s.map?.imageUrl) return false;
-
-  const pt = clientToWorldCoord(clientX, clientY);
-  const gx = pt.x;
-  const gy = pt.y;
-  const brushSize = Number(document.getElementById('paint-brush-size')?.value || 1);
-  const brush = document.getElementById('paint-terrain-type').value || 'grass';
-  const activeColor = getActiveBrushColor(s);
-  const key = `${gx},${gy}_${brushSize}_${brush}_${activeColor}`;
-  if (key === lastPaintedKey) return false;
-  lastPaintedKey = key;
-
-  if (!s.map.paintedTiles) s.map.paintedTiles = {};
-  if (!activePaintStrokeRecorded) {
-    if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
-    activePaintStrokeRecorded = true;
-  }
-
-  const offsetStart = -Math.floor((brushSize - 1) / 2);
-  const offsetEnd = Math.ceil((brushSize - 1) / 2);
-
-  for (let dx = offsetStart; dx <= offsetEnd; dx++) {
-    for (let dy = offsetStart; dy <= offsetEnd; dy++) {
-      const cellKey = `${gx + dx},${gy + dy}`;
-      if (brush === 'erase') {
-        delete s.map.paintedTiles[cellKey];
-      } else {
-        s.map.paintedTiles[cellKey] = { key: brush, color: activeColor };
-      }
+    function samplePaintedColorAtWorldCoord(s, gx, gy) {
+      const painted = s?.map?.paintedTiles || {};
+      const entry = normalizePaintedTileEntry(
+        painted[`${gx},${gy}`],
+        s?.map?.terrainOptions,
+        s?.map?.customBrushColorByKey
+      );
+      return entry?.color || '';
     }
-  }
 
-  if (!isPaintingTiles) {
-    renderMap();
-  }
-  return true;
-}
+    function normalizeHexColor(val) {
+      const raw = String(val || '').trim();
+      const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(raw);
+      if (!m) return '';
+      const h = m[1].length === 3
+        ? m[1].split('').map(ch => ch + ch).join('')
+        : m[1];
+      return `#${h.toLowerCase()}`;
+    }
+
+    function applySampledMapColor(hex) {
+      const normHex = normalizeHexColor(hex);
+      if (!normHex) return;
+      const s = getCurrentSeries();
+      const modeSel = document.getElementById('paint-terrain-type');
+      const activeKey = (!modeSel || modeSel.value === 'erase') ? 'paint' : modeSel.value;
+      if (modeSel) modeSel.value = activeKey;
+
+      if (!s.map.customBrushColorByKey) s.map.customBrushColorByKey = {};
+      s.map.customBrushColorByKey[activeKey] = normHex;
+      s.map.customBrushColor = normHex;
+
+      const opt = (s.map.terrainOptions || []).find(o => o.key === activeKey);
+      if (opt) opt.color = normHex;
+
+      const colorInp = document.getElementById('edit-selected-terrain-color');
+      if (colorInp) {
+        colorInp.disabled = false;
+        colorInp.value = normHex;
+      }
+      syncPaintColorBar(normHex);
+      updateBrushModeButtons(activeKey);
+      saveState();
+      showSlothHintBubble(`已吸取顏色 ${normHex}`);
+    }
+
+    function paintTileAtClientPos(clientX, clientY) {
+      const s = getCurrentSeries();
+      if (!s.map?.paintBrushEnabled) return false;
+      if (s.map?.imageUrl) return false;
+
+      const pt = clientToWorldCoord(clientX, clientY);
+      const gx = pt.x;
+      const gy = pt.y;
+      const brushSize = Number(document.getElementById('paint-brush-size')?.value || 1);
+      const brush = document.getElementById('paint-terrain-type')?.value || 'paint';
+      const activeColor = getActiveBrushColor(s);
+      const key = `${gx},${gy}_${brushSize}_${brush}_${activeColor}`;
+      if (key === lastPaintedKey) return false;
+      lastPaintedKey = key;
+
+      if (!s.map.paintedTiles) s.map.paintedTiles = {};
+      if (!activePaintStrokeRecorded) {
+        if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
+        activePaintStrokeRecorded = true;
+      }
+
+      const offsetStart = -Math.floor((brushSize - 1) / 2);
+      const offsetEnd = Math.ceil((brushSize - 1) / 2);
+
+      for (let dx = offsetStart; dx <= offsetEnd; dx++) {
+        for (let dy = offsetStart; dy <= offsetEnd; dy++) {
+          const cellKey = `${gx + dx},${gy + dy}`;
+          if (brush === 'erase') {
+            delete s.map.paintedTiles[cellKey];
+          } else {
+            s.map.paintedTiles[cellKey] = { key: brush, color: activeColor };
+          }
+        }
+      }
+
+      if (!isPaintingTiles) {
+        renderMap();
+      }
+      return true;
+    }
 
     function clearPaintedTiles() {
   const s = getCurrentSeries();
@@ -10744,36 +10450,6 @@ function redoMapPaint() {
   if (typeof renderMapTextLabels === 'function') renderMapTextLabels();
   showNotice('已撤銷返回上一步');
 }
-
-    function randomizeShanHaiTerrain() {
-      const s = getCurrentSeries();
-      const currentStyle = s.map?.style || 'shan-hai-map';
-      const nextSeed = generateTerrainSeed();
-      const prevCustomImg = s.map?.imageUrl || '';
-      const prevShowNotes = s.map?.showNotes !== false;
-      const prevShowBaseArt = s.map?.showBaseArt !== false;
-      const prevPinsLocked = Boolean(s.map?.pinsLocked);
-      const prevBrush = s.map?.paintBrushEnabled !== false;
-      const prevOptions = s.map?.terrainOptions || createDefaultTerrainOptions();
-      const prevBrushColors = s.map?.customBrushColorByKey || {};
-
-      const generated = buildShanHaiPresetMap(nextSeed, currentStyle);
-      s.map = {
-        ...generated,
-        terrainOptions: prevOptions,
-        customBrushColorByKey: prevBrushColors,
-        paintedTiles: {},
-        paintBrushEnabled: prevBrush,
-        imageUrl: prevCustomImg,
-        showNotes: prevShowNotes,
-        showBaseArt: prevShowBaseArt,
-        pinsLocked: prevPinsLocked
-      };
-
-      saveState();
-      renderMap();
-      showNotice(`已隨機生成新山海地配置（種子 #${nextSeed}）`);
-    }
 
     // --- 世界地圖互動 ---
     function getMapBounds(s) {
@@ -11221,7 +10897,42 @@ function redoMapPaint() {
         return;
       }
 
-      if (s.map?.paintBrushEnabled && !s.map?.imageUrl && e.button === 0 && !e.shiftKey) {
+      window._lastPointerClient = { x: e.clientX, y: e.clientY };
+
+      // 最優先：Alt + 左鍵只做吸色，完全唔行畫筆、框選、平移或插旗
+      if (e.button === 0 && e.altKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        isPaintingTiles = false;
+        isBoxSelectingMap = false;
+        isPanningMap = false;
+        window._suppressNextMapClick = true;
+
+        const pt = clientToWorldCoord(e.clientX, e.clientY);
+        const paintedHex = samplePaintedColorAtWorldCoord(s, pt.x, pt.y);
+        if (paintedHex) {
+          applySampledMapColor(paintedHex);
+          setBrushMode('paint');
+        } else if (s?.map?.imageUrl) {
+          try {
+            const imgEl = document.getElementById('map-img');
+            const imgHex = sampleImagePixelHexAtClientPos(imgEl, e.clientX, e.clientY);
+            if (imgHex) {
+              applySampledMapColor(imgHex);
+              setBrushMode('paint');
+            }
+          } catch (_) {
+            showSlothHintBubble('外部底圖受 CORS 限制，未能直接吸色');
+          }
+        } else {
+          showSlothHintBubble('呢格暫時未有填色可吸取');
+        }
+        return;
+      }
+
+      window._lastShiftKey = Boolean(e.shiftKey);
+
+      if (s.map?.paintBrushEnabled && !s.map?.imageUrl && e.button === 0 && !e.shiftKey && !e.altKey) {
         isPaintingTiles = true;
         lastPaintedKey = '';
         paintStrokeMoved = false;
@@ -11229,8 +10940,9 @@ function redoMapPaint() {
         return;
       }
 
-      if (e.button === 0 && (isMapSelectMode || e.altKey)) {
+      if (e.button === 0 && (isMapSelectMode || e.shiftKey)) {
         isBoxSelectingMap = true;
+        window._shiftBoxSelectAdditive = Boolean(e.shiftKey);
         mapSelectBoxStartX = e.clientX;
         mapSelectBoxStartY = e.clientY;
         removeElementsSafely('.map-selection-marquee', document.body);
@@ -11246,7 +10958,7 @@ function redoMapPaint() {
         box.style.pointerEvents = 'none';
         box.style.zIndex = '9999';
         document.body.appendChild(box);
-        return;
+        return;      
       }
 
       isPanningMap = true;
@@ -11277,6 +10989,8 @@ function redoMapPaint() {
      let pinDragOriginGY = 0;
 
     window.addEventListener('mousemove', (e) => {
+      window._lastPointerClient = { x: e.clientX, y: e.clientY };
+      window._lastShiftKey = Boolean(e.shiftKey);
       if (draggingFactionEmblem) {
         const dx = e.clientX - emblemDragStartMouseX;
         const dy = e.clientY - emblemDragStartMouseY;
@@ -11363,6 +11077,9 @@ function redoMapPaint() {
       }
 
       if (isBoxSelectingMap) {
+        if (Math.hypot(e.clientX - mapSelectBoxStartX, e.clientY - mapSelectBoxStartY) > 4) {
+          window._altBoxSelectDragged = true;
+        }
         const box = document.querySelector('.map-selection-marquee');
         if (box) {
           const left = Math.min(mapSelectBoxStartX, e.clientX);
@@ -11557,12 +11274,17 @@ function redoMapPaint() {
         const box = document.querySelector('.map-selection-marquee');
         const x1 = mapSelectBoxStartX;
         const y1 = mapSelectBoxStartY;
-        const x2 = window.event ? window.event.clientX : x1;
-        const y2 = window.event ? window.event.clientY : y1;
+        const lastPt = window._lastPointerClient || { x: x1, y: y1 };
+        const x2 = lastPt.x;
+        const y2 = lastPt.y;
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const additive = Boolean(window._shiftBoxSelectAdditive || window._lastShiftKey);
         removeElementsSafely('.map-selection-marquee', document.body);
         isBoxSelectingMap = false;
-        if (box || Math.hypot(x2 - x1, y2 - y1) > 4) {
-          applySelectionMarquee(x1, y1, x2, y2, Boolean(window.event && window.event.shiftKey));
+        window._shiftBoxSelectAdditive = false;
+        window._suppressNextMapClick = dist > 4;
+        if (box || dist > 4) {
+          applySelectionMarquee(x1, y1, x2, y2, additive);
         }
       }
 
@@ -11746,73 +11468,6 @@ function renderFactionEmblemHtml(faction, fallbackIcon) {
       applyMapTransform();
       if (typeof renderMapTextLabels === 'function') renderMapTextLabels();
     }
-
-function renderHallownestParchmentLayer(
-  svgEl,
-  getTileColorAt,
-  paintedTiles,
-  tileSize,
-  watercolorAlpha = PARCHMENT_WATERCOLOR_ALPHA
-) {
-  if (!svgEl || !Array.isArray(paintedTiles)) return;
-
-  const SVG_NS = 'http://www.w3.org/2000/svg';
-  const filterUrl = ensureParchmentInkFilter(svgEl);
-
-  Array.from(svgEl.children).forEach(child => {
-    if (child.tagName.toLowerCase() !== 'defs') {
-      child.remove();
-    }
-  });
-
-  const fillLayer = document.createElementNS(SVG_NS, 'g');
-  fillLayer.setAttribute('class', 'hallownest-watercolor-fill');
-
-  const inkLayer = document.createElementNS(SVG_NS, 'g');
-  inkLayer.setAttribute('class', 'hallownest-ink-border');
-  inkLayer.setAttribute('filter', filterUrl);
-
-  for (const tile of paintedTiles) {
-    if (!tile || !tile.color) continue;
-
-    const { x, y, color } = tile;
-    const px = x * tileSize;
-    const py = y * tileSize;
-
-    const rect = document.createElementNS(SVG_NS, 'rect');
-    rect.setAttribute('x', px - 0.5);
-    rect.setAttribute('y', py - 0.5);
-    rect.setAttribute('width', tileSize + 1);
-    rect.setAttribute('height', tileSize + 1);
-    rect.setAttribute('fill', toWatercolorFill(color, watercolorAlpha));
-    fillLayer.appendChild(rect);
-
-    const edges = [
-      { nx: x,     ny: y - 1, x1: px,          y1: py,          x2: px + tileSize, y2: py },
-      { nx: x,     ny: y + 1, x1: px,          y1: py + tileSize, x2: px + tileSize, y2: py + tileSize },
-      { nx: x - 1, ny: y,     x1: px,          y1: py,          x2: px,          y2: py + tileSize },
-      { nx: x + 1, ny: y,     x1: px + tileSize, y1: py,          x2: px + tileSize, y2: py + tileSize }
-    ];
-
-    for (const edge of edges) {
-      const neighborColor = getTileColorAt(edge.nx, edge.ny);
-      if (neighborColor !== color) {
-        const line = document.createElementNS(SVG_NS, 'line');
-        line.setAttribute('x1', edge.x1);
-        line.setAttribute('y1', edge.y1);
-        line.setAttribute('x2', edge.x2);
-        line.setAttribute('y2', edge.y2);
-        line.setAttribute('stroke', PARCHMENT_INK_COLOR);
-        line.setAttribute('stroke-width', String(PARCHMENT_STROKE_WIDTH));
-        line.setAttribute('stroke-linecap', 'round');
-        inkLayer.appendChild(line);
-      }
-    }
-  }
-
-  svgEl.appendChild(fillLayer);
-  svgEl.appendChild(inkLayer);
-}
 
     function renderMap() {
       const s = getCurrentSeries();
@@ -12025,13 +11680,6 @@ if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
       renderMap();
     }
 
-    function toggleBaseArt(checked) {
-      const s = getCurrentSeries();
-      s.map.showBaseArt = checked;
-      saveState();
-      renderMap();
-    }
-
     function clearCustomMapImage() {
       const s = getCurrentSeries();
       s.map.imageUrl = '';
@@ -12046,21 +11694,83 @@ if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
       renderMap();
     }
 
+    function sampleImagePixelHexAtClientPos(imgEl, clientX, clientY) {
+      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return '';
+      const rect = imgEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return '';
+      const nx = clamp((clientX - rect.left) / rect.width, 0, 0.999999);
+      const ny = clamp((clientY - rect.top) / rect.height, 0, 0.999999);
+      const sx = Math.floor(nx * imgEl.naturalWidth);
+      const sy = Math.floor(ny * imgEl.naturalHeight);
+
+      const cvs = document.createElement('canvas');
+      cvs.width = 1;
+      cvs.height = 1;
+      const ctx = cvs.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return '';
+      ctx.drawImage(imgEl, sx, sy, 1, 1, 0, 0, 1, 1);
+      const data = ctx.getImageData(0, 0, 1, 1).data; // 跨域圖片會拋出 SecurityError
+      const toHex = (n) => n.toString(16).padStart(2, '0');
+      return `#${toHex(data[0])}${toHex(data[1])}${toHex(data[2])}`;
+    }
+
+    window.armMapEyedropperOnce = function () {
+      window._mapEyedropperArmed = true;
+      const stage = document.getElementById('map-stage');
+      if (stage) stage.style.cursor = 'crosshair';
+      showSlothHintBubble('點一下地圖格仔即可吸色');
+    };
+
     function onMapCanvasClick(e) {
-  if (e.target.closest('.map-pin') || e.target.closest('.map-text-label')) return;
+      if (e.target.closest('.map-pin') || e.target.closest('.map-text-label')) return;
 
-  if (typeof isTextLabelMode !== 'undefined' && isTextLabelMode) {
-    const pt = clientToWorldCoord(e.clientX, e.clientY);
-    openMapTextInputAt(pt.x, pt.y);
-    return;
-  }
+      if (window._suppressNextMapClick) {
+        window._suppressNextMapClick = false;
+        return;
+      }
 
-  if (isPanningMap || pinDragMoved || paintStrokeMoved) return;
-  if (!document.getElementById('toggle-pin-mode').checked) return;
+      const s = getCurrentSeries();
+      const pt = clientToWorldCoord(e.clientX, e.clientY);
 
-  const pt = clientToWorldCoord(e.clientX, e.clientY);
-  openInlinePinEditorForCreate(pt.x, pt.y);
-}
+      if (window._mapEyedropperArmed) {
+        window._mapEyedropperArmed = false;
+        const stage = document.getElementById('map-stage');
+        if (stage) stage.style.cursor = '';
+
+        const paintedHex = samplePaintedColorAtWorldCoord(s, pt.x, pt.y);
+        if (paintedHex) {
+          applySampledMapColor(paintedHex);
+          setBrushMode('paint');
+          return;
+        }
+        if (s?.map?.imageUrl) {
+          try {
+            const imgEl = document.getElementById('map-img');
+            const imgHex = sampleImagePixelHexAtClientPos(imgEl, e.clientX, e.clientY);
+            if (imgHex) {
+              applySampledMapColor(imgHex);
+              setBrushMode('paint');
+              return;
+            }
+          } catch (_) {
+            showSlothHintBubble('外部底圖受 CORS 限制，未能直接吸色');
+            return;
+          }
+        }
+        showSlothHintBubble('呢格暫時未有填色可吸取');
+        return;
+      }
+
+      if (typeof isTextLabelMode !== 'undefined' && isTextLabelMode) {
+        openMapTextInputAt(pt.x, pt.y);
+        return;
+      }
+
+      if (isPanningMap || pinDragMoved || paintStrokeMoved) return;
+      if (!document.getElementById('toggle-pin-mode')?.checked) return;
+
+      openInlinePinEditorForCreate(pt.x, pt.y);
+    }
 
 let isTextLabelMode = false;
 
@@ -12537,16 +12247,6 @@ function renderMapTextLabels() {
         }
         e.target.value = '';
       }
-    }
-
-    function confirmMapUrl() {
-      const url = document.getElementById('map-url-input').value.trim();
-      if (!url) { showNotice('請貼上圖片網址'); return; }
-      const s = getCurrentSeries();
-      s.map.imageUrl = url;
-      closeInlineForm('map-url-form');
-      saveState();
-      renderMap();
     }
 
     // --- 匯出與備份 ---
