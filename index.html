@@ -2334,6 +2334,193 @@
     body.dark-mode .sloth-img-night {
       display: block;
     }
+
+    .mobile-topbar {
+      display: none;
+    }
+
+    .mobile-sidebar-backdrop {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      .app-shell.active {
+        display: block;
+        width: 100vw;
+        height: 100dvh;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .mobile-sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 18, 16, 0.48);
+        backdrop-filter: blur(2px);
+        z-index: 85;
+      }
+      .mobile-sidebar-backdrop.open {
+        display: block;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: min(84vw, 320px) !important;
+        min-width: 0;
+        max-width: 320px;
+        height: 100dvh;
+        z-index: 95;
+        transform: translateX(-100%);
+        transition: transform 0.24s ease;
+        box-shadow: 10px 0 28px rgba(0, 0, 0, 0.24);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .sidebar-resizer-handle,
+      .col-resizer-handle {
+        display: none;
+      }
+
+      .workspace {
+        width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      .mobile-topbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        background: var(--bg-sidebar);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+        z-index: 25;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 6px 11px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--bg-card);
+        color: var(--text-main);
+        font-size: 0.84rem;
+        font-weight: 700;
+        line-height: 1.2;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .mobile-topbar-title {
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.3;
+      }
+
+      .view-panel.active {
+        height: calc(100dvh - 49px);
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      .split-studio,
+      .editor-container,
+      .graph-workspace,
+      .timeline-view,
+      .map-view {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .split-studio {
+        flex-direction: column;
+        height: auto;
+        min-height: 100%;
+        overflow: visible;
+      }
+
+      .center-main-col {
+        width: 100%;
+        padding: 14px 12px 72px;
+        overflow: visible;
+      }
+
+      .right-picker-col,
+      .char-drawer {
+        width: 100% !important;
+        min-width: 0;
+        max-width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .editor-container {
+        padding: 14px 14px 72px;
+        height: auto;
+        min-height: 100%;
+      }
+
+      .editor-top {
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .chapter-title-input {
+        font-size: 1.15rem;
+        min-width: 0;
+      }
+
+      /* 修正 iPhone Safari 數字與中文字高低錯位（波浪字） */
+      #series-stats,
+      .book-header > span,
+      .list-item .item-title,
+      .word-count,
+      .zoom-label,
+      .stat-num,
+      .stat-lbl {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.18em;
+        line-height: 1.35;
+        vertical-align: baseline;
+        font-variant-numeric: tabular-nums lining-nums;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      .book-header {
+        align-items: center;
+        line-height: 1.35;
+      }
+
+      .list-item {
+        align-items: center;
+        line-height: 1.35;
+      }
+
+      .sloth-mascot-workspace {
+        width: 112px;
+        right: 12px;
+        bottom: 12px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2435,6 +2622,7 @@
 
   <!-- 主工作台 -->
   <div class="app-shell" id="app-shell">
+    <div class="mobile-sidebar-backdrop" id="mobile-sidebar-backdrop" onclick="closeMobileSidebar()"></div>
 
     <!-- 左側導航欄 -->
     <aside class="sidebar" id="main-sidebar">
@@ -2539,6 +2727,10 @@
 
     <!-- 右側主工作區 -->
     <main class="workspace">
+      <div class="mobile-topbar" id="mobile-topbar">
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="開啟選單" onclick="toggleMobileSidebar()">☰ 選單</button>
+        <span class="mobile-topbar-title" id="mobile-topbar-title">世界觀小說創作台</span>
+      </div>
       <!-- 0. 系列書目總覽與編輯（結構對齊角色卡庫） -->
       <section id="view-books" class="view-panel">
         <div class="split-studio">
@@ -3374,7 +3566,71 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.20";
+    const APP_VERSION = "v0.0.21";
+
+    function isMobileViewport() {
+      return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+    }
+
+    function openMobileSidebar() {
+      const sidebar = document.getElementById('main-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      if (sidebar) sidebar.classList.add('mobile-open');
+      if (backdrop) backdrop.classList.add('open');
+    }
+
+    function closeMobileSidebar() {
+      const sidebar = document.getElementById('main-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      if (sidebar) sidebar.classList.remove('mobile-open');
+      if (backdrop) backdrop.classList.remove('open');
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('main-sidebar');
+      if (!sidebar) return;
+      if (sidebar.classList.contains('mobile-open')) {
+        closeMobileSidebar();
+      } else {
+        openMobileSidebar();
+      }
+    }
+
+    const _origSwitchViewForMobile = typeof switchView === 'function' ? switchView : null;
+    window.addEventListener('DOMContentLoaded', () => {
+      const origSwitch = window.switchView;
+      if (typeof origSwitch === 'function' && !origSwitch._mobileWrapped) {
+        const wrappedSwitchView = function(viewName) {
+          const result = origSwitch.apply(this, arguments);
+          const topTitle = document.getElementById('mobile-topbar-title');
+          const activeBtn = document.querySelector(`.nav-btn[data-view="${viewName}"]`);
+          if (topTitle && activeBtn) {
+            topTitle.textContent = activeBtn.textContent.trim();
+          }
+          if (isMobileViewport()) {
+            closeMobileSidebar();
+          }
+          return result;
+        };
+        wrappedSwitchView._mobileWrapped = true;
+        window.switchView = wrappedSwitchView;
+      }
+
+      const booksTree = document.getElementById('books-tree');
+      if (booksTree) {
+        booksTree.addEventListener('click', (e) => {
+          if (isMobileViewport() && e.target.closest('.list-item')) {
+            closeMobileSidebar();
+          }
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        if (!isMobileViewport()) {
+          closeMobileSidebar();
+        }
+      });
+    });
 
     // 工作區右下角樹懶互動彩蛋：日夜模式各自句庫與計時器
     const WORKSPACE_SLOTH_TIPS_DAY = [
