@@ -2488,21 +2488,45 @@
         min-width: 0;
       }
 
-      /* 修正 iPhone Safari 數字與中文字高低錯位（波浪字） */
+      /* 修正 iPhone Safari 數字與中文字高低錯位（保留原本內聯流排，避免括號數字掉行） */
       #series-stats,
       .book-header > span,
       .list-item .item-title,
       .word-count,
       .zoom-label,
       .stat-num,
-      .stat-lbl {
-        display: inline-flex;
-        align-items: baseline;
-        gap: 0.18em;
+      .stat-lbl,
+      .filter-pill,
+      .filter-count,
+      .count-badge,
+      .auth-card label,
+      .auth-subtitle,
+      .version-badge,
+      .app-version {
+        display: inline;
+        letter-spacing: normal;
+        word-spacing: normal;
         line-height: 1.35;
         vertical-align: baseline;
         font-variant-numeric: tabular-nums lining-nums;
         -webkit-text-size-adjust: 100%;
+      }
+
+      .filter-pill,
+      .filter-btn,
+      .theme-toggle-btn,
+      [class*="theme-toggle"],
+      [id*="theme-toggle"] {
+        white-space: nowrap !important;
+        flex-shrink: 0;
+      }
+
+      .auth-card .version,
+      .auth-card [class*="version"],
+      .login-version {
+        display: block;
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums lining-nums;
       }
 
       .book-header {
@@ -2519,6 +2543,33 @@
         width: 112px;
         right: 12px;
         bottom: 12px;
+      }
+
+      /* 防止角色篩選按鈕、計數與登入提示拆成多行錯位 */
+      .filter-bar button,
+      .filter-tabs button,
+      .role-filter-btn,
+      .status-pill,
+      .role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+
+      .filter-bar button span,
+      .filter-tabs button span,
+      .role-filter-btn span {
+        display: inline;
+        line-height: 1.2;
+      }
+
+      .auth-card form label,
+      .auth-card .form-group label,
+      .auth-card .field-label {
+        display: block;
+        white-space: normal;
+        word-break: keep-all;
       }
     }
   </style>
