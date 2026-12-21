@@ -12790,8 +12790,22 @@ function renderMapTextLabels() {
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      bootstrapApp();
+    bootstrapApp();
+  });
+
+  (() => {
+    if (document.getElementById('mobile-right-toggle')) return;
+    const btn = document.createElement('button');
+    btn.id = 'mobile-right-toggle';
+    btn.type = 'button';
+    btn.textContent = '側欄';
+    btn.addEventListener('click', () => {
+      const open = document.body.classList.toggle('mobile-right-open');
+      btn.textContent = open ? '收起' : '側欄';
     });
+    document.body.appendChild(btn);
+  })();
+
   </script>
 </body>
 </html>
