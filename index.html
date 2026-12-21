@@ -2343,7 +2343,42 @@
       display: none;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 768px) {      
+  .right-sidebar,
+  .right-panel,
+  .inspector-panel,
+  .side-panel-right,
+  [class*="right-sidebar"],
+  [class*="right-panel"] {
+    position: fixed !important;
+    top: 0;
+    right: 0;
+    width: min(86vw, 340px);
+    height: 100dvh;
+    z-index: 999;
+    transform: translateX(100%);
+    transition: transform 0.2s ease;
+    overflow-y: auto;
+  }
+
+  body.mobile-right-open .right-sidebar,
+  body.mobile-right-open .right-panel,
+  body.mobile-right-open .inspector-panel,
+  body.mobile-right-open .side-panel-right,
+  body.mobile-right-open [class*="right-sidebar"],
+  body.mobile-right-open [class*="right-panel"] {
+    transform: translateX(0);
+  }
+
+  #mobile-right-toggle {
+    position: fixed;
+    right: 14px;
+    bottom: 20px;
+    z-index: 1000;
+    padding: 10px 14px;
+    border-radius: 999px;
+  }
+
       body {
         height: 100dvh;
         overflow: hidden;
@@ -2570,6 +2605,36 @@
         display: block;
         white-space: normal;
         word-break: keep-all;
+      }
+
+      .sloth-mascot-workspace {
+        display: none !important;
+      }
+
+      .custom-field-row,
+      .extra-field-row,
+      .field-row,
+      .profile-field-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+      }
+
+      .custom-field-row > *,
+      .extra-field-row > *,
+      .field-row > *,
+      .profile-field-row > * {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      .main-content,
+      .content-area,
+      .faction-view,
+      .faction-panel,
+      .book-editor-wrap {
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
       }
     }
   </style>
