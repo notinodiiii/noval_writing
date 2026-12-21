@@ -1599,6 +1599,8 @@
       background: var(--bg-main);
       cursor: grab;
       user-select: none;
+      touch-action: none;
+      -webkit-user-select: none;
     }
     .graph-stage.panning { cursor: grabbing; }
 
@@ -1929,6 +1931,8 @@
       overflow: hidden;
       cursor: grab;
       user-select: none;
+      touch-action: none;
+      -webkit-user-select: none;
     }
     .map-stage.panning { cursor: grabbing; }
     .map-stage.painting { cursor: crosshair; }
@@ -2425,6 +2429,8 @@
       }
 
       .mobile-topbar-title {
+        flex: 1;
+        min-width: 0;
         font-size: 0.92rem;
         font-weight: 800;
         color: var(--text-main);
@@ -2434,10 +2440,22 @@
         line-height: 1.3;
       }
 
+      .mobile-right-btn {
+        margin-left: auto;
+      }
+
       .view-panel.active {
         height: calc(100dvh - 49px);
         overflow-y: auto;
         overflow-x: hidden;
+      }
+      #view-graph.view-panel.active,
+      #view-faction-graph.view-panel.active,
+      #view-map.view-panel.active {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        touch-action: none;
       }
 
       .split-studio,
@@ -2465,11 +2483,25 @@
 
       .right-picker-col,
       .char-drawer {
-        width: 100% !important;
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: min(86vw, 340px) !important;
         min-width: 0;
-        max-width: 100%;
-        border-left: none;
-        border-top: 1px solid var(--border);
+        max-width: 340px;
+        height: 100dvh;
+        z-index: 95;
+        border-left: 1px solid var(--border);
+        border-top: none;
+        background: var(--bg-sidebar);
+        transform: translateX(100%);
+        transition: transform 0.24s ease;
+        box-shadow: -10px 0 28px rgba(0, 0, 0, 0.24);
+        overflow-y: auto;
+      }
+      .right-picker-col.mobile-right-open,
+      .char-drawer.mobile-right-open {
+        transform: translateX(0);
       }
 
       .editor-container {
@@ -2571,6 +2603,49 @@
         white-space: normal;
         word-break: keep-all;
       }
+
+      /* 其他資料（書目／角色／勢力自訂欄位）改為上下欄位 */
+      .dynamic-field-editor {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .dynamic-field-editor .field-drag-handle {
+        grid-column: 1;
+        grid-row: 1;
+        padding: 4px 2px !important;
+      }
+
+      .dynamic-field-editor input.dyn-label,
+      .dynamic-field-editor input.fac-dyn-label,
+      .dynamic-field-editor input.book-dyn-label {
+        grid-column: 2;
+        grid-row: 1;
+        width: 100% !important;
+        min-width: 0;
+      }
+
+      .dynamic-field-editor button.icon-btn.danger {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      .dynamic-field-editor textarea.dyn-value,
+      .dynamic-field-editor textarea.fac-dyn-value,
+      .dynamic-field-editor textarea.book-dyn-value {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100% !important;
+        min-height: 68px;
+      }
+
+      .sloth-mascot-workspace {
+        display: none !important;
+      }
+
     }
   </style>
 </head>
@@ -2673,7 +2748,7 @@
 
   <!-- 主工作台 -->
   <div class="app-shell" id="app-shell">
-    <div class="mobile-sidebar-backdrop" id="mobile-sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+    <div class="mobile-sidebar-backdrop" id="mobile-sidebar-backdrop" onclick="closeMobileSidebar(); closeMobileRightPanel();"></div>
 
     <!-- 左側導航欄 -->
     <aside class="sidebar" id="main-sidebar">
@@ -2781,6 +2856,7 @@
       <div class="mobile-topbar" id="mobile-topbar">
         <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="開啟選單" onclick="toggleMobileSidebar()">☰ 選單</button>
         <span class="mobile-topbar-title" id="mobile-topbar-title">世界觀小說創作台</span>
+        <button type="button" class="mobile-menu-btn mobile-right-btn" id="mobile-right-btn" aria-label="開啟右側欄" onclick="toggleMobileRightPanel()">側欄 ☰</button>
       </div>
       <!-- 0. 系列書目總覽與編輯（結構對齊角色卡庫） -->
       <section id="view-books" class="view-panel">
@@ -3617,13 +3693,31 @@
     // =========================================================================
     // 0. 版本常數與 Supabase 雲端連線設定
     // =========================================================================
-    const APP_VERSION = "v0.0.21";
+    const APP_VERSION = "v0.0.20";
 
     function isMobileViewport() {
       return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
     }
 
+    function getActiveMobileRightPanel() {
+      const activeView = document.querySelector('.view-panel.active');
+      if (!activeView) return null;
+      return activeView.querySelector('.right-picker-col, .char-drawer');
+    }
+
+    function syncMobileRightBtnVisibility() {
+      const btn = document.getElementById('mobile-right-btn');
+      if (!btn) return;
+      const panel = getActiveMobileRightPanel();
+      if (!panel || !isMobileViewport()) {
+        btn.style.display = 'none';
+        return;
+      }
+      btn.style.display = 'inline-flex';
+    }
+
     function openMobileSidebar() {
+      closeMobileRightPanel();
       const sidebar = document.getElementById('main-sidebar');
       const backdrop = document.getElementById('mobile-sidebar-backdrop');
       if (sidebar) sidebar.classList.add('mobile-open');
@@ -3634,7 +3728,8 @@
       const sidebar = document.getElementById('main-sidebar');
       const backdrop = document.getElementById('mobile-sidebar-backdrop');
       if (sidebar) sidebar.classList.remove('mobile-open');
-      if (backdrop) backdrop.classList.remove('open');
+      const anyRightOpen = Boolean(document.querySelector('.right-picker-col.mobile-right-open, .char-drawer.mobile-right-open'));
+      if (backdrop && !anyRightOpen) backdrop.classList.remove('open');
     }
 
     function toggleMobileSidebar() {
@@ -3644,6 +3739,40 @@
         closeMobileSidebar();
       } else {
         openMobileSidebar();
+      }
+    }
+
+    function openMobileRightPanel() {
+      const panel = getActiveMobileRightPanel();
+      if (!panel) return;
+      closeMobileSidebar();
+      panel.classList.remove('hidden-col');
+      if (panel.classList.contains('char-drawer')) {
+        panel.classList.add('open');
+      }
+      panel.classList.add('mobile-right-open');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      if (backdrop) backdrop.classList.add('open');
+    }
+
+    function closeMobileRightPanel() {
+      document.querySelectorAll('.right-picker-col.mobile-right-open, .char-drawer.mobile-right-open').forEach(el => {
+        el.classList.remove('mobile-right-open');
+      });
+      const sidebar = document.getElementById('main-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      if (backdrop && (!sidebar || !sidebar.classList.contains('mobile-open'))) {
+        backdrop.classList.remove('open');
+      }
+    }
+
+    function toggleMobileRightPanel() {
+      const panel = getActiveMobileRightPanel();
+      if (!panel) return;
+      if (panel.classList.contains('mobile-right-open')) {
+        closeMobileRightPanel();
+      } else {
+        openMobileRightPanel();
       }
     }
 
@@ -3660,7 +3789,9 @@
           }
           if (isMobileViewport()) {
             closeMobileSidebar();
+            closeMobileRightPanel();
           }
+          syncMobileRightBtnVisibility();
           return result;
         };
         wrappedSwitchView._mobileWrapped = true;
@@ -3676,10 +3807,13 @@
         });
       }
 
+      syncMobileRightBtnVisibility();
       window.addEventListener('resize', () => {
         if (!isMobileViewport()) {
           closeMobileSidebar();
+          closeMobileRightPanel();
         }
+        syncMobileRightBtnVisibility();
       });
     });
 
@@ -9466,6 +9600,15 @@ let bookEditorImportantItems = [];
         g.onmouseup = () => {
           if (nodeDragTotalDist < 5) openCharDrawer(c.id);
         };
+        g.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          e.stopPropagation();
+          const t = e.touches[0];
+          draggingNode = c;
+          lastNodeMouseX = t.clientX;
+          lastNodeMouseY = t.clientY;
+          nodeDragTotalDist = 0;
+        }, { passive: true });
 
         svg.appendChild(g);
       });
@@ -9845,6 +9988,15 @@ let bookEditorImportantItems = [];
         g.onmouseup = () => {
           if (factionNodeDragTotalDist < 5) openFactionDrawer(f.id);
         };
+        g.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          e.stopPropagation();
+          const t = e.touches[0];
+          draggingFactionNode = f;
+          lastFactionNodeMouseX = t.clientX;
+          lastFactionNodeMouseY = t.clientY;
+          factionNodeDragTotalDist = 0;
+        }, { passive: true });
 
         svg.appendChild(g);
       });
@@ -11456,6 +11608,135 @@ function redoMapPaint() {
       }
     });
 
+    let pinTouchDist = 0;
+    let graphTouchDist = 0;
+    let factionGraphTouchDist = 0;
+
+    function getTouchMidpoint(t1, t2) {
+      return {
+        x: (t1.clientX + t2.clientX) / 2,
+        y: (t1.clientY + t2.clientY) / 2,
+        dist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY)
+      };
+    }
+
+    function bindStageTouchPan(stageId, getState, onTouchStartPan) {
+      const stage = document.getElementById(stageId);
+      if (!stage || stage.dataset.touchBound === '1') return;
+      stage.dataset.touchBound = '1';
+
+      stage.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.node-group') || e.target.closest('.map-pin') || e.target.closest('.map-text-label')) return;
+        if (e.touches.length === 2) {
+          const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+          if (stageId === 'map-stage') pinTouchDist = mid.dist;
+          if (stageId === 'graph-stage') graphTouchDist = mid.dist;
+          if (stageId === 'faction-graph-stage') factionGraphTouchDist = mid.dist;
+          return;
+        }
+        if (e.touches.length === 1) {
+          const t = e.touches[0];
+          onTouchStartPan(t.clientX, t.clientY, e);
+        }
+      }, { passive: false });
+    }
+
+    setTimeout(() => {
+      bindStageTouchPan('map-stage', () => getCurrentSeries(), (x, y, e) => {
+        const s = getCurrentSeries();
+        window._lastPointerClient = { x, y };
+        if (typeof isTextLabelMode !== 'undefined' && isTextLabelMode) return;
+        if (s?.map?.paintBrushEnabled && !s?.map?.imageUrl) {
+          e.preventDefault();
+          isPaintingTiles = true;
+          lastPaintedKey = '';
+          paintStrokeMoved = false;
+          if (paintTileAtClientPos(x, y)) paintStrokeMoved = true;
+          return;
+        }
+        isPanningMap = true;
+        mapPanStartMouseX = x;
+        mapPanStartMouseY = y;
+        mapPanStartX = mapPanX;
+        mapPanStartY = mapPanY;
+        document.getElementById('map-stage')?.classList.add('panning');
+      });
+
+      bindStageTouchPan('graph-stage', () => getCurrentSeries(), (x, y) => {
+        isPanningGraph = true;
+        graphPanStartMouseX = x;
+        graphPanStartMouseY = y;
+        graphPanStartX = graphPanX;
+        graphPanStartY = graphPanY;
+        document.getElementById('graph-stage')?.classList.add('panning');
+      });
+
+      bindStageTouchPan('faction-graph-stage', () => getCurrentSeries(), (x, y) => {
+        isPanningFactionGraph = true;
+        factionGraphPanStartMouseX = x;
+        factionGraphPanStartMouseY = y;
+        factionGraphPanStartX = factionGraphPanX;
+        factionGraphPanStartY = factionGraphPanY;
+        document.getElementById('faction-graph-stage')?.classList.add('panning');
+      });
+    }, 0);
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2) {
+        const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+        const mapStage = document.getElementById('map-stage');
+        const graphStage = document.getElementById('graph-stage');
+        const facStage = document.getElementById('faction-graph-stage');
+
+        if (mapStage && mapStage.contains(e.target) && pinTouchDist > 0) {
+          e.preventDefault();
+          zoomMapAtPoint(mid.dist / pinTouchDist, mid.x, mid.y);
+          pinTouchDist = mid.dist;
+          return;
+        }
+        if (graphStage && graphStage.contains(e.target) && graphTouchDist > 0) {
+          e.preventDefault();
+          zoomGraphAtPoint(mid.dist / graphTouchDist, mid.x, mid.y);
+          graphTouchDist = mid.dist;
+          return;
+        }
+        if (facStage && facStage.contains(e.target) && factionGraphTouchDist > 0) {
+          e.preventDefault();
+          zoomFactionGraphAtPoint(mid.dist / factionGraphTouchDist, mid.x, mid.y);
+          factionGraphTouchDist = mid.dist;
+          return;
+        }
+      }
+
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+
+      if (draggingNode || draggingFactionNode || draggedPin || isPanningMap || isPanningGraph || isPanningFactionGraph || isPaintingTiles) {
+        e.preventDefault();
+      }
+
+      window.dispatchEvent(new MouseEvent('mousemove', {
+        clientX: t.clientX,
+        clientY: t.clientY,
+        bubbles: false
+      }));
+    }, { passive: false });
+
+    window.addEventListener('touchend', () => {
+      pinTouchDist = 0;
+      graphTouchDist = 0;
+      factionGraphTouchDist = 0;
+      const wasNodeTap = draggingNode && nodeDragTotalDist < 5 ? draggingNode.id : null;
+      const wasFactionTap = draggingFactionNode && factionNodeDragTotalDist < 5 ? draggingFactionNode.id : null;
+      const wasPinTap = draggedPin && !pinDragMoved ? draggedPin : null;
+
+      window.dispatchEvent(new MouseEvent('mouseup'));
+
+      if (wasNodeTap) openCharDrawer(wasNodeTap);
+      if (wasFactionTap) openFactionDrawer(wasFactionTap);
+      if (wasPinTap && !isMapSelectMode) openInlinePinEditorForEdit(wasPinTap);
+    }, { passive: true });
+
     window.addEventListener('mouseup', () => {
       if (draggingFactionEmblem) {
         draggingFactionEmblem.boxEl.classList.remove('dragging-emblem');
@@ -11736,6 +12017,24 @@ function renderFactionEmblemHtml(faction, fallbackIcon) {
           pinDragTotalDist = 0;
           pinDragMoved = false;
         };
+
+        el.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          e.stopPropagation();
+          const t = e.touches[0];
+          if (!mapSelection.pins.has(pin.id)) {
+            togglePinSelection(pin.id, false);
+          }
+          if (isLocked) return;
+          if (typeof pushMapUndoSnapshot === 'function') pushMapUndoSnapshot();
+          draggedPin = pin;
+          pinDragStartX = t.clientX;
+          pinDragStartY = t.clientY;
+          pinDragOriginGX = Number(pin.x || 0);
+          pinDragOriginGY = Number(pin.y || 0);
+          pinDragTotalDist = 0;
+          pinDragMoved = false;
+        }, { passive: true });
 
         el.onclick = (e) => {
           e.stopPropagation();
